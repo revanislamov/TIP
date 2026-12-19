@@ -1,0 +1,11 @@
+# Raw MAC sources: large, and their redistribution terms differ
+/data/mac-raw/
+
+# Local prompt files
+/1_SETUP_PROMPT.md
+/2_TIP_PROJECT_PROMPT.md
+
+# Build output
+bin/
+obj/
+/release/
