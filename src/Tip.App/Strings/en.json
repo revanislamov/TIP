@@ -1,7 +1,7 @@
 {
 "Nav.Devices":"Devices","Nav.Scan":"Scan","Nav.Cable":"Cable","Nav.History":"History","Nav.Settings":"Settings",
 "Col.Name":"Name","Col.Ip":"IP","Col.Status":"Status","Col.Ping":"Ping","Col.Last":"Last 30 pings","Col.Mac":"MAC","Col.Vendor":"Vendor","Col.Group":"Group","Col.Location":"Cable location","Col.Note":"Note",
-"Col.Dropped":"Disconnected","Col.Returned":"Returned","Col.Duration":"Duration","Col.Kind":"Kind","Col.Port":"Port","Col.Service":"Service","Col.Version":"Version","Col.Host":"Host name",
+"Col.Dropped":"Disconnected","Col.Returned":"Returned","Col.Duration":"Duration","Col.Kind":"Kind","Col.Host":"Host name",
 "Status.Online":"Online","Status.Offline":"Offline","Status.Unknown":"Checking","Status.OfflineFor":"Offline for {0}",
 "Filter.Search":"Search name, IP, MAC, vendor or note","Filter.All":"All","Filter.AllGroups":"All groups",
 "Devices.Add":"Add device","Devices.Bulk":"Paste list","Devices.Export":"Export","Devices.ExportList":"Device list (CSV)","Devices.ExportCable":"Cable map (CSV)",
@@ -22,5 +22,5 @@
 "Msg.Saved":"File saved","Msg.SaveFailed":"The file was not written. If it is open in another program, close it there.","Msg.Imported":"{0} devices imported","Msg.ImportDamaged":"This file is not a TIP backup or it is damaged. Nothing was changed.","Msg.ImportNewer":"This backup is from a newer version of TIP. Update TIP first.","Msg.Added":"{0} devices added","Msg.Copied":"Copied","Msg.OpenFailed":"It could not be opened.","Msg.Error":"An unexpected error occurred. Details are in error.log.",
 "Tray.Open":"Open TIP","Tray.Exit":"Exit",
 "Time.S":"{0} s","Time.M":"{0} min {1} s","Time.H":"{0} h {1} min","Time.D":"{0} d {1} h",
-"Vendor.Random":"Random MAC","Vendor.Unknown":"Unknown","Mac.None":"MAC not available"
+"Vendor.Random":"Random MAC","Mac.None":"MAC not available"
 }

@@ -1,7 +1,7 @@
 {
 "Nav.Devices":"Cihazlar","Nav.Scan":"Skan","Nav.Cable":"Kabel","Nav.History":"Tarixçə","Nav.Settings":"Ayarlar",
 "Col.Name":"Ad","Col.Ip":"IP","Col.Status":"Vəziyyət","Col.Ping":"Ping","Col.Last":"Son 30 ping","Col.Mac":"MAC","Col.Vendor":"İstehsalçı","Col.Group":"Qrup","Col.Location":"Kabel yeri","Col.Note":"Qeyd",
-"Col.Dropped":"Ayrılıb","Col.Returned":"Qayıdıb","Col.Duration":"Müddət","Col.Kind":"Növ","Col.Port":"Port","Col.Service":"Xidmət","Col.Version":"Versiya","Col.Host":"Host adı",
+"Col.Dropped":"Ayrılıb","Col.Returned":"Qayıdıb","Col.Duration":"Müddət","Col.Kind":"Növ","Col.Host":"Host adı",
 "Status.Online":"Online","Status.Offline":"Offline","Status.Unknown":"Yoxlanılır","Status.OfflineFor":"{0} offline",
 "Filter.Search":"Ad, IP, MAC, istehsalçı və ya qeyd üzrə axtar","Filter.All":"Hamısı","Filter.AllGroups":"Bütün qruplar",
 "Devices.Add":"Cihaz əlavə et","Devices.Bulk":"Siyahı yapışdır","Devices.Export":"İxrac","Devices.ExportList":"Cihaz siyahısı (CSV)","Devices.ExportCable":"Kabel xəritəsi (CSV)",
@@ -22,5 +22,5 @@
 "Msg.Saved":"Fayl yadda saxlanıldı","Msg.SaveFailed":"Fayl yazılmadı. Fayl başqa proqramda açıqdırsa, onu bağlayın.","Msg.Imported":"{0} cihaz idxal olundu","Msg.ImportDamaged":"Bu fayl TIP nüsxəsi deyil və ya zədələnib. Heç nə dəyişmədi.","Msg.ImportNewer":"Bu nüsxə TIP-in daha yeni versiyasındandır. Əvvəlcə TIP-i yeniləyin.","Msg.Added":"{0} cihaz əlavə olundu","Msg.Copied":"Kopyalandı","Msg.OpenFailed":"Açmaq alınmadı.","Msg.Error":"Gözlənilməz xəta baş verdi. Təfərrüatlar error.log faylındadır.",
 "Tray.Open":"TIP-i aç","Tray.Exit":"Çıxış",
 "Time.S":"{0} s","Time.M":"{0} dəq {1} s","Time.H":"{0} saat {1} dəq","Time.D":"{0} gün {1} saat",
-"Vendor.Random":"Təsadüfi MAC","Vendor.Unknown":"Naməlum","Mac.None":"MAC əlçatan deyil"
+"Vendor.Random":"Təsadüfi MAC","Mac.None":"MAC əlçatan deyil"
 }
