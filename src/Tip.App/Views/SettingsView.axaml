@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tip.App.ViewModels" x:Class="Tip.App.Views.SettingsView" x:DataType="vm:SettingsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="20,16,20,32" Width="620" HorizontalAlignment="Left" Spacing="12">
+      <TextBlock Classes="h1" Text="{DynamicResource Nav.Settings}" Margin="0,0,0,8" />
+
+      <TextBlock Classes="h2" Text="{DynamicResource Set.Appearance}" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{DynamicResource Set.Theme}" VerticalAlignment="Center" />
+        <ListBox Grid.Column="1" Classes="segmented" SelectedIndex="{Binding ThemeIndex}" SelectionMode="AlwaysSelected" AutomationProperties.Name="{DynamicResource Set.Theme}">
+          <ListBoxItem Content="{DynamicResource Set.System}" /><ListBoxItem Content="{DynamicResource Set.Light}" /><ListBoxItem Content="{DynamicResource Set.Dark}" />
+        </ListBox>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{DynamicResource Set.Language}" VerticalAlignment="Center" />
+        <ListBox Grid.Column="1" Classes="segmented" SelectedIndex="{Binding LanguageIndex}" SelectionMode="AlwaysSelected" AutomationProperties.Name="{DynamicResource Set.Language}">
+          <ListBoxItem Content="Azərbaycan" /><ListBoxItem Content="English" />
+        </ListBox>
+      </Grid>
+
+      <TextBlock Classes="h2" Text="{DynamicResource Set.Behaviour}" Margin="0,20,0,0" />
+      <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SoundSupported}">
+        <TextBlock Text="{DynamicResource Set.Sound}" VerticalAlignment="Center" />
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Sound}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{DynamicResource Set.Sound}" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{DynamicResource Set.Tray}" VerticalAlignment="Center" />
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Tray}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{DynamicResource Set.Tray}" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding AutostartSupported}">
+        <TextBlock Text="{DynamicResource Set.Autostart}" VerticalAlignment="Center" />
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Autostart}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{DynamicResource Set.Autostart}" />
+      </Grid>
+
+      <TextBlock Classes="h2" Text="{DynamicResource Set.Vendors}" Margin="0,20,0,0" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Classes="soft" Text="{Binding VendorText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="plain" Content="{DynamicResource Set.VendorsGet}" Command="{Binding DownloadVendorsCommand}" IsEnabled="{Binding !IsDownloading}" />
+      </Grid>
+
+      <TextBlock Classes="h2" Text="{DynamicResource Set.Data}" Margin="0,20,0,0" />
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Classes="soft" Text="{DynamicResource Set.DataHint}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="plain" Content="{DynamicResource Set.Import}" Command="{Binding ImportCommand}" />
+        <Button Grid.Column="2" Classes="plain" Content="{DynamicResource Set.Export}" Command="{Binding ExportCommand}" />
+      </Grid>
+
+      <TextBlock Classes="h2" Text="{DynamicResource Set.Nmap}" Margin="0,20,0,0" />
+      <TextBlock Classes="soft" Text="{Binding NmapText}" />
+      <TextBlock Classes="h2" Text="{DynamicResource Set.About}" Margin="0,20,0,0" />
+      <TextBlock Classes="soft" Text="{Binding VersionText}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

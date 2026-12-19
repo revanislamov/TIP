@@ -1,0 +1,70 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The only place with colours and fonts. Green and red are for status only. -->
+  <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI, fonts:Inter#Inter</FontFamily>
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <!-- Names used by the Fluent theme -->
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#8A9BB5" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#8A9BB5" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#52627A" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#52627A" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#52627A" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#52627A" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#52627A" />
+      <SolidColorBrush x:Key="Bg" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NavBg" Color="#F3F7FD" />
+      <SolidColorBrush x:Key="Field" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Hover" Color="#EEF4FD" />
+      <SolidColorBrush x:Key="Selected" Color="#DFEBFC" />
+      <SolidColorBrush x:Key="Line" Color="#DCE5F2" />
+      <SolidColorBrush x:Key="FieldLine" Color="#8A9BB5" />
+      <SolidColorBrush x:Key="Text" Color="#0D1B30" />
+      <SolidColorBrush x:Key="Text2" Color="#52627A" />
+      <SolidColorBrush x:Key="Accent" Color="#0B5FE0" />
+      <SolidColorBrush x:Key="AccentHover" Color="#094DB8" />
+      <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Good" Color="#12805C" />
+      <SolidColorBrush x:Key="Bad" Color="#C62828" />
+      <SolidColorBrush x:Key="NoPing" Color="#DCE5F2" />
+      <SolidColorBrush x:Key="Shade" Color="#660D1B30" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <!-- Names used by the Fluent theme -->
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#000000" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#000000" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#000000" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#767676" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#767676" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#ABABAB" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#ABABAB" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#ABABAB" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#ABABAB" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#ABABAB" />
+      <SolidColorBrush x:Key="Bg" Color="#000000" />
+      <SolidColorBrush x:Key="NavBg" Color="#000000" />
+      <SolidColorBrush x:Key="Field" Color="#000000" />
+      <SolidColorBrush x:Key="Hover" Color="#1A1A1A" />
+      <SolidColorBrush x:Key="Selected" Color="#2B2B2B" />
+      <SolidColorBrush x:Key="Line" Color="#2E2E2E" />
+      <SolidColorBrush x:Key="FieldLine" Color="#767676" />
+      <SolidColorBrush x:Key="Text" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Text2" Color="#ABABAB" />
+      <SolidColorBrush x:Key="Accent" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentHover" Color="#D6D6D6" />
+      <SolidColorBrush x:Key="OnAccent" Color="#000000" />
+      <SolidColorBrush x:Key="Good" Color="#3CCB8A" />
+      <SolidColorBrush x:Key="Bad" Color="#FF6B5E" />
+      <SolidColorBrush x:Key="NoPing" Color="#2E2E2E" />
+      <SolidColorBrush x:Key="Shade" Color="#B3000000" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <!-- Alert cards look the same in both themes. White text passes 4.5:1 on both. -->
+  <SolidColorBrush x:Key="CardBad" Color="#C62828" />
+  <SolidColorBrush x:Key="CardBadHover" Color="#A31F1F" />
+  <SolidColorBrush x:Key="CardGood" Color="#12754F" />
+  <SolidColorBrush x:Key="OnCard" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="OnCardText" Color="#0D1B30" />
+</ResourceDictionary>

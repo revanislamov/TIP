@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- 24x24 outline icons made with agy; sources in assets/icons-*.json. -->
+  <StreamGeometry x:Key="Icon.devices">M5 3.5h14a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM5 13.5h14a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM6.5 7h0.01M14.5 7h3M6.5 17h0.01M14.5 17h3</StreamGeometry>
+  <StreamGeometry x:Key="Icon.scan">M3 10.5a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M15.8 15.8L21 21</StreamGeometry>
+  <StreamGeometry x:Key="Icon.cable">M5.5 3h7a1.5 1.5 0 0 1 1.5 1.5V8a1.5 1.5 0 0 1 -1.5 1.5h-7A1.5 1.5 0 0 1 4 8V4.5A1.5 1.5 0 0 1 5.5 3ZM7.5 3v2.5M10.5 3v2.5M6.5 9.5V12a1 1 0 0 0 1 1h3a1 1 0 0 0 1 -1V9.5M9 13v4a3.5 3.5 0 0 0 7 0v-3a2.5 2.5 0 0 1 2.5 -2.5H20.5</StreamGeometry>
+  <StreamGeometry x:Key="Icon.history">M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v5l3.5 2</StreamGeometry>
+  <StreamGeometry x:Key="Icon.settings">M3 7.5h10M18 7.5h3M13 7.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M3 16.5h3M11 16.5h10M6 16.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0</StreamGeometry>
+  <StreamGeometry x:Key="Icon.close">M6 6l12 12M18 6L6 18</StreamGeometry>
+</ResourceDictionary>

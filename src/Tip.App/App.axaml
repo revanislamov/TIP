@@ -1,0 +1,28 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tip.App.ViewModels" xmlns:v="using:Tip.App.Views" x:Class="Tip.App.App" Name="TIP">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Tip.App/Styles/Tokens.axaml" />
+        <ResourceInclude Source="avares://Tip.App/Styles/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:DevicesViewModel"><v:DevicesView /></DataTemplate>
+    <DataTemplate DataType="vm:ScanViewModel"><v:ScanView /></DataTemplate>
+    <DataTemplate DataType="vm:CableViewModel"><v:CableView /></DataTemplate>
+    <DataTemplate DataType="vm:HistoryViewModel"><v:HistoryView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+  </Application.DataTemplates>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0B5FE0" RegionColor="#FFFFFF" />
+        <ColorPaletteResources x:Key="Dark" Accent="#FFFFFF" RegionColor="#000000" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <StyleInclude Source="avares://Tip.App/Styles/Controls.axaml" />
+  </Application.Styles>
+</Application>

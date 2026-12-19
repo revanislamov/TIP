@@ -1,0 +1,99 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using Tip.App.Services;
+using Tip.Core.Data;
+using Tip.Core.Mac;
+using Tip.Core.Monitoring;
+using Tip.Core.Net;
+
+namespace Tip.App.ViewModels;
+
+/// <summary>One device in the table.</summary>
+public sealed class DeviceRow : ObservableObject
+{
+    private readonly TipSession _session;
+    private string _statusText = "", _pingText = "";
+
+    public DeviceRow(TipSession session, Device device)
+    {
+        _session = session;
+        Device = device;
+        Refresh();
+    }
+
+    public Device Device { get; private set; }
+    public long Id => Device.Id;
+    public string Ip => Device.Ip;
+    public uint IpValue { get; private set; }
+    public string Name => Device.Name;
+    public string Title => Device.Name.Length > 0 ? Device.Name : Device.Ip;
+    public string Group => Device.Group;
+    public string Note => Device.Note;
+    public string Mac => Device.Mac;
+    public string MacText => Device.Mac.Length > 0 ? Device.Mac : L.T("Mac.None");
+    public string Vendor { get; private set; } = "";
+
+    public string Location
+    {
+        get => Device.Location;
+        set { if (value != Device.Location) Save(Device with { Location = value ?? "" }); }
+    }
+
+    public DeviceStatus Status { get; private set; }
+    public bool IsOnline => Status == DeviceStatus.Online;
+    public bool IsOffline => Status == DeviceStatus.Offline;
+    public int PingValue { get; private set; } = int.MaxValue;
+    public DateTimeOffset OfflineSince { get; private set; }
+    public int?[] History { get; private set; } = [];
+    public string StatusText { get => _statusText; private set => SetProperty(ref _statusText, value); }
+    public string PingText { get => _pingText; private set => SetProperty(ref _pingText, value); }
+
+    public void Save(Device changed)
+    {
+        _session.Update(changed);
+        if (changed.Ip != Device.Ip) { Status = DeviceStatus.Unknown; History = []; PingValue = int.MaxValue; }
+        Device = changed;
+        Refresh();
+    }
+
+    /// <summary>Applies new data or a new language.</summary>
+    public void Refresh()
+    {
+        if (Ipv4.TryParse(Device.Ip, out var ip)) IpValue = ip;
+        var v = _session.Vendors.Lookup(Device.Mac);
+        Vendor = v.Kind switch { VendorKind.Known => v.Name, VendorKind.Random => L.T("Vendor.Random"), _ => "" };
+        UpdateTexts(DateTimeOffset.UtcNow);
+        OnPropertyChanged(string.Empty);
+    }
+
+    /// <returns>True when the device went online or offline.</returns>
+    public bool Apply(DeviceUpdate u, DateTimeOffset now)
+    {
+        var changed = Status != u.Status;
+        Status = u.Status;
+        OfflineSince = u.OfflineSince;
+        History = u.History;
+        PingValue = u.Ms ?? int.MaxValue;
+        UpdateTexts(now);
+        OnPropertyChanged(nameof(History));
+        if (!changed) return false;
+        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(IsOnline));
+        OnPropertyChanged(nameof(IsOffline));
+        return true;
+    }
+
+    public void UpdateTexts(DateTimeOffset now)
+    {
+        StatusText = Status switch
+        {
+            DeviceStatus.Online => L.T("Status.Online"),
+            DeviceStatus.Offline => L.F("Status.OfflineFor", L.Duration(now - OfflineSince)),
+            _ => L.T("Status.Unknown"),
+        };
+        PingText = PingValue == int.MaxValue ? "" : PingValue == 0 ? "<1 ms" : $"{PingValue} ms";
+    }
+
+    public bool Matches(string search) =>
+        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor }.Any(t => t.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+        || (search.Length >= 4 && Mac.Length > 0 && Mac.Replace(":", "").Contains(search.Replace("-", "").Replace(":", "").Replace(".", ""), StringComparison.OrdinalIgnoreCase));
+}

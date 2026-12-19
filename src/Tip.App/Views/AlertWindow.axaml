@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tip.App.ViewModels" x:Class="Tip.App.Views.AlertWindow" x:DataType="vm:CableViewModel"
+        Title="TIP" Icon="avares://Tip.App/Assets/tip.ico" Width="620" SizeToContent="Height" MaxHeight="760" CanResize="False"
+        Topmost="True" ShowActivated="False" ShowInTaskbar="False" WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="Border.card"><Setter Property="Background" Value="{DynamicResource CardBad}" /></Style>
+    <Style Selector="Border.card.good"><Setter Property="Background" Value="{DynamicResource CardGood}" /></Style>
+    <Style Selector="Window.motion Border.card"><Setter Property="Transitions"><Transitions><BrushTransition Property="Background" Duration="0:0:0.2" /></Transitions></Setter></Style>
+    <Style Selector="Border.card TextBlock.oncard"><Setter Property="Foreground" Value="{DynamicResource OnCard}" /></Style>
+    <Style Selector="Button.oncard"><Setter Property="CornerRadius" Value="6" /></Style>
+    <Style Selector="Button.oncard /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{DynamicResource OnCard}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="Foreground" Value="{DynamicResource OnCard}" />
+    </Style>
+    <Style Selector="TextBox.oncard"><Setter Property="Foreground" Value="{DynamicResource OnCardText}" /><Setter Property="CaretBrush" Value="{DynamicResource OnCardText}" /><Setter Property="FontSize" Value="16" /><Setter Property="MinHeight" Value="40" /></Style>
+    <Style Selector="TextBox.oncard /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource OnCard}" /><Setter Property="BorderBrush" Value="{DynamicResource OnCard}" /></Style>
+    <Style Selector="TextBox.oncard:empty /template/ TextBlock#PART_Placeholder"><Setter Property="Foreground" Value="#52627A" /></Style>
+    <Style Selector="TextBox.oncard:pointerover /template/ Border#PART_BorderElement, TextBox.oncard:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource OnCard}" /><Setter Property="BorderBrush" Value="{DynamicResource OnCardText}" /></Style>
+  </Window.Styles>
+  <DockPanel>
+    <Button DockPanel.Dock="Bottom" Classes="plain" Content="{DynamicResource Alert.CloseAll}" Command="{Binding CloseAllCommand}" HorizontalAlignment="Right" Margin="12,0,12,12" />
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Open}" Margin="12,12,12,4">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:AlertViewModel">
+            <Border Classes="card" Classes.good="{Binding IsResolved}" CornerRadius="10" Padding="24,20" Margin="0,0,0,8">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="oncard" Text="{Binding Heading}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                  <Button Grid.Column="1" Classes="oncard" Content="{DynamicResource Dialog.Close}" Command="{Binding CloseCommand}" VerticalAlignment="Top" />
+                </Grid>
+                <StackPanel IsVisible="{Binding !IsSwitch}">
+                  <TextBlock Classes="oncard" Text="{Binding Title}" FontSize="38" FontWeight="Bold" TextWrapping="Wrap" />
+                  <TextBlock Classes="oncard num" Text="{Binding Ip}" FontSize="20" />
+                </StackPanel>
+                <TextBlock Classes="oncard num" Text="{Binding DurationText}" FontSize="16" />
+                <ItemsControl ItemsSource="{Binding Members}" Margin="0,8,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:DeviceRow">
+                      <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+                        <StackPanel Width="190" IsVisible="{Binding $parent[ItemsControl].((vm:AlertViewModel)DataContext).IsSwitch}" VerticalAlignment="Center">
+                          <TextBlock Classes="oncard" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="oncard num" Text="{Binding Ip}" FontSize="13" />
+                        </StackPanel>
+                        <ThemeVariantScope Grid.Column="1" RequestedThemeVariant="Light"><TextBox Classes="oncard" Text="{Binding Location}" MaxLength="200" PlaceholderText="{DynamicResource Alert.Location}" AutomationProperties.Name="{DynamicResource Col.Location}" /></ThemeVariantScope>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Tip.App.ViewModels" xmlns:c="using:Tip.App.Controls" x:Class="Tip.App.Views.MainWindow" x:DataType="vm:MainViewModel"
+        Title="TIP" Icon="avares://Tip.App/Assets/tip.ico" Width="1180" Height="720" MinWidth="880" MinHeight="540" WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="96,*">
+    <Border Background="{DynamicResource NavBg}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <ListBox Classes="nav" SelectedIndex="{Binding PageIndex}" SelectionMode="AlwaysSelected">
+        <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Devices}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.devices}" /><TextBlock Text="{DynamicResource Nav.Devices}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
+        <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Scan}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.scan}" /><TextBlock Text="{DynamicResource Nav.Scan}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
+        <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Cable}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.cable}" /><TextBlock Text="{DynamicResource Nav.Cable}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
+        <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.History}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.history}" /><TextBlock Text="{DynamicResource Nav.History}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
+        <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Settings}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.settings}" /><TextBlock Text="{DynamicResource Nav.Settings}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
+      </ListBox>
+    </Border>
+
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Top" IsVisible="{Binding ConnectionLost}" Background="{DynamicResource CardBad}" Padding="20,10">
+        <TextBlock Text="{DynamicResource Net.Lost}" Foreground="{DynamicResource OnCard}" TextWrapping="Wrap" />
+      </Border>
+      <ContentControl Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    </DockPanel>
+
+    <Border Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="20" Padding="16,10" CornerRadius="6" Background="{DynamicResource Text}"
+            IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding Notice}" Foreground="{DynamicResource Bg}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+    </Border>
+
+    <Panel x:Name="DialogLayer" Grid.ColumnSpan="2" Background="{DynamicResource Shade}" IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Width="480" MaxHeight="620" VerticalAlignment="Center" Margin="20" Padding="24" CornerRadius="10" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+        <DockPanel DataContext="{Binding Dialog}" x:DataType="vm:DialogViewModel">
+          <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{Binding Title}" Margin="0,0,0,16" />
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,20,0,0">
+            <Button Classes="plain" Content="{DynamicResource Dialog.Cancel}" Command="{Binding CancelCommand}" />
+            <Button x:Name="AcceptButton" Classes.primary="{Binding !IsDangerous}" Classes.danger="{Binding IsDangerous}" Content="{Binding AcceptText}" Command="{Binding OkCommand}" />
+          </StackPanel>
+          <ScrollViewer>
+            <ContentControl Content="{Binding}">
+              <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:ConfirmDialog"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></DataTemplate>
+                <DataTemplate DataType="vm:DeviceDialog">
+                  <StackPanel Spacing="10">
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Ip}" /><TextBox Text="{Binding Ip}" MaxLength="15" AutomationProperties.Name="{DynamicResource Col.Ip}" /></StackPanel>
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Name}" /><TextBox Text="{Binding Name}" MaxLength="100" AutomationProperties.Name="{DynamicResource Col.Name}" /></StackPanel>
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Group}" /><AutoCompleteBox Text="{Binding Group}" ItemsSource="{Binding Groups}" MinimumPrefixLength="0" FilterMode="Contains" AutomationProperties.Name="{DynamicResource Col.Group}" /></StackPanel>
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Location}" /><TextBox Text="{Binding Location}" MaxLength="200" AutomationProperties.Name="{DynamicResource Col.Location}" /></StackPanel>
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Note}" /><TextBox Text="{Binding Note}" MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="90" AutomationProperties.Name="{DynamicResource Col.Note}" /></StackPanel>
+                    <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                  </StackPanel>
+                </DataTemplate>
+                <DataTemplate DataType="vm:BulkDialog">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="soft" Text="{DynamicResource Bulk.Hint}" TextWrapping="Wrap" />
+                    <TextBox Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" Height="200" VerticalContentAlignment="Top" AutomationProperties.Name="{DynamicResource Bulk.Title}" />
+                    <TextBlock Text="{Binding Summary}" IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="soft" Text="{Binding Problems}" TextWrapping="Wrap" IsVisible="{Binding Problems, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.DataTemplates>
+            </ContentControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Panel>
+  </Grid>
+</Window>

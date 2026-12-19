@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tip.App.ViewModels" x:Class="Tip.App.Views.HistoryView" x:DataType="vm:HistoryViewModel">
+  <DockPanel Margin="20,16,20,0">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,10">
+      <TextBlock Classes="h1" Text="{DynamicResource Nav.History}" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="plain" Content="{DynamicResource History.Clear}" Command="{Binding ClearCommand}" IsVisible="{Binding !IsEmpty}" />
+      <Button Grid.Column="2" Classes="plain" Content="{DynamicResource History.Export}" Command="{Binding ExportCommand}" IsVisible="{Binding !IsEmpty}" />
+    </Grid>
+    <Panel>
+      <DataGrid ItemsSource="{Binding Rows}" IsVisible="{Binding !IsEmpty}" AutomationProperties.Name="{DynamicResource Nav.History}">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Header="{DynamicResource History.Device}" Width="1.4*" SortMemberPath="Title"><DataTemplate DataType="vm:EventRow"><TextBlock Classes="cell" Text="{Binding Title}" /></DataTemplate></DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="{DynamicResource Col.Ip}" Width="140" SortMemberPath="Ip"><DataTemplate DataType="vm:EventRow"><TextBlock Classes="cell num" Text="{Binding Ip}" /></DataTemplate></DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="{DynamicResource Col.Dropped}" Width="180" SortMemberPath="DroppedAt"><DataTemplate DataType="vm:EventRow"><TextBlock Classes="cell num" Text="{Binding Dropped}" /></DataTemplate></DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="{DynamicResource Col.Returned}" Width="180" CanUserSort="False"><DataTemplate DataType="vm:EventRow"><TextBlock Classes="cell num" Text="{Binding Returned}" /></DataTemplate></DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="{DynamicResource Col.Duration}" Width="130" SortMemberPath="DurationValue"><DataTemplate DataType="vm:EventRow"><TextBlock Classes="cell num" Text="{Binding Duration}" /></DataTemplate></DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="{DynamicResource Col.Kind}" Width="100" SortMemberPath="Kind"><DataTemplate DataType="vm:EventRow"><TextBlock Classes="cell" Text="{Binding Kind}" /></DataTemplate></DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+      <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+        <TextBlock Classes="h1" Text="{DynamicResource History.Empty}" HorizontalAlignment="Center" />
+        <TextBlock Classes="soft" Text="{DynamicResource History.EmptyHint}" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>TIP</AssemblyName>
+    <RootNamespace>Tip.Desktop.Windows</RootNamespace>
+    <ApplicationIcon>../Tip.App/Assets/tip.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup><PackageReference Include="Avalonia.Desktop" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Tip.App/Tip.App.csproj" /><ProjectReference Include="../Tip.Platform.Windows/Tip.Platform.Windows.csproj" /></ItemGroup>
+</Project>
