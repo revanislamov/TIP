@@ -1,3 +1,7 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Avalonia;
 using Avalonia.Threading;
 using Tip.App.Services;
@@ -13,22 +17,26 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (Option(args, "--update-vendors") is { } target) return UpdateVendors(target);
+        if (args.Contains("--quit")) return QuitAll();
 
         var custom = Option(args, "--data");
         var folder = Path.GetFullPath(custom ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TIP"));
 
-        // One copy per data folder. A second start shows the first window; --quit closes it (used by the installer).
+        // One copy per data folder. A second start shows the first window.
         var id = "TIP-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(folder.ToUpperInvariant())))[..16];
-        if (args.Contains("--quit")) return Quit(id);
-        using var show = new EventWaitHandle(false, EventResetMode.AutoReset, id, out var first);
+        using var show = CreateEvent(id, out var first);
         if (!first) { show.Set(); return 0; }
-        using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, id + "-quit");
+        using var quit = CreateEvent(QuitName(Environment.ProcessId), out _);
 
         App.App.StartHidden = args.Contains("--tray");
         App.App.CreateSession = () => new TipSession(folder, new PlatformServices(new NeighborResolver(), new AlertSound(), new Autostart(),
             new TerminalLauncher(), new RemoteAccess(), new NmapLocator(), new PrivilegeChecker(), new MotionPreference()));
-        ThreadPool.RegisterWaitForSingleObject(show, (_, _) => Dispatcher.UIThread.Post(() => (Application.Current as App.App)?.ShowMain()), null, Timeout.Infinite, false);
-        ThreadPool.RegisterWaitForSingleObject(quit, (_, _) => Dispatcher.UIThread.Post(() => (Application.Current as App.App)?.Exit()), null, Timeout.Infinite, true);
+        // Not earlier: a signal before Avalonia has started would give its dispatcher to the wrong thread. Early signals are kept.
+        App.App.Started = app =>
+        {
+            ThreadPool.RegisterWaitForSingleObject(show, (_, _) => Dispatcher.UIThread.Post(app.ShowMain), null, Timeout.Infinite, false);
+            ThreadPool.RegisterWaitForSingleObject(quit, (_, _) => Dispatcher.UIThread.Post(app.Exit), null, Timeout.Infinite, true);
+        };
 
         try { return BuildAvaloniaApp().StartWithClassicDesktopLifetime([]); }
         catch (Exception e)
@@ -40,16 +48,43 @@ internal static class Program
         }
     }
 
-    /// <summary>Asks a running copy to close and waits up to 10 seconds.</summary>
-    private static int Quit(string id)
+    private static string QuitName(int processId) => $@"Global\TIP-quit-{processId}";
+
+    /// <summary>
+    /// An event that the same user can signal with and without administrator rights, and that an installer
+    /// started with another administrator account can signal too.
+    /// </summary>
+    private static EventWaitHandle CreateEvent(string name, out bool created)
     {
-        for (var i = 0; i < 100; i++)
+        var security = new EventWaitHandleSecurity();
+        using var user = WindowsIdentity.GetCurrent();
+        foreach (var sid in new[] { user.User!, new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null) })
+            security.AddAccessRule(new EventWaitHandleAccessRule(sid, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+        return EventWaitHandleAcl.Create(false, EventResetMode.AutoReset, name, out created, security);
+    }
+
+    /// <summary>Closes every running copy of this program file. Exit code 1 means that one is still running after 10 seconds.</summary>
+    private static int QuitAll()
+    {
+        var copies = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Environment.ProcessPath)).Where(IsOtherCopy).ToList();
+        var clock = Stopwatch.StartNew();
+        while (true)
         {
-            if (!EventWaitHandle.TryOpenExisting(id + "-quit", out var quit)) return 0;
-            using (quit) quit.Set();
+            copies.RemoveAll(p => p.HasExited);
+            if (copies.Count == 0) return 0;
+            if (clock.Elapsed > TimeSpan.FromSeconds(10)) return 1;
+            foreach (var p in copies) // repeated, because a copy that is still starting has no event yet
+                try { if (EventWaitHandle.TryOpenExisting(QuitName(p.Id), out var quit)) using (quit) quit.Set(); }
+                catch (UnauthorizedAccessException) { } // runs with more rights than this process
             Thread.Sleep(100);
         }
-        return 1;
+    }
+
+    private static bool IsOtherCopy(Process p)
+    {
+        if (p.Id == Environment.ProcessId) return false;
+        try { return string.Equals(p.MainModule?.FileName, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase); }
+        catch (Exception e) when (e is Win32Exception or InvalidOperationException) { return false; } // not accessible or already closed
     }
 
     private static string? Option(string[] args, string name)

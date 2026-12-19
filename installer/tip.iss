@@ -114,6 +114,8 @@ en.VendorsStatus=Downloading the vendor database...
 az.VendorsStatus=İstehsalçı bazası yüklənir...
 en.Launch=Launch TIP
 az.Launch=TIP-i aç
+en.StillRunning=TIP is still running. Exit it from the tray icon and try again.
+az.StillRunning=TIP hələ işləyir. Tray ikonu ilə ondan çıxın və yenidən cəhd edin.
 en.DeleteData=Delete your device list, history and settings too?%n%nChoose No to keep them for a later installation.
 az.DeleteData=Cihaz siyahısı, tarixçə və ayarlar da silinsin?%n%nOnları sonrakı quraşdırma üçün saxlamaq istəyirsinizsə, "Xeyr" seçin.
 
@@ -123,7 +125,7 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 
 [InstallDelete]
 ; Removes program files of an older version. User data is in another folder.
-Type: files; Name: "{app}\*.dll"
+Type: files; Name: "{app}\*.dll"; Check: IsUpgrade
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
@@ -131,10 +133,6 @@ Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 [Icons]
 Name: "{autoprograms}\TIP"; Filename: "{app}\TIP.exe"
 Name: "{autodesktop}\TIP"; Filename: "{app}\TIP.exe"; Tasks: desktopicon
-
-[Registry]
-; Only removes the "start with Windows" entry that the app may have made.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "TIP"; Flags: dontcreatekey uninsdeletevalue
 
 [Run]
 ; A failed download does not stop the installation. The app has the same button in Settings.
@@ -146,29 +144,61 @@ Type: files; Name: "{app}\data\vendors.txt"
 Type: dirifempty; Name: "{app}\data"
 
 [Code]
-procedure CloseTip();
+{ An existing folder of another program must not lose its files. }
+function IsUpgrade(): Boolean;
+begin
+  Result := FileExists(ExpandConstant('{app}\TIP.exe'));
+end;
+
+{ False when TIP is still running after 10 seconds. }
+function CloseTip(): Boolean;
 var
   Code: Integer;
 begin
-  if FileExists(ExpandConstant('{app}\TIP.exe')) then
-    Exec(ExpandConstant('{app}\TIP.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Result := True;
+  if IsUpgrade() then
+    if Exec(ExpandConstant('{app}\TIP.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code) then
+      Result := Code = 0;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  CloseTip();
   Result := '';
+  if not CloseTip() then
+    Result := CustomMessage('StillRunning');
 end;
 
 function InitializeUninstall(): Boolean;
 begin
-  CloseTip();
-  Result := True;
+  Result := CloseTip();
+  if not Result then
+    SuppressibleMsgBox(CustomMessage('StillRunning'), mbError, MB_OK, IDOK);
+end;
+
+{ The app writes "start with Windows" for its own user, who may not be the administrator that uninstalls.
+  Entries of another copy, such as the portable version, are kept. }
+procedure RemoveAutostart();
+var
+  Users: TArrayOfString;
+  I: Integer;
+  Key, Value: String;
+begin
+  if RegGetSubkeyNames(HKEY_USERS, '', Users) then
+    for I := 0 to GetArrayLength(Users) - 1 do
+    begin
+      Key := Users[I] + '\Software\Microsoft\Windows\CurrentVersion\Run';
+      if RegQueryStringValue(HKEY_USERS, Key, 'TIP', Value) and
+         (Pos(Lowercase(ExpandConstant('{app}\TIP.exe')), Lowercase(Value)) > 0) then
+        RegDeleteValue(HKEY_USERS, Key, 'TIP');
+    end;
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
-  if (Step = usPostUninstall) and DirExists(ExpandConstant('{localappdata}\TIP')) then
+  if Step <> usPostUninstall then
+    Exit;
+  RemoveAutostart();
+  if DirExists(ExpandConstant('{localappdata}\TIP')) then
     if SuppressibleMsgBox(CustomMessage('DeleteData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
       DelTree(ExpandConstant('{localappdata}\TIP'), True, True, True);
 end;

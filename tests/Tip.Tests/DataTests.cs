@@ -85,6 +85,7 @@ public sealed class DataTests : IDisposable
     public void Csv_is_safe_for_excel()
     {
         using var s = new MemoryStream();
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         Csv.Write(s, [["Ad", "Qeyd"], ["Şəkil \"1\"", "=cmd()"], ["a;b,c", "-5\nx"]]);
         var b = s.ToArray();
         Assert.Equal([0xEF, 0xBB, 0xBF], b[..3]);
@@ -124,5 +125,39 @@ public sealed class DataTests : IDisposable
         db.AddDevice(new Device { Ip = "192.0.2.5" });
         Assert.Throws<BackupException>(() => Backup.Import(db, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json))));
         Assert.Single(db.GetDevices());
+    }
+
+    [Fact]
+    public void Csv_uses_the_list_separator_of_the_region()
+    {
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("az-Latn-AZ");
+        using var s = new MemoryStream();
+        Csv.Write(s, [["IP", "Ad", "Qeyd"], ["192.0.2.5", "a,b", "c;d"]]);
+        var text = System.Text.Encoding.UTF8.GetString(s.ToArray()).TrimStart('\uFEFF');
+        Assert.Equal("IP;Ad;Qeyd\r\n192.0.2.5;\"a,b\";\"c;d\"\r\n", text);
+        var d = Assert.Single(DeviceListParser.Parse(text, new HashSet<string>()).Accepted);
+        Assert.Equal(("a,b", "c;d"), (d.Name, d.Note));
+    }
+
+    [Theory]
+    [InlineData("IP,Ad,Qeyd\n192.0.2.5,Kamera,\"a;b\"", "Kamera", "a;b")]
+    [InlineData("IP\tAd\tQeyd\r\n192.0.2.5\tK\t\"line1\nline2\"\r\n", "K", "line1 line2")]
+    [InlineData("IP;Ad;Qeyd\n192.0.2.5;Monitor 19\";\"say \"\"hi\"\"\"", "Monitor 19\"", "say \"hi\"")]
+    [InlineData("IP\tAd\tQeyd\n192.0.2.5\t\"lone\tx", "\"lone", "x")]
+    [InlineData("IP;Ad;Qeyd\n192.0.2.5;;a,b", "", "a,b")]
+    public void List_keeps_quoted_cells(string text, string name, string note)
+    {
+        var r = DeviceListParser.Parse(text, new HashSet<string>());
+        Assert.Empty(r.Rejected);
+        var d = Assert.Single(r.Accepted);
+        Assert.Equal((name, note), (d.Name, d.Note));
+    }
+
+    [Fact]
+    public void List_reports_the_line_after_a_cell_with_a_line_break()
+    {
+        var r = DeviceListParser.Parse("IP\tQeyd\n192.0.2.5\t\"a\nb\"\nbad\tx\n0.0.0.0\ty", new HashSet<string>());
+        Assert.Single(r.Accepted);
+        Assert.Equal([4, 5], r.Rejected.Select(x => x.Line));
     }
 }

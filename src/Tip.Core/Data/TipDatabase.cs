@@ -157,6 +157,12 @@ public sealed class TipDatabase : IDisposable
         lock (_lock) Execute("UPDATE events SET returned_at=$at WHERE id=$id", null, ("$at", at.ToUnixTimeMilliseconds()), ("$id", eventId));
     }
 
+    /// <summary>Marks an outage whose end will never be known, because its device was deleted or got another address.</summary>
+    public void InterruptDrop(long eventId)
+    {
+        lock (_lock) Execute("UPDATE events SET interrupted=1 WHERE id=$id AND returned_at IS NULL", null, ("$id", eventId));
+    }
+
     /// <summary>Newest first.</summary>
     public IReadOnlyList<OutageEvent> GetEvents(int limit)
     {

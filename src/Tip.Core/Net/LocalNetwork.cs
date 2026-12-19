@@ -7,6 +7,8 @@ public interface ILocalNetwork
 {
     /// <summary>True when the address is in a subnet of an adapter that is connected now.</summary>
     bool IsOnLink(string ip);
+    /// <summary>True when a connected adapter has a gateway, so that other networks can be reached.</summary>
+    bool HasGateway { get; }
     string? PrimaryAddress { get; }
 }
 
@@ -52,6 +54,8 @@ public sealed class LocalNetwork : ILocalNetwork, IDisposable
 
     public bool IsOnLink(string ip) =>
         Ipv4.TryParse(ip, out var v) && Array.Exists(Current(), s => ((s.Address ^ v) & s.Mask) == 0);
+
+    public bool HasGateway => Array.Exists(Current(), s => s.HasGateway);
 
     public string? PrimaryAddress
     {

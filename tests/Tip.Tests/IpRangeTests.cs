@@ -65,4 +65,15 @@ public class IpRangeTests
         Assert.Equal(["192.0.2.1-254"], Ok("192.0.2.0/24").ToNmapTargets());
         Assert.Equal(["192.0.2.3", "192.0.2.7-8"], Ok("192.0.2.3,192.0.2.7-8").ToNmapTargets());
     }
+
+    [Theory]
+    [InlineData("0.0.0.0")]
+    [InlineData("0.0.0.0-0.0.0.5")]
+    [InlineData("224.0.0.1")]
+    [InlineData("255.255.255.255")]
+    public void Rejects_addresses_that_no_device_has(string text)
+    {
+        Assert.False(IpRange.TryParse(text, null, out _, out var error));
+        Assert.Equal(RangeError.Invalid, error);
+    }
 }

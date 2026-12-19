@@ -1,14 +1,19 @@
+using System.Globalization;
 using System.Text;
 
 namespace Tip.Core.Data;
 
 public static class Csv
 {
-    /// <summary>Writes UTF-8 with a BOM so that Excel shows every letter correctly.</summary>
+    /// <summary>
+    /// Writes UTF-8 with a BOM so that Excel shows every letter correctly, and the list separator of the region
+    /// (a semicolon in Azerbaijan) so that Excel splits the columns.
+    /// </summary>
     public static void Write(Stream stream, IEnumerable<IReadOnlyList<string>> rows)
     {
+        var separator = CultureInfo.CurrentCulture.TextInfo.ListSeparator == ";" ? ';' : ',';
         using var w = new StreamWriter(stream, new UTF8Encoding(true), leaveOpen: true) { NewLine = "\r\n" };
-        foreach (var row in rows) w.WriteLine(string.Join(',', row.Select(Escape)));
+        foreach (var row in rows) w.WriteLine(string.Join(separator, row.Select(Escape)));
     }
 
     private static string Escape(string cell)

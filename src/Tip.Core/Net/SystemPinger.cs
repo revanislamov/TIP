@@ -19,6 +19,6 @@ public sealed class SystemPinger : IPinger
             var reply = await ping.SendPingAsync(IPAddress.Parse(ip), timeout, cancellationToken: ct).ConfigureAwait(false);
             return reply.Status == IPStatus.Success ? (int)reply.RoundtripTime : null;
         }
-        catch (PingException) { return null; } // for example, no network adapter
+        catch (Exception e) when (e is PingException or ArgumentException) { return null; } // for example, no network adapter
     }
 }

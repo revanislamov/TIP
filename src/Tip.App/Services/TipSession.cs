@@ -124,7 +124,16 @@ public sealed class TipSession : IAsyncDisposable
         foreach (var id in ids) Forget(id);
     }
 
-    private void Forget(long id) { Watcher.Forget(id); _openEvents.TryRemove(id, out _); }
+    private void Forget(long id)
+    {
+        Watcher.Forget(id);
+        _writes.Writer.TryWrite(() =>
+        {
+            if (!_openEvents.TryRemove(id, out var row)) return;
+            if (row > 0) Db.InterruptDrop(row);
+            Interlocked.Increment(ref _historyVersion);
+        });
+    }
 
     /// <summary>Reads the devices again after an import.</summary>
     public void Reload()

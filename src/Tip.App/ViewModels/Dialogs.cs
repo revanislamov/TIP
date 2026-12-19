@@ -56,7 +56,7 @@ public sealed partial class DeviceDialog : DialogViewModel
     protected override bool Accept()
     {
         var ip = Ip.Trim();
-        if (!Ipv4.TryParse(ip, out _)) { Error = L.T("Dialog.BadIp"); return false; }
+        if (!Ipv4.TryParseHost(ip, out _)) { Error = L.T("Dialog.BadIp"); return false; }
         var d = new Device
         {
             Id = _row?.Id ?? 0, Ip = ip, Name = Name.Trim(), Group = (Group ?? "").Trim(), Note = Note.Trim(), Location = Location.Trim(),

@@ -37,7 +37,8 @@ internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart,
     public void TraceRoute(string ip) { }
     public void OpenRemoteDesktop(string ip) { }
     public void OpenSharedFolders(string ip) { }
-    public string? Find() => null;
+    public string? NmapPath;
+    public string? Find() => NmapPath;
     public PlatformServices Services => new(this, this, this, this, this, this, this, this);
 }
 
@@ -50,6 +51,7 @@ internal sealed class FakeNetwork : IPinger, ILocalNetwork
         return Down.ContainsKey(ip) ? null : int.Parse(ip.Split('.')[3]) % 23;
     }
     public bool IsOnLink(string ip) => true;
+    public bool HasGateway => true;
     public string PrimaryAddress => "192.0.2.50";
 }
 

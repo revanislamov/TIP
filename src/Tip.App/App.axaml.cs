@@ -22,6 +22,8 @@ public sealed partial class App : Application
     /// <summary>Set by the entry project before the app starts.</summary>
     public static Func<TipSession>? CreateSession { get; set; }
     public static bool StartHidden { get; set; }
+    /// <summary>Runs on the UI thread when the window and the tray icon exist.</summary>
+    public static Action<App>? Started { get; set; }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -54,6 +56,8 @@ public sealed partial class App : Application
         desktop.Exit += (_, _) =>
         {
             if (_tray is not null) _tray.IsVisible = false;
+            _main.Scan.Stop();
+            _main.Scan.Nmap.Stop(); // ends the nmap process
             Task.Run(async () => await _session.DisposeAsync()).Wait(TimeSpan.FromSeconds(5));
         };
 
@@ -67,6 +71,7 @@ public sealed partial class App : Application
         timer.Start();
         _session.Monitor.Start();
         if (!StartHidden) ShowMain();
+        Started?.Invoke(this);
     }
 
     private void CreateTray()

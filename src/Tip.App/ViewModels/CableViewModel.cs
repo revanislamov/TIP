@@ -79,7 +79,6 @@ public sealed partial class CableViewModel : ObservableObject
     {
         if (!IsOn && _main.Devices.Rows.Count == 0) { _main.PageIndex = 0; return; }
         IsOn = !IsOn;
-        _session.Watcher.Clear();
         _session.Monitor.CableMode = IsOn;
         Open.Clear();
     }
@@ -105,6 +104,7 @@ public sealed partial class CableViewModel : ObservableObject
                 if (Recent.Count > MaxRecent) Recent.RemoveAt(MaxRecent);
             }
             else vm.Apply(a, now);
+            if (!IsOn) continue; // the list is still updated, so a cable that is plugged in later does not stay red
             if (wasResolved && !Open.Contains(vm)) Open.Insert(0, vm);
             if (!_main.Settings.Sound) continue;
             if (a.IsResolved) _session.Platform.Sound.PlayReturn();

@@ -26,7 +26,9 @@ public class MonitorTests
     private sealed class FakeNetwork : ILocalNetwork
     {
         public volatile bool Up = true;
-        public bool IsOnLink(string ip) => Up;
+        public bool HasGateway => Up;
+        public string? OffLink;
+        public bool IsOnLink(string ip) => Up && ip != OffLink;
         public string? PrimaryAddress => null;
     }
 
@@ -94,5 +96,25 @@ public class MonitorTests
         ping.Peak = 0;
         await Task.Delay(400, TestContext.Current.CancellationToken);
         Assert.Equal(1, ping.Peak);
+    }
+
+    [Fact]
+    public async Task Own_cable_cut_does_not_drop_devices_behind_a_router()
+    {
+        var ping = new FakePinger();
+        var net = new FakeNetwork { OffLink = "192.0.2.7" };
+        await using var m = new MonitorService(ping, new FakeNeighbors(), net, Fast);
+        var drops = 0;
+        m.Dropped += (_, _, _) => Interlocked.Increment(ref drops);
+        m.SetDevices([new Device { Id = 7, Ip = "192.0.2.7" }]);
+        m.Start();
+        await Until(() => m.TakeUpdates().Any(u => u.Status == DeviceStatus.Online));
+        (net.Up, ping.Down["192.0.2.7"]) = (false, true);
+        await Until(() => m.ConnectionLost);
+        await Task.Delay(300, TestContext.Current.CancellationToken);
+        Assert.Equal(0, drops);
+        net.Up = true; // the connection is back, the device is really gone
+        await Until(() => drops == 1);
+        Assert.False(m.ConnectionLost);
     }
 }

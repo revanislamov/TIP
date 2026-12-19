@@ -70,7 +70,11 @@ public sealed partial class DevicesViewModel : ObservableObject
     {
         foreach (var d in _session.Devices)
         {
-            if (_byId.ContainsKey(d.Id)) continue;
+            if (_byId.TryGetValue(d.Id, out var known))
+            {
+                if (known.Device != d) known.Show(d);
+                continue;
+            }
             var row = new DeviceRow(_session, d);
             _byId.Add(d.Id, row);
             Rows.Add(row);
@@ -108,11 +112,9 @@ public sealed partial class DevicesViewModel : ObservableObject
         _main.Say(L.F("Msg.Added", devices.Count));
     }
 
-    /// <summary>Shows the data again after an import.</summary>
+    /// <summary>Shows the data again after an import. Keeps the rows, because open alerts use them too.</summary>
     public void Reload()
     {
-        _byId.Clear();
-        Rows.Clear();
         Load();
         Changed();
     }

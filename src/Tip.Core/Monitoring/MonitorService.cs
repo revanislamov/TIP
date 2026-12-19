@@ -32,7 +32,7 @@ public sealed class MonitorService(IPinger pinger, INeighborResolver neighbors, 
         public readonly string Ip = device.Ip;
         public readonly DeviceTracker Tracker = new();
         public DateTimeOffset Due, MacDue;
-        public bool Busy, Dirty, WasOnLink, Cut;
+        public bool Busy, Dirty, WasOnLink, WasRouted, Cut;
     }
 
     private readonly Lock _lock = new();
@@ -133,6 +133,11 @@ public sealed class MonitorService(IPinger pinger, INeighborResolver neighbors, 
                         foreach (var e in _entries.Values) e.Tracker.ResetMisses();
                         Spread(_entries.Values, now);
                     }
+                    else if (last - now > TimeSpan.FromSeconds(1)) // the clock was set back
+                    {
+                        foreach (var e in _entries.Values) e.MacDue = default;
+                        Spread(_entries.Values, now);
+                    }
                     last = now;
                     generation = _generation;
                     timeout = _cableMode ? options.CableTimeout : options.NormalTimeout;
@@ -158,13 +163,14 @@ public sealed class MonitorService(IPinger pinger, INeighborResolver neighbors, 
         {
             var sent = DateTimeOffset.UtcNow;
             var ms = await pinger.PingAsync(e.Ip, timeout, ct).ConfigureAwait(false);
-            var onLink = network.IsOnLink(e.Ip);
+            var (onLink, gateway) = (network.IsOnLink(e.Ip), network.HasGateway);
             lock (_lock)
             {
                 if (generation != _generation || !_entries.TryGetValue(e.Id, out var current) || current != e) return;
-                e.Cut = ms is null && e.WasOnLink && !onLink;
+                e.Cut = ms is null && !onLink && (e.WasOnLink || (e.WasRouted && !gateway));
                 if (e.Cut) { e.Tracker.ResetMisses(); return; } // our own cable or Wi-Fi, not the device
                 e.WasOnLink |= onLink;
+                if (ms is not null) e.WasRouted = !onLink && gateway;
                 var change = e.Tracker.Report(ms, sent);
                 e.Dirty = true;
                 var now = DateTimeOffset.UtcNow;

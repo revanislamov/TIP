@@ -33,6 +33,7 @@ public sealed partial class ScanViewModel : ObservableObject
     private CancellationTokenSource? _cancel;
     private volatile int _done;
     private int _total;
+    private Func<string> _result = () => ""; // kept so that a new language can show it again
 
     public ScanViewModel(MainViewModel main)
     {
@@ -71,7 +72,7 @@ public sealed partial class ScanViewModel : ObservableObject
         else _main.Dialog = new ConfirmDialog(_main, L.T("Scan.LargeTitle"), L.F("Scan.Large", n), L.T("Scan.Start"), () => _ = RunAsync(range), false);
     }
 
-    [RelayCommand] private void Stop() => _cancel?.Cancel();
+    [RelayCommand] public void Stop() => _cancel?.Cancel();
 
     private async Task RunAsync(IpRange range)
     {
@@ -79,14 +80,19 @@ public sealed partial class ScanViewModel : ObservableObject
         _found.Clear();
         (_done, _total, Progress, IsRunning) = (0, range.Addresses.Count, 0, true);
         using var cancel = _cancel = new CancellationTokenSource();
-        var end = "Scan.Done";
+        _result = () => L.F("Scan.Done", Rows.Count);
         try { await Task.Run(() => _main.Session.Scanner.ScanAsync(range, _found.Enqueue, n => { if (n > _done) _done = n; }, cancel.Token)); }
-        catch (OperationCanceledException) { end = "Scan.Stopped"; }
-        finally { _cancel = null; }
+        catch (OperationCanceledException) { _result = () => L.F("Scan.Stopped", Rows.Count); }
+        catch (Exception e)
+        {
+            _main.Session.Log(e);
+            _result = () => L.T("Msg.Error");
+        }
+        _cancel = null;
         Tick();
         HasRun = true;
         IsRunning = false;
-        Summary = L.F(end, Rows.Count);
+        Summary = _result();
     }
 
     /// <summary>Moves results from background threads to the table.</summary>
@@ -108,7 +114,7 @@ public sealed partial class ScanViewModel : ObservableObject
     public void Refresh()
     {
         foreach (var r in Rows) r.IsAdded = _main.Devices.HasIp(r.Ip);
-        if (!IsRunning && HasRun) Summary = L.F("Scan.Done", Rows.Count);
+        if (!IsRunning && HasRun) Summary = _result();
         Error = "";
         Nmap.Refresh();
     }
@@ -144,6 +150,7 @@ public sealed partial class NmapViewModel : ObservableObject
     private CancellationTokenSource? _cancel;
     private string? _path;
     private double _percent = -1;
+    private Func<string> _result = () => "";
 
     public NmapViewModel(MainViewModel main)
     {
@@ -184,7 +191,7 @@ public sealed partial class NmapViewModel : ObservableObject
     }
 
     [RelayCommand] private void Install() => _main.Ui.OpenUri("https://nmap.org/download.html");
-    [RelayCommand] private void Stop() => _cancel?.Cancel();
+    [RelayCommand] public void Stop() => _cancel?.Cancel();
 
     [RelayCommand]
     private async Task Start()
@@ -197,23 +204,22 @@ public sealed partial class NmapViewModel : ObservableObject
         (_percent, Progress, IsRunning) = (-1, 0, true);
         using var cancel = _cancel = new CancellationTokenSource();
         var profile = (NmapProfile)ProfileIndex;
-        string end;
         try
         {
             var r = await Task.Run(() => NmapRunner.RunAsync(_path, profile, range!, p => Volatile.Write(ref _percent, p), _found.Enqueue, cancel.Token));
-            end = r.Completed ? L.F("Nmap.Done", r.Hosts.Count) : L.F("Nmap.Failed", r.Error.Length > 0 ? r.Error : L.T("Nmap.UnknownError"));
+            _result = () => r.Completed ? L.F("Nmap.Done", r.Hosts.Count) : L.F("Nmap.Failed", r.Error.Length > 0 ? r.Error : L.T("Nmap.UnknownError"));
         }
-        catch (OperationCanceledException) { end = L.F("Scan.Stopped", Hosts.Count); }
-        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        catch (OperationCanceledException) { _result = () => L.F("Scan.Stopped", Hosts.Count); }
+        catch (Exception e)
         {
             _main.Session.Log(e);
-            end = L.F("Nmap.Failed", e.Message);
+            _result = () => L.F("Nmap.Failed", e.Message);
         }
-        finally { _cancel = null; }
+        _cancel = null;
         Tick();
         HasRun = true;
         IsRunning = false;
-        Summary = end;
+        Summary = _result();
     }
 
     public void Tick()
@@ -225,5 +231,5 @@ public sealed partial class NmapViewModel : ObservableObject
         Summary = p < 0 ? L.T("Nmap.Running") : L.F("Nmap.RunningPercent", (int)p);
     }
 
-    public void Refresh() { Error = ""; if (!IsRunning) Summary = HasRun ? L.F("Nmap.Done", Hosts.Count) : ""; }
+    public void Refresh() { Error = ""; if (!IsRunning) Summary = _result(); }
 }

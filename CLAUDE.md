@@ -14,7 +14,7 @@ tools\make-source-zip.ps1 -Verify             # source ZIP from Git, then build 
 
 Run the scripts with `powershell -ExecutionPolicy Bypass -File <script>`. Set `TIP_SHOTS=<folder>` when running `tests/Tip.Tests.App` to save a picture of every screen. Look at the pictures after each UI change; the layout must hold at 100, 125 and 150 % in both themes and languages.
 
-`TIP.exe` options: `--data <folder>`, `--tray` (start hidden), `--quit` (close the running copy, used by the installer), `--update-vendors <file>` (download the vendor list and exit).
+`TIP.exe` options: `--data <folder>`, `--tray` (start hidden), `--quit` (close every running copy of the same exe, used by the installer), `--update-vendors <file>` (download the vendor list and exit).
 
 ## Structure
 
@@ -36,7 +36,7 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 - `MonitorService` pings from a background loop and collects changes. The UI takes them with `TakeUpdates()` four times a second, so the number of pings does not load the UI thread.
 - A device is offline after 2 missed pings in a row. The outage starts at the first miss.
 - `CableWatcher` joins drops within 2 seconds into one alert (a switch). A device that comes back and drops again within 15 seconds reuses its card.
-- When the computer's own cable or Wi-Fi is cut, devices are not marked offline. Pings that were in flight during sleep are ignored.
+- When the computer's own cable or Wi-Fi is cut, devices are not marked offline, including devices behind a router (`ILocalNetwork.HasGateway`). Pings that were in flight during sleep are ignored.
 - `NetworkScanner` sends ARP **before** ping. The other order loses MAC addresses: on a real network it returned 3 of 6, while ARP first returned 6 of 6 in each run.
 - The database is one SQLite file with a schema version. It is copied before a migration. Data from a newer version is refused, not changed.
 

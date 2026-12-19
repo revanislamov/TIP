@@ -27,6 +27,7 @@ public sealed class IpRange
             error = ParsePart(part, localAddress, out var first, out var last);
             if (error != RangeError.None) return false;
             if ((ulong)last - first + 1 > MaxAddresses) { error = RangeError.TooLarge; return false; }
+            if (!Ipv4.IsHost(first) || !Ipv4.IsHost(last)) { error = RangeError.Invalid; return false; }
             for (ulong a = first; a <= last; a++) all.Add((uint)a);
             if (all.Count > MaxAddresses) { error = RangeError.TooLarge; return false; }
         }

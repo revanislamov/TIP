@@ -18,6 +18,11 @@ public static class Ipv4
         return true;
     }
 
+    /// <summary>False for addresses that can never belong to a device: 0.x.x.x, multicast and above.</summary>
+    public static bool IsHost(uint v) => v >> 24 is > 0 and < 224;
+
+    public static bool TryParseHost(string? text, out uint value) => TryParse(text, out value) && IsHost(value);
+
     internal static bool TryOctet(string part, out uint octet)
     {
         octet = 0;

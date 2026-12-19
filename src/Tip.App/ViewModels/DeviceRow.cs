@@ -50,6 +50,12 @@ public sealed class DeviceRow : ObservableObject
     public void Save(Device changed)
     {
         _session.Update(changed);
+        Show(changed);
+    }
+
+    /// <summary>Shows data that is already stored, for example after an import.</summary>
+    public void Show(Device changed)
+    {
         if (changed.Ip != Device.Ip) { Status = DeviceStatus.Unknown; History = []; PingValue = int.MaxValue; }
         Device = changed;
         Refresh();
@@ -94,6 +100,8 @@ public sealed class DeviceRow : ObservableObject
     }
 
     public bool Matches(string search) =>
-        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor }.Any(t => t.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor }
+            // Azerbaijani rules do not match I with i, so both comparisons are needed.
+            .Any(t => t.Contains(search, StringComparison.CurrentCultureIgnoreCase) || t.Contains(search, StringComparison.OrdinalIgnoreCase))
         || (search.Length >= 4 && Mac.Length > 0 && Mac.Replace(":", "").Contains(search.Replace("-", "").Replace(":", "").Replace(".", ""), StringComparison.OrdinalIgnoreCase));
 }
