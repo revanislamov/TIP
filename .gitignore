@@ -9,3 +9,10 @@
 bin/
 obj/
 /release/
+
+# Vendor names are downloaded from IEEE on each computer
+/data/vendors.txt
+*.user
+.vs/
+.vscode/
+*.db
