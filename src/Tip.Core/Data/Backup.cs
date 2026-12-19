@@ -1,0 +1,44 @@
+using System.Text.Json;
+using Tip.Core.Net;
+
+namespace Tip.Core.Data;
+
+public enum BackupProblem { Damaged, Newer }
+
+public sealed class BackupException(BackupProblem problem) : Exception(problem.ToString())
+{
+    public BackupProblem Problem { get; } = problem;
+}
+
+public static class Backup
+{
+    private const string FormatName = "tip-backup";
+    private const int CurrentVersion = 1;
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+
+    private sealed record Entry(string? Ip, string? Name, string? Group, string? Note, string? Location, string? Mac);
+    private sealed record Document(string? Format, int Version, List<Entry?>? Devices, Dictionary<string, string?>? Settings);
+
+    public static void Export(TipDatabase db, Stream stream) =>
+        JsonSerializer.Serialize(stream, new Document(FormatName, CurrentVersion,
+            [.. db.GetDevices().Select(d => new Entry(d.Ip, d.Name, d.Group, d.Note, d.Location, d.Mac))],
+            db.GetSettings().ToDictionary(s => s.Key, s => (string?)s.Value)), Json);
+
+    /// <summary>Checks the whole file first, so a bad file changes nothing.</summary>
+    /// <returns>The number of devices in the file.</returns>
+    public static int Import(TipDatabase db, Stream stream)
+    {
+        Document? doc;
+        try { doc = JsonSerializer.Deserialize<Document>(stream, Json); }
+        catch (JsonException) { throw new BackupException(BackupProblem.Damaged); }
+        if (doc?.Format != FormatName) throw new BackupException(BackupProblem.Damaged);
+        if (doc.Version > CurrentVersion) throw new BackupException(BackupProblem.Newer);
+        if (doc.Devices is null || doc.Devices.Any(d => d is null || !Ipv4.TryParse(d.Ip, out _))) throw new BackupException(BackupProblem.Damaged);
+        db.Merge(doc.Devices.Select(d => new Device
+        {
+            Ip = d!.Ip!, Name = d.Name ?? "", Group = d.Group ?? "", Note = d.Note ?? "",
+            Location = d.Location ?? "", Mac = Mac.MacAddress.Format(d.Mac),
+        }), (doc.Settings ?? []).Where(s => s.Value is not null).Select(s => KeyValuePair.Create(s.Key, s.Value!)));
+        return doc.Devices.Count;
+    }
+}
