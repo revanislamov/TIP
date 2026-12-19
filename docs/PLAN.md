@@ -17,7 +17,7 @@ This document fixes the architecture, the rules and the order of work. At the st
 | Tools | Git 2.56.1, gh 2.108.0, .NET SDK 10.0.405, Inno Setup 6.7.3, Nmap 7.80 with Npcap 0.9982 |
 | Cleanup | 20 old files sent to the Recycle Bin, new Git repository on `main` |
 | MAC files | All 5 moved to `data/mac-raw/`, hashes unchanged, ignored by Git |
-| Old TIP data | `%LocalAppData%\TIP` does not exist |
+| Old TIP data | `%LocalAppData%\TIP` did not exist. An older TIP, installed per user, keeps its data in `%AppData%\TIP`; its device list is empty. The new version neither reads nor changes it |
 
 ### MAC sources
 
