@@ -10,6 +10,8 @@
     <SelfContained>true</SelfContained>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- No XAML here. The step fails at times because a virus scanner still holds the new TIP.dll. -->
+    <EnableAvaloniaXamlCompilation>false</EnableAvaloniaXamlCompilation>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="Avalonia.Desktop" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Tip.App/Tip.App.csproj" /><ProjectReference Include="../Tip.Platform.Windows/Tip.Platform.Windows.csproj" /></ItemGroup>
