@@ -25,7 +25,7 @@
     </Border>
 
     <Panel x:Name="DialogLayer" Grid.ColumnSpan="2" Background="{DynamicResource Shade}" IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <Border Width="480" MaxHeight="620" VerticalAlignment="Center" Margin="20" Padding="24" CornerRadius="10" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+      <Border Width="480" MaxHeight="680" VerticalAlignment="Center" Margin="20" Padding="24" CornerRadius="10" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
         <DockPanel DataContext="{Binding Dialog}" x:DataType="vm:DialogViewModel">
           <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{Binding Title}" Margin="0,0,0,16" />
           <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,20,0,0">
@@ -40,10 +40,17 @@
                   <StackPanel Spacing="10">
                     <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Ip}" /><TextBox Text="{Binding Ip}" MaxLength="15" AutomationProperties.Name="{DynamicResource Col.Ip}" /></StackPanel>
                     <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Name}" /><TextBox Text="{Binding Name}" MaxLength="100" AutomationProperties.Name="{DynamicResource Col.Name}" /></StackPanel>
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Product}" /><TextBox Text="{Binding Model}" MaxLength="100" AutomationProperties.Name="{DynamicResource Col.Product}" /></StackPanel>
                     <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Group}" /><AutoCompleteBox Text="{Binding Group}" ItemsSource="{Binding Groups}" MinimumPrefixLength="0" FilterMode="Contains" AutomationProperties.Name="{DynamicResource Col.Group}" /></StackPanel>
                     <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Location}" /><TextBox Text="{Binding Location}" MaxLength="200" AutomationProperties.Name="{DynamicResource Col.Location}" /></StackPanel>
                     <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Note}" /><TextBox Text="{Binding Note}" MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="90" AutomationProperties.Name="{DynamicResource Col.Note}" /></StackPanel>
                     <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                  </StackPanel>
+                </DataTemplate>
+                <DataTemplate DataType="vm:GroupDialog">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                    <AutoCompleteBox Text="{Binding Group}" ItemsSource="{Binding Groups}" MinimumPrefixLength="0" FilterMode="Contains" AutomationProperties.Name="{DynamicResource Col.Group}" />
                   </StackPanel>
                 </DataTemplate>
                 <DataTemplate DataType="vm:BulkDialog">

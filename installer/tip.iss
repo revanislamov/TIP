@@ -108,8 +108,8 @@ az.StatusUninstalling=%1 silinir...
 [CustomMessages]
 en.DesktopIcon=Create a desktop shortcut
 az.DesktopIcon=Masaüstündə qısayol yarat
-en.Vendors=Download the vendor database from IEEE (about 6 MB)
-az.Vendors=İstehsalçı bazasını IEEE-dən yüklə (təxminən 6 MB)
+en.Vendors=Download the vendor database (about 10 MB)
+az.Vendors=İstehsalçı bazasını yüklə (təxminən 10 MB)
 en.VendorsStatus=Downloading the vendor database...
 az.VendorsStatus=İstehsalçı bazası yüklənir...
 en.Launch=Launch TIP

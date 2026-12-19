@@ -8,7 +8,7 @@ using Tip.Core.Net;
 namespace Tip.App.ViewModels;
 
 /// <summary>One device in the table.</summary>
-public sealed class DeviceRow : ObservableObject
+public sealed class DeviceRow : CheckRow
 {
     private readonly TipSession _session;
     private string _statusText = "", _pingText = "";
@@ -31,6 +31,11 @@ public sealed class DeviceRow : ObservableObject
     public string Mac => Device.Mac;
     public string MacText => Device.Mac.Length > 0 ? Device.Mac : L.T("Mac.None");
     public string Vendor { get; private set; } = "";
+    public bool HasName => Device.Name.Length > 0;
+    /// <summary>Brand and model when known, otherwise the maker of the network card.</summary>
+    public string Product { get; private set; } = "";
+    public string TileText => IsOffline ? StatusText : PingText.Length > 0 ? PingText : StatusText;
+    public bool IsWaiting => Status == DeviceStatus.Unknown;
 
     public string Location
     {
@@ -44,8 +49,8 @@ public sealed class DeviceRow : ObservableObject
     public int PingValue { get; private set; } = int.MaxValue;
     public DateTimeOffset OfflineSince { get; private set; }
     public int?[] History { get; private set; } = [];
-    public string StatusText { get => _statusText; private set => SetProperty(ref _statusText, value); }
-    public string PingText { get => _pingText; private set => SetProperty(ref _pingText, value); }
+    public string StatusText { get => _statusText; private set { if (SetProperty(ref _statusText, value)) OnPropertyChanged(nameof(TileText)); } }
+    public string PingText { get => _pingText; private set { if (SetProperty(ref _pingText, value)) OnPropertyChanged(nameof(TileText)); } }
 
     public void Save(Device changed)
     {
@@ -66,7 +71,8 @@ public sealed class DeviceRow : ObservableObject
     {
         if (Ipv4.TryParse(Device.Ip, out var ip)) IpValue = ip;
         var v = _session.Vendors.Lookup(Device.Mac);
-        Vendor = v.Kind switch { VendorKind.Known => v.Name, VendorKind.Random => L.T("Vendor.Random"), _ => "" };
+        Vendor = Describe.Vendor(v);
+        Product = Describe.Product(Device.Kind, Device.Model) is { Length: > 0 } p ? p : Vendor;
         UpdateTexts(DateTimeOffset.UtcNow);
         OnPropertyChanged(string.Empty);
     }
@@ -85,6 +91,8 @@ public sealed class DeviceRow : ObservableObject
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(IsOnline));
         OnPropertyChanged(nameof(IsOffline));
+        OnPropertyChanged(nameof(IsWaiting));
+        OnPropertyChanged(nameof(TileText));
         return true;
     }
 
@@ -100,7 +108,7 @@ public sealed class DeviceRow : ObservableObject
     }
 
     public bool Matches(string search) =>
-        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor }
+        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor, Product }
             // Azerbaijani rules do not match I with i, so both comparisons are needed.
             .Any(t => t.Contains(search, StringComparison.CurrentCultureIgnoreCase) || t.Contains(search, StringComparison.OrdinalIgnoreCase))
         || (search.Length >= 4 && Mac.Length > 0 && Mac.Replace(":", "").Contains(search.Replace("-", "").Replace(":", "").Replace(".", ""), StringComparison.OrdinalIgnoreCase));

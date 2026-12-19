@@ -13,6 +13,22 @@ public interface IAlertSound
     void PlayReturn();
 }
 
+/// <summary>Voices that are installed in the system.</summary>
+public interface ISpeech
+{
+    /// <summary>Two-letter languages that can be spoken, for example "en".</summary>
+    IReadOnlyCollection<string> Languages { get; }
+    /// <summary>Speaks in the background. A new text replaces the one that is being spoken.</summary>
+    void Speak(string language, string text);
+}
+
+/// <summary>The WinBox program of MikroTik, when the user has it.</summary>
+public interface IWinBox
+{
+    string? Find();
+    void Open(string path, string ip, string user);
+}
+
 public interface IAutostart
 {
     bool IsSupported { get; }
@@ -43,6 +59,8 @@ public interface INmapLocator
 public interface IPrivilegeChecker
 {
     bool IsElevated { get; }
+    /// <summary>Programs can send raw packets, which SYN, UDP and operating system scans need.</summary>
+    bool CanSendRawPackets { get; }
 }
 
 public interface IMotionPreference

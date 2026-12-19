@@ -47,14 +47,14 @@ public class LoopbackTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(NmapProfile.Quick)]
-    [InlineData(NmapProfile.Ports)]
-    public async Task Installed_nmap_scans_this_computer(NmapProfile profile)
+    [InlineData("Quick")]
+    [InlineData("ProfileWeb")]
+    public async Task Installed_nmap_scans_this_computer(string profile)
     {
         var path = new NmapLocator().Find();
         Assert.SkipWhen(path is null, "Nmap is not installed.");
         Assert.True(IpRange.TryParse("127.0.0.1", null, out var range, out _));
-        var result = await NmapRunner.RunAsync(path!, profile, range!, null, null, Ct);
+        var result = await NmapRunner.RunAsync(path!, NmapCatalog.Profiles.Single(p => p.Id == profile).Settings, range!, null, null, Ct);
         Assert.True(result.Completed, result.Error);
         Assert.Equal("127.0.0.1", Assert.Single(result.Hosts).Ip);
     }

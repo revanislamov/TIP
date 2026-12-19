@@ -50,9 +50,9 @@ public sealed class VendorDatabase
     {
         var mac = MacAddress.Normalize(macText);
         if (mac is null) return default;
-        if (mac[1] is '2' or '6' or 'A' or 'E') return new Vendor(VendorKind.Random, "");
         foreach (var length in Lengths)
             if (_names.TryGetValue(mac[..length], out var name)) return new Vendor(VendorKind.Known, name);
-        return default;
+        // Checked last: a few old and virtual cards have a registered name although they use this bit.
+        return mac[1] is '2' or '6' or 'A' or 'E' ? new Vendor(VendorKind.Random, "") : default;
     }
 }

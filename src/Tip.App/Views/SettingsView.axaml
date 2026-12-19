@@ -21,7 +21,13 @@
       <TextBlock Classes="h2" Text="{DynamicResource Set.Behaviour}" Margin="0,20,0,0" />
       <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SoundSupported}">
         <TextBlock Text="{DynamicResource Set.Sound}" VerticalAlignment="Center" />
-        <ToggleSwitch Grid.Column="1" IsChecked="{Binding Sound}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{DynamicResource Set.Sound}" />
+        <ListBox Grid.Column="1" Classes="segmented" SelectedIndex="{Binding SoundIndex}" SelectionMode="AlwaysSelected" AutomationProperties.Name="{DynamicResource Set.Sound}">
+          <ListBoxItem Content="{DynamicResource Set.SoundOff}" /><ListBoxItem Content="{DynamicResource Set.SoundTone}" /><ListBoxItem Content="{DynamicResource Set.SoundAz}" /><ListBoxItem Content="{DynamicResource Set.SoundEn}" />
+        </ListBox>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Classes="soft" Text="{Binding SoundHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="plain" Content="{DynamicResource Set.SoundTest}" Command="{Binding TestSoundCommand}" IsVisible="{Binding HasSound}" VerticalAlignment="Top" />
       </Grid>
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Text="{DynamicResource Set.Tray}" VerticalAlignment="Center" />

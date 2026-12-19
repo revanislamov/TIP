@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0
+
+- Device tiles from 2 × 2 to 10 × 10 and a layout that shows all devices on one screen, also in cable mode
+- Spoken alerts in Azerbaijani and English with the number of devices; more than 2 together are an uplink
+- Check boxes in the lists: copy IP and MAC addresses, set a group, check with Nmap, delete, add
+- Choice of the connected network for both scans
+- Nmap: 13 profiles and 13 scan methods, with ports, discovery, speed, extra checks and scripts explained in words; results show scripts and the route
+- MikroTik: devices, VLANs and ports over the RouterOS API (read only), and a button for WinBox
+- Device type and model from the web page, UPnP and multicast DNS
+- Vendor list also uses Wireshark and an older public list to fill gaps in the IEEE data
+- Fixed: SYN, UDP and operating system scans asked for administrator rights even when Npcap does not need them
+- The database is upgraded to version 2; a copy of the old file stays next to it as `tip.db.v1.bak`
+
 ## 1.0.0
 
 First version.

@@ -30,7 +30,7 @@ internal static class Program
 
         App.App.StartHidden = args.Contains("--tray");
         App.App.CreateSession = () => new TipSession(folder, new PlatformServices(new NeighborResolver(), new AlertSound(), new Autostart(),
-            new TerminalLauncher(), new RemoteAccess(), new NmapLocator(), new PrivilegeChecker(), new MotionPreference()));
+            new TerminalLauncher(), new RemoteAccess(), new NmapLocator(), new PrivilegeChecker(), new MotionPreference(), new Speech(), new WinBox()));
         // Not earlier: a signal before Avalonia has started would give its dispatcher to the wrong thread. Early signals are kept.
         App.App.Started = app =>
         {

@@ -13,6 +13,7 @@ public class ScannerTests
         public readonly ConcurrentDictionary<string, string> Calls = new();
         public string? PrimaryAddress => null;
         public bool IsOnLink(string ip) => onLink;
+        public IReadOnlyList<NetworkChoice> Networks => [];
         public bool HasGateway => true;
 
         public Task<int?> PingAsync(string ip, TimeSpan timeout, CancellationToken ct)

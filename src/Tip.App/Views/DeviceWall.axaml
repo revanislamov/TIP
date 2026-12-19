@@ -1,0 +1,29 @@
+<ListBox xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         xmlns:vm="using:Tip.App.ViewModels" xmlns:c="using:Tip.App.Controls" xmlns:v="using:Tip.App.Views" x:Class="Tip.App.Views.DeviceWall" Classes="wall">
+  <ListBox.ItemsPanel>
+    <ItemsPanelTemplate><c:FitPanel Columns="{Binding $parent[ListBox].Tag, Converter={x:Static c:ToInt.Instance}}" /></ItemsPanelTemplate>
+  </ListBox.ItemsPanel>
+  <ListBox.ItemTemplate>
+    <DataTemplate DataType="vm:DeviceRow">
+      <Border Classes="tile" Classes.bad="{Binding IsOffline}" Classes.idle="{Binding IsWaiting}">
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+          <Panel Width="10" Height="10" VerticalAlignment="Center">
+            <Ellipse Classes="mark" IsVisible="{Binding IsOnline}" />
+            <Path Classes="mark" Data="M1 1L9 9M9 1L1 9" StrokeThickness="2" StrokeLineCap="Round" IsVisible="{Binding IsOffline}" />
+          </Panel>
+          <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold" FontSize="{Binding LargeFont, RelativeSource={RelativeSource AncestorType=c:FitPanel, Tree=Visual}}" TextTrimming="CharacterEllipsis" />
+          <CheckBox Grid.Column="2" Classes="bare" IsChecked="{Binding IsChecked}" IsVisible="{Binding $parent[v:DeviceWall].CanCheck}" AutomationProperties.Name="{Binding Title}" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="num second" Text="{Binding Ip}" FontSize="{Binding SmallFont, RelativeSource={RelativeSource AncestorType=c:FitPanel, Tree=Visual}}" IsVisible="{Binding HasName}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Classes="num second" Text="{Binding TileText}" FontSize="{Binding SmallFont, RelativeSource={RelativeSource AncestorType=c:FitPanel, Tree=Visual}}" TextTrimming="CharacterEllipsis">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="!HasName" />
+                <Binding Path="IsRoomy" RelativeSource="{RelativeSource AncestorType=c:FitPanel, Tree=Visual}" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </ListBox.ItemTemplate>
+</ListBox>

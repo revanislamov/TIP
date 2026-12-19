@@ -52,6 +52,31 @@ public sealed class DataTests : IDisposable
     }
 
     [Fact]
+    public void Data_of_version_1_is_copied_and_upgraded()
+    {
+        using (var c = new SqliteConnection($"Data Source={DbPath}"))
+        {
+            c.Open();
+            var k = c.CreateCommand();
+            k.CommandText = """
+                CREATE TABLE devices(id INTEGER PRIMARY KEY AUTOINCREMENT, ip TEXT NOT NULL UNIQUE, name TEXT NOT NULL, grp TEXT NOT NULL, note TEXT NOT NULL, location TEXT NOT NULL, mac TEXT NOT NULL);
+                CREATE TABLE events(id INTEGER PRIMARY KEY AUTOINCREMENT, device_id INTEGER NOT NULL, ip TEXT NOT NULL, name TEXT NOT NULL, dropped_at INTEGER NOT NULL, returned_at INTEGER, alert_id TEXT, interrupted INTEGER NOT NULL DEFAULT 0);
+                CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                INSERT INTO devices(ip,name,grp,note,location,mac) VALUES("192.0.2.5","Kassa","","","Port 4","");
+                PRAGMA user_version=1;
+                """.Replace("\"", "'");
+            k.ExecuteNonQuery();
+        }
+        SqliteConnection.ClearAllPools();
+        using var db = new TipDatabase(DbPath);
+        var d = Assert.Single(db.GetDevices());
+        Assert.Equal(("Kassa", "Port 4", "", DeviceKind.Unknown), (d.Name, d.Location, d.Model, d.Kind));
+        db.UpdateDevice(d with { Model = "Example", Kind = DeviceKind.Router });
+        Assert.Equal(("Example", DeviceKind.Router), (db.GetDevices()[0].Model, db.GetDevices()[0].Kind));
+        Assert.True(File.Exists(DbPath + ".v1.bak"));
+    }
+
+    [Fact]
     public void Newer_database_is_not_touched()
     {
         using (new TipDatabase(DbPath)) { }

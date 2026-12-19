@@ -9,7 +9,13 @@ public sealed record Device
     public string Note { get; init; } = "";
     public string Location { get; init; } = "";
     public string Mac { get; init; } = "";
+    /// <summary>What the device says about itself, for example brand and model.</summary>
+    public string Model { get; init; } = "";
+    public DeviceKind Kind { get; init; }
 }
+
+/// <summary>The names are stored in the database and in backups.</summary>
+public enum DeviceKind { Unknown, Router, Switch, AccessPoint, Computer, Phone, Printer, Camera, Tv, Storage, Voip, SmartHome }
 
 public sealed record OutageEvent
 {

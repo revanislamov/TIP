@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Threading.Channels;
 using Tip.Core.Data;
+using Tip.Core.Identify;
 using Tip.Core.Mac;
 using Tip.Core.Monitoring;
 using Tip.Core.Net;
@@ -11,7 +12,8 @@ namespace Tip.App.Services;
 
 public sealed record PlatformServices(
     INeighborResolver Neighbors, IAlertSound Sound, IAutostart Autostart, ITerminalLauncher Terminal,
-    IRemoteAccess Remote, INmapLocator Nmap, IPrivilegeChecker Privileges, IMotionPreference Motion);
+    IRemoteAccess Remote, INmapLocator Nmap, IPrivilegeChecker Privileges, IMotionPreference Motion,
+    ISpeech? Speech = null, IWinBox? WinBox = null);
 
 /// <summary>Owns the data and the background work. Has no user interface code.</summary>
 public sealed class TipSession : IAsyncDisposable
@@ -22,7 +24,7 @@ public sealed class TipSession : IAsyncDisposable
     private readonly Task _writer;
     private int _historyVersion;
 
-    public TipSession(string dataFolder, PlatformServices platform, IPinger? pinger = null, ILocalNetwork? network = null, MonitorOptions? options = null)
+    public TipSession(string dataFolder, PlatformServices platform, IPinger? pinger = null, ILocalNetwork? network = null, MonitorOptions? options = null, IDeviceIdentifier? identifier = null)
     {
         Folder = dataFolder;
         Platform = platform;
@@ -32,6 +34,7 @@ public sealed class TipSession : IAsyncDisposable
         foreach (var d in Db.GetDevices()) _devices[d.Id] = d;
         Monitor = new MonitorService(pinger, platform.Neighbors, Network, options ?? new MonitorOptions());
         Scanner = new NetworkScanner(pinger, platform.Neighbors, Network);
+        Identifier = identifier ?? new DeviceIdentifier(Network);
         ReloadVendors();
 
         Monitor.Dropped += OnDropped;
@@ -51,6 +54,7 @@ public sealed class TipSession : IAsyncDisposable
     public TipDatabase Db { get; }
     public MonitorService Monitor { get; }
     public NetworkScanner Scanner { get; }
+    public IDeviceIdentifier Identifier { get; }
     public CableWatcher Watcher { get; } = new();
     public VendorDatabase Vendors { get; private set; } = VendorDatabase.Empty;
 

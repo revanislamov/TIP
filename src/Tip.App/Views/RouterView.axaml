@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tip.App.ViewModels" xmlns:m="using:Tip.Core.MikroTik" x:Class="Tip.App.Views.RouterView" x:DataType="vm:RouterViewModel">
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="8">
+      <TextBox Width="150" Text="{Binding Address}" PlaceholderText="IP" MaxLength="15" AutomationProperties.Name="{DynamicResource Router.Address}" ToolTip.Tip="{DynamicResource Router.Address}" />
+      <TextBox Width="130" Text="{Binding User}" PlaceholderText="{DynamicResource Router.User}" MaxLength="100" AutomationProperties.Name="{DynamicResource Router.User}" ToolTip.Tip="{DynamicResource Router.User}" />
+      <TextBox Width="150" Text="{Binding Password}" PlaceholderText="{DynamicResource Router.Password}" PasswordChar="●" MaxLength="200" AutomationProperties.Name="{DynamicResource Router.Password}">
+        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding ReadCommand}" /></TextBox.KeyBindings>
+      </TextBox>
+      <CheckBox Content="{DynamicResource Router.Tls}" IsChecked="{Binding Tls}" ToolTip.Tip="{DynamicResource Router.TlsHint}" />
+      <Button Classes="primary" Content="{DynamicResource Router.Read}" Command="{Binding ReadCommand}" IsEnabled="{Binding !IsRunning}" />
+      <Button Classes="plain" Content="{DynamicResource Router.OpenWinBox}" Command="{Binding OpenWinBoxCommand}" IsVisible="{Binding WinBoxSupported}" />
+    </WrapPanel>
+    <TextBlock DockPanel.Dock="Top" Classes="error" Text="{Binding Error}" Margin="0,8,0,0" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <TextBlock DockPanel.Dock="Top" Classes="soft num" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0" IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <Panel>
+      <StackPanel IsVisible="{Binding !HasData}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="520">
+        <TextBlock Classes="h1" Text="{DynamicResource Router.Empty}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+        <TextBlock Classes="soft" Text="{DynamicResource Router.EmptyHint}" TextWrapping="Wrap" TextAlignment="Center" />
+      </StackPanel>
+      <DockPanel IsVisible="{Binding HasData}" Margin="0,10,0,0">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+          <ListBox Classes="segmented" SelectedIndex="{Binding Section}" SelectionMode="AlwaysSelected">
+            <ListBoxItem><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{DynamicResource Nav.Devices}" /><TextBlock Classes="num" Text="{Binding Clients.Count}" /></StackPanel></ListBoxItem>
+            <ListBoxItem><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="VLAN" /><TextBlock Classes="num" Text="{Binding Vlans.Count}" /></StackPanel></ListBoxItem>
+            <ListBoxItem><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{DynamicResource Router.Ports}" /><TextBlock Classes="num" Text="{Binding Ports.Count}" /></StackPanel></ListBoxItem>
+          </ListBox>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" IsVisible="{Binding !Section}">
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Checks.Any}">
+              <TextBlock Classes="num" Text="{Binding Checks.Text}" VerticalAlignment="Center" FontWeight="SemiBold" />
+              <Button Classes="plain" Content="{DynamicResource Menu.CopyMac}" Command="{Binding CopyMacCommand}" />
+              <Button Classes="plain" Content="{DynamicResource Check.Add}" Command="{Binding AddCommand}" />
+            </StackPanel>
+            <Button Classes="plain" Content="{DynamicResource Scan.AddAll}" Command="{Binding AddCommand}" IsVisible="{Binding !Checks.Any}" />
+          </StackPanel>
+        </Grid>
+        <Panel>
+          <DataGrid x:Name="Table" ItemsSource="{Binding Clients}" SelectionMode="Extended" IsVisible="{Binding !Section}" AutomationProperties.Name="{DynamicResource Nav.Devices}">
+            <DataGrid.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{DynamicResource Menu.CopyIp}" Command="{Binding CopyIpCommand}" InputGesture="Ctrl+C" />
+                <MenuItem Header="{DynamicResource Menu.CopyMac}" Command="{Binding CopyMacCommand}" />
+                <MenuItem Header="{DynamicResource Menu.CopyRows}" Command="{Binding CopyRowsCommand}" />
+              </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Width="44" CanUserSort="False" CanUserResize="False">
+                <DataGridTemplateColumn.Header><CheckBox Classes="bare" IsChecked="{Binding $parent[UserControl].((vm:RouterViewModel)DataContext).Checks.All}" AutomationProperties.Name="{DynamicResource Check.All}" ToolTip.Tip="{DynamicResource Check.All}" /></DataGridTemplateColumn.Header>
+                <DataTemplate DataType="vm:RouterClientRow"><CheckBox Classes="bare" IsChecked="{Binding IsChecked}" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Mac}" /></DataTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Ip}" Width="126" SortMemberPath="IpValue"><DataTemplate DataType="vm:RouterClientRow"><TextBlock Classes="cell num" Text="{Binding Ip}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Name}" Width="1.2*" MinWidth="90" SortMemberPath="Name"><DataTemplate DataType="vm:RouterClientRow"><TextBlock Classes="cell" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Mac}" Width="160" SortMemberPath="Mac"><DataTemplate DataType="vm:RouterClientRow"><TextBlock Classes="cell num" Text="{Binding Mac}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Product}" Width="1.2*" MinWidth="90" SortMemberPath="Vendor"><DataTemplate DataType="vm:RouterClientRow"><TextBlock Classes="cell" Text="{Binding Vendor}" ToolTip.Tip="{Binding Vendor}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Router.Port}" Width="110" SortMemberPath="Port"><DataTemplate DataType="vm:RouterClientRow"><TextBlock Classes="cell" Text="{Binding Port}" ToolTip.Tip="{Binding Port}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="VLAN" Width="84" SortMemberPath="VlanValue"><DataTemplate DataType="vm:RouterClientRow"><TextBlock Classes="cell num" Text="{Binding Vlan}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Width="104" CanUserSort="False"><DataTemplate DataType="vm:RouterClientRow"><TextBlock Classes="soft" Text="{DynamicResource Scan.Added}" HorizontalAlignment="Right" Margin="0,0,8,0" IsVisible="{Binding IsAdded}" /></DataTemplate></DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+          <DataGrid x:Name="VlanTable" ItemsSource="{Binding Vlans}" AutomationProperties.Name="VLAN">
+            <DataGrid.ContextMenu><ContextMenu><MenuItem Header="{DynamicResource Menu.CopyAll}" Command="{Binding CopyVlansCommand}" /></ContextMenu></DataGrid.ContextMenu>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="VLAN ID" Width="90" SortMemberPath="Id"><DataTemplate DataType="m:RouterVlan"><TextBlock Classes="cell num" Text="{Binding Id}" FontWeight="SemiBold" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Name}" Width="1*" SortMemberPath="Name"><DataTemplate DataType="m:RouterVlan"><TextBlock Classes="cell" Text="{Binding Name}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Router.Interface}" Width="120" SortMemberPath="Interface"><DataTemplate DataType="m:RouterVlan"><TextBlock Classes="cell" Text="{Binding Interface}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Router.PortList}" Width="1.4*" CanUserSort="False"><DataTemplate DataType="m:RouterVlan"><TextBlock Classes="cell" Text="{Binding Ports}" ToolTip.Tip="{Binding Ports}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Ip}" Width="150" CanUserSort="False"><DataTemplate DataType="m:RouterVlan"><TextBlock Classes="cell num" Text="{Binding Address}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Width="110" CanUserSort="False"><DataTemplate DataType="m:RouterVlan"><Button Classes="plain" Height="28" HorizontalAlignment="Right" Margin="0,0,8,0" Content="{DynamicResource Scan.Start}" IsVisible="{Binding Range, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Command="{Binding $parent[UserControl].((vm:RouterViewModel)DataContext).ScanVlanCommand}" CommandParameter="{Binding}" /></DataTemplate></DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+          <DataGrid x:Name="PortTable" ItemsSource="{Binding Ports}" AutomationProperties.Name="{DynamicResource Router.Ports}">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="{DynamicResource Router.Port}" Width="1*" SortMemberPath="Name">
+                <DataTemplate DataType="m:RouterPort">
+                  <StackPanel Orientation="Horizontal" Margin="12,0" Spacing="8" VerticalAlignment="Center">
+                    <Panel Width="10" Height="10"><Ellipse Fill="{DynamicResource Good}" IsVisible="{Binding Running}" /><Ellipse Stroke="{DynamicResource Text2}" StrokeThickness="1.5" IsVisible="{Binding !Running}" /></Panel>
+                    <TextBlock Text="{Binding Name}" />
+                  </StackPanel>
+                </DataTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Kind}" Width="110" SortMemberPath="Type"><DataTemplate DataType="m:RouterPort"><TextBlock Classes="cell" Text="{Binding Type}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Mac}" Width="160" SortMemberPath="Mac"><DataTemplate DataType="m:RouterPort"><TextBlock Classes="cell num" Text="{Binding Mac}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Nav.Devices}" Width="100" SortMemberPath="Devices"><DataTemplate DataType="m:RouterPort"><TextBlock Classes="cell num" Text="{Binding Devices}" /></DataTemplate></DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="{DynamicResource Col.Note}" Width="1.4*" SortMemberPath="Comment"><DataTemplate DataType="m:RouterPort"><TextBlock Classes="cell" Text="{Binding Comment}" /></DataTemplate></DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Panel>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

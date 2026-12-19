@@ -84,6 +84,13 @@ public sealed partial class MainViewModel : ObservableObject
         PageIndex = 1;
     }
 
+    public async Task CopyAsync(string text)
+    {
+        if (text.Length == 0) { Say(L.T("Msg.NothingToCopy")); return; }
+        await Ui.CopyAsync(text);
+        Say(L.T("Msg.Copied"));
+    }
+
     public Task ExportCsvAsync(string name, IEnumerable<IReadOnlyList<string>> rows) =>
         SaveAsync($"{name}-{DateTime.Now:yyyy-MM-dd}", "csv", s => Csv.Write(s, rows));
 

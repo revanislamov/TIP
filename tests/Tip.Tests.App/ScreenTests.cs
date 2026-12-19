@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Tip.App.Views;
+using Tip.Core.MikroTik;
 
 namespace Tip.Tests.App;
 
@@ -53,6 +54,14 @@ public class ScreenTests
         alerts.Hide();
 
         Shoot(w, name + "-devices");
+        h.Main.Devices.Layout.Index = 1;
+        h.Main.Devices.Rows[1].IsChecked = h.Main.Devices.Rows[3].IsChecked = true;
+        Shoot(w, name + "-devices-tiles");
+        h.Main.Devices.Layout.Index = 3;
+        Shoot(w, name + "-devices-tiles-3");
+        h.Main.Devices.Layout.Index = 0;
+        Shoot(w, name + "-devices-checked");
+        h.Main.Devices.Checks.All = false;
         h.Main.Devices.Selected = h.Main.Devices.Rows[2];
         Shoot(w, name + "-devices-panel");
         h.Main.Devices.EditCommand.Execute(null);
@@ -67,9 +76,20 @@ public class ScreenTests
         h.Main.Scan.Mode = 1;
         Shoot(w, name + "-nmap-missing");
         h.Main.Scan.Nmap.IsInstalled = true;
-        h.Main.Scan.Nmap.Hosts.Add(new(new("192.0.2.10", "", "printer.example", "Linux 5.X", [new(80, "tcp", "http", "nginx 1.26"), new(631, "tcp", "ipp", "")])));
+        h.Main.Scan.Nmap.Hosts.Add(new(new("192.0.2.10", "", "printer.example", "Linux 5.X", [new(80, "tcp", "http", "nginx 1.26", "open", [new("http-title", "Example page")]), new(631, "tcp", "ipp", ""), new(161, "udp", "snmp", "", "open|filtered")], "Example", null, ["1. 192.0.2.1", "2. 192.0.2.10"])));
         h.Main.Scan.Nmap.HasRun = true;
         Shoot(w, name + "-nmap");
+        h.Main.Scan.Nmap.ShowOptions = true;
+        Shoot(w, name + "-nmap-options");
+        h.Main.Scan.Nmap.ShowOptions = false;
+        h.Main.Scan.Mode = 2;
+        Shoot(w, name + "-router-empty");
+        h.Main.Scan.Router.Show(Router);
+        Shoot(w, name + "-router-devices");
+        h.Main.Scan.Router.Section = 1;
+        Shoot(w, name + "-router-vlans");
+        h.Main.Scan.Router.Section = 2;
+        Shoot(w, name + "-router-ports");
         h.Main.PageIndex = 2;
         Shoot(w, name + "-cable");
         h.Main.PageIndex = 3;
@@ -79,6 +99,29 @@ public class ScreenTests
         Shoot(w, name + "-settings");
         w.Close();
         alerts.Hide();
+    }
+
+    private static readonly RouterSnapshot Router = new("Office", "hEX S", "7.16.1", "5d",
+        [new("192.0.2.10", "00:11:22:00:00:0A", "Printer", "ether3", "10", ""), new("192.0.2.20", "00:11:22:00:00:14", "cam-entrance", "ether5", "20", ""), new("192.0.2.40", "00:11:22:00:00:28", "AP-hall", "ether2", "", "MikroTik cAP ax")],
+        [new("10", "office", "bridge", "bridge (T), ether3, ether4", "192.0.2.1/24", "192.0.2.0/24"), new("20", "cameras", "bridge", "bridge (T), ether5", "", "")],
+        [new("ether1", "ether", true, false, "00:11:22:00:01:01", "WAN", 0), new("ether2", "ether", true, false, "00:11:22:00:01:02", "", 1), new("ether4", "ether", false, false, "00:11:22:00:01:04", "", 0)]);
+
+    /// <summary>The wall with many devices, as it is used during cable work.</summary>
+    [AvaloniaFact]
+    public async Task Many_tiles()
+    {
+        await using var h = new TestHost([.. Enumerable.Range(1, 60).Select(i => new Tip.Core.Data.Device { Ip = $"192.0.2.{i}", Name = i % 3 == 0 ? "" : $"AP {i}" })]);
+        var w = h.Show();
+        foreach (var i in new[] { 4, 5, 6 }) h.Network.Down[$"192.0.2.{i}"] = true;
+        h.Session.Monitor.Start();
+        h.Main.Cable.ToggleCommand.Execute(null);
+        await h.Until(() => h.Main.Devices.OnlineCount == 57 && h.Main.Devices.OfflineCount == 3);
+        h.Main.PageIndex = 2;
+        Shoot(w, "many-cable");
+        h.Main.PageIndex = 0;
+        h.Main.Devices.Layout.Index = 1;
+        Shoot(w, "many-devices");
+        w.Close();
     }
 
     [AvaloniaFact]

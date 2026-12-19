@@ -12,7 +12,7 @@
   <Style Selector="TextBlock.num"><Setter Property="FontFeatures" Value="tnum" /></Style>
 
 
-  <Style Selector="Button.primary, Button.plain, Button.quiet, Button.danger">
+  <Style Selector="Button.primary, Button.plain, Button.quiet, Button.danger, ToggleButton.plain">
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Padding" Value="14,0" />
     <Setter Property="Height" Value="34" />
@@ -37,6 +37,12 @@
   </Style>
   <Style Selector="Button.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Hover}" /><Setter Property="BorderBrush" Value="{DynamicResource FieldLine}" /><Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="ToggleButton.plain /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Field}" /><Setter Property="BorderBrush" Value="{DynamicResource FieldLine}" /><Setter Property="Foreground" Value="{DynamicResource Text}" />
+  </Style>
+  <Style Selector="ToggleButton.plain:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.plain:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Selected}" /><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /><Setter Property="Foreground" Value="{DynamicResource Text}" />
   </Style>
   <Style Selector="Button.quiet"><Setter Property="Padding" Value="7,0" /></Style>
   <Style Selector="Button.quiet /template/ ContentPresenter#PART_ContentPresenter">
@@ -71,6 +77,27 @@
     <Setter Property="Background" Value="{DynamicResource Accent}" /><Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
   </Style>
 
+  <!-- Device tiles. The text follows the size of the tile, see FitPanel. -->
+  <Style Selector="ListBox.wall"><Setter Property="Background" Value="Transparent" /><Setter Property="Padding" Value="0" /><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="ListBox.wall ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="VerticalContentAlignment" Value="Stretch" /></Style>
+  <Style Selector="ListBox.wall ListBoxItem /template/ ContentPresenter#PART_ContentPresenter, ListBox.wall ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.wall ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource Text}" /></Style>
+  <Style Selector="Border.tile">
+    <Setter Property="Margin" Value="0,0,8,8" /><Setter Property="Padding" Value="12,6" /><Setter Property="CornerRadius" Value="8" /><Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource FieldLine}" /><Setter Property="Background" Value="{DynamicResource Field}" /><Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover Border.tile"><Setter Property="Background" Value="{DynamicResource Hover}" /></Style>
+  <Style Selector="ListBoxItem:selected Border.tile"><Setter Property="Background" Value="{DynamicResource Selected}" /><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /></Style>
+  <Style Selector="Border.tile.idle"><Setter Property="BorderBrush" Value="{DynamicResource Line}" /></Style>
+  <Style Selector="Border.tile.bad, ListBoxItem:pointerover Border.tile.bad, ListBoxItem:selected Border.tile.bad"><Setter Property="Background" Value="{DynamicResource CardBad}" /></Style>
+  <Style Selector="Border.tile.bad"><Setter Property="BorderBrush" Value="{DynamicResource CardBad}" /></Style>
+  <Style Selector="Border.tile TextBlock.second"><Setter Property="Foreground" Value="{DynamicResource Text2}" /></Style>
+  <Style Selector="Border.tile.bad TextBlock, Border.tile.bad TextBlock.second"><Setter Property="Foreground" Value="{DynamicResource OnCard}" /></Style>
+  <Style Selector="Ellipse.mark"><Setter Property="Fill" Value="{DynamicResource Good}" /></Style>
+  <Style Selector="Path.mark"><Setter Property="Stroke" Value="{DynamicResource OnCard}" /></Style>
+  <Style Selector="Border.tile.bad CheckBox:unchecked /template/ Border#NormalRectangle"><Setter Property="BorderBrush" Value="{DynamicResource OnCard}" /></Style>
+  <Style Selector="CheckBox:checked /template/ Path#CheckGlyph, CheckBox:indeterminate /template/ Path#CheckGlyph"><Setter Property="Fill" Value="{DynamicResource OnAccent}" /></Style>
+  <Style Selector="CheckBox.bare"><Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="0" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+
   <Style Selector="ListBox.nav"><Setter Property="Background" Value="Transparent" /><Setter Property="Padding" Value="8,12" /></Style>
   <Style Selector="ListBox.nav ListBoxItem">
     <Setter Property="Padding" Value="0,9" /><Setter Property="Margin" Value="0,0,0,4" /><Setter Property="CornerRadius" Value="8" /><Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -92,11 +119,14 @@
     <Setter Property="HeadersVisibility" Value="Column" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
+  <Style Selector="DataGridColumnHeader CheckBox.bare"><Setter Property="Margin" Value="0,0,-24,0" /></Style>
   <Style Selector="DataGridColumnHeader">
     <Setter Property="Foreground" Value="{DynamicResource Text2}" /><Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Background" Value="Transparent" /><Setter Property="Padding" Value="12,0" /><Setter Property="AreSeparatorsVisible" Value="False" />
   </Style>
   <Style Selector="DataGridCell"><Setter Property="FontSize" Value="14" /><Setter Property="MinHeight" Value="38" /></Style>
+  <!-- The whole row is selected, so a frame around one cell only confuses. -->
+  <Style Selector="DataGridCell /template/ Rectangle#CurrencyVisual, DataGridCell /template/ Grid#FocusVisual"><Setter Property="Opacity" Value="0" /></Style>
   <Style Selector="DataGridCell TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
   <Style Selector="DataGridCell TextBlock.cell"><Setter Property="Margin" Value="12,0" /></Style>
   <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle"><Setter Property="Fill" Value="{DynamicResource Hover}" /><Setter Property="Opacity" Value="1" /></Style>

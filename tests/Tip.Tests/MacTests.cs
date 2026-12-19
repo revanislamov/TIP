@@ -52,4 +52,19 @@ public class MacTests
         Assert.Equal("Nine Co", db.Lookup("334455AAA000").Name);
         Assert.Equal(VendorKind.Unknown, db.Lookup("334455BBB000").Kind);
     }
+
+    [Fact]
+    public void Other_lists_only_fill_gaps()
+    {
+        const string ieee = "Registry,Assignment,Organization Name,Organization Address\nMA-L,001122,Official,x\n";
+        const string wireshark = "# list\n00:11:22\tOther\tOther Ltd\n00:11:23\tShort\tLong Name\n00:11:24:30/28\tSeven\tSeven Ltd\n00:11:25/23\tOdd\tOdd\n";
+        const string gist = "001122\tOld\n001126\tOld Co\n001127\tGuess?\nbroken\n";
+        var sb = new StringWriter();
+        Assert.Equal(4, VendorFile.Build([new StringReader(ieee)], sb, [new StringReader(wireshark), new StringReader(gist)]));
+        var db = VendorDatabase.Load(new StringReader(sb.ToString()));
+        Assert.Equal("Official", db.Lookup("001122000000").Name);
+        Assert.Equal("Long Name", db.Lookup("001123000000").Name);
+        Assert.Equal("Seven Ltd", db.Lookup("001124300000").Name);
+        Assert.Equal("Old Co", db.Lookup("001126000000").Name);
+    }
 }

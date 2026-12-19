@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tip.App.ViewModels" xmlns:n="using:Tip.Core.Nmap" x:Class="Tip.App.Views.NmapView" x:DataType="vm:NmapViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Choice" DataType="vm:NmapItem">
+      <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Hint}" TextTrimming="CharacterEllipsis" />
+    </DataTemplate>
+    <DataTemplate x:Key="Check" DataType="vm:NmapItem">
+      <CheckBox IsChecked="{Binding IsOn}" Width="330" Margin="0,4,16,4" VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Name}">
+        <StackPanel Spacing="1">
+          <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+          <TextBlock Classes="soft" Text="{Binding Hint}" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+      </CheckBox>
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="Wrap"><WrapPanel /></ItemsPanelTemplate>
+    <DataTemplate x:Key="Script" DataType="n:NmapScript">
+      <StackPanel Margin="0,6,0,0">
+        <TextBlock Classes="soft" Text="{Binding Id}" FontSize="12" />
+        <SelectableTextBlock Text="{Binding Output}" FontSize="13" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel>
+    <StackPanel IsVisible="{Binding !IsInstalled}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460">
+      <TextBlock Classes="h1" Text="{DynamicResource Nmap.Missing}" HorizontalAlignment="Center" />
+      <TextBlock Classes="soft" Text="{DynamicResource Nmap.MissingHint}" TextWrapping="Wrap" TextAlignment="Center" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,12,0,0">
+        <Button Classes="primary" Content="{DynamicResource Nmap.Install}" Command="{Binding InstallCommand}" />
+        <Button Classes="plain" Content="{DynamicResource Nmap.Recheck}" Command="{Binding RecheckCommand}" />
+      </StackPanel>
+    </StackPanel>
+    <DockPanel IsVisible="{Binding IsInstalled}">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding Target}" PlaceholderText="{DynamicResource Scan.RangeHint}" AutomationProperties.Name="{DynamicResource Scan.Range}">
+          <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding StartCommand}" /></TextBox.KeyBindings>
+        </TextBox>
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Profiles}" SelectedIndex="{Binding ProfileIndex}" ItemTemplate="{StaticResource Choice}" Width="230" IsEnabled="{Binding !IsRunning}" AutomationProperties.Name="{DynamicResource Nmap.Profile}" />
+        <ToggleButton Grid.Column="2" Classes="plain" Content="{DynamicResource Nmap.Options}" IsChecked="{Binding ShowOptions}" IsEnabled="{Binding !IsRunning}" />
+        <Panel Grid.Column="3">
+          <Button Classes="primary" Content="{DynamicResource Scan.Start}" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}" />
+          <Button Classes="plain" Content="{DynamicResource Scan.Stop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
+        </Panel>
+      </Grid>
+      <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Nmap.NeedsAdmin}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding NeedsAdmin}" />
+      <TextBlock DockPanel.Dock="Top" Classes="error" Text="{Binding Error}" Margin="0,8,0,0" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,10,0,6" IsVisible="{Binding ShowResults}">
+        <TextBlock Classes="soft num" Text="{Binding Summary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="plain" Content="{DynamicResource Menu.CopyAll}" Command="{Binding CopyAllCommand}" IsVisible="{Binding HasHosts}" />
+      </Grid>
+      <ProgressBar DockPanel.Dock="Top" Value="{Binding Progress}" IsVisible="{Binding IsRunning}" MinHeight="3" Height="3" Margin="0,0,0,8" AutomationProperties.Name="{DynamicResource Scan.Nmap}" />
+      <Panel>
+        <StackPanel IsVisible="{Binding ShowIntro}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460">
+          <TextBlock Classes="h1" Text="{DynamicResource Nmap.Empty}" HorizontalAlignment="Center" />
+          <TextBlock Classes="soft" Text="{DynamicResource Nmap.EmptyHint}" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+
+        <ScrollViewer IsVisible="{Binding ShowOptions}">
+          <StackPanel Margin="0,16,12,24" Spacing="8">
+            <WrapPanel ItemSpacing="16" LineSpacing="12" MaxWidth="700" HorizontalAlignment="Left">
+              <StackPanel Width="330" Spacing="4">
+                <TextBlock Classes="h2" Text="{DynamicResource Nmap.Group.Scan}" />
+                <ComboBox ItemsSource="{Binding Scans}" SelectedIndex="{Binding ScanIndex}" ItemTemplate="{StaticResource Choice}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Nmap.Group.Scan}" />
+                <TextBlock Classes="soft" FontSize="12" TextWrapping="Wrap" x:Name="ScanHint" />
+              </StackPanel>
+              <StackPanel Width="330" Spacing="4" IsEnabled="{Binding HasPorts}">
+                <TextBlock Classes="h2" Text="{DynamicResource Nmap.Group.Ports}" />
+                <ComboBox ItemsSource="{Binding Ports}" SelectedIndex="{Binding PortsIndex}" ItemTemplate="{StaticResource Choice}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Nmap.Group.Ports}" />
+                <TextBlock Classes="soft" FontSize="12" TextWrapping="Wrap" x:Name="PortsHint" />
+                <TextBox Text="{Binding CustomPorts}" PlaceholderText="{DynamicResource Nmap.PortsExample}" IsVisible="{Binding HasCustomPorts}" AutomationProperties.Name="{DynamicResource Nmap.PortsCustom}" />
+              </StackPanel>
+              <StackPanel Width="330" Spacing="4">
+                <TextBlock Classes="h2" Text="{DynamicResource Nmap.Group.Discovery}" />
+                <ComboBox ItemsSource="{Binding Discovery}" SelectedIndex="{Binding DiscoveryIndex}" ItemTemplate="{StaticResource Choice}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Nmap.Group.Discovery}" />
+                <TextBlock Classes="soft" FontSize="12" TextWrapping="Wrap" x:Name="DiscoveryHint" />
+              </StackPanel>
+              <StackPanel Width="330" Spacing="4">
+                <TextBlock Classes="h2" Text="{DynamicResource Nmap.Group.Speed}" />
+                <ComboBox ItemsSource="{Binding Speeds}" SelectedIndex="{Binding SpeedIndex}" ItemTemplate="{StaticResource Choice}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Nmap.Group.Speed}" />
+                <TextBlock Classes="soft" FontSize="12" TextWrapping="Wrap" x:Name="SpeedHint" />
+              </StackPanel>
+            </WrapPanel>
+            <TextBlock Classes="h2" Text="{DynamicResource Nmap.Group.Extras}" Margin="0,12,0,0" />
+            <ItemsControl ItemsSource="{Binding Extras}" ItemTemplate="{StaticResource Check}" ItemsPanel="{StaticResource Wrap}" MaxWidth="700" HorizontalAlignment="Left" />
+            <TextBlock Classes="h2" Text="{DynamicResource Nmap.Group.Scripts}" Margin="0,12,0,0" />
+            <TextBlock Classes="soft" Text="{DynamicResource Nmap.ScriptsHint}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Scripts}" ItemTemplate="{StaticResource Check}" ItemsPanel="{StaticResource Wrap}" MaxWidth="700" HorizontalAlignment="Left" IsEnabled="{Binding HasPorts}" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer>
+          <ScrollViewer.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="HasHosts" /><Binding Path="ShowResults" /></MultiBinding></ScrollViewer.IsVisible>
+          <ItemsControl ItemsSource="{Binding Hosts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:NmapHostRow">
+                <StackPanel Margin="0,8,12,16" Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <SelectableTextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <Button Grid.Column="1" Classes="plain" Height="28" Content="{DynamicResource Menu.Copy}" Command="{Binding $parent[UserControl].((vm:NmapViewModel)DataContext).CopyHostCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                  <SelectableTextBlock Classes="soft" FontFeatures="tnum" Text="{Binding Mac}" IsVisible="{Binding Mac, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <SelectableTextBlock Classes="soft" Text="{Binding Os}" TextWrapping="Wrap" IsVisible="{Binding Os, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <SelectableTextBlock Classes="soft" Text="{Binding Route}" TextWrapping="Wrap" IsVisible="{Binding Route, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Classes="soft" Text="{DynamicResource Nmap.NoPorts}" IsVisible="{Binding !HasPorts}" />
+                  <ItemsControl ItemsSource="{Binding Ports}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:NmapPortRow">
+                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,7">
+                          <Grid ColumnDefinitions="90,150,*" RowDefinitions="Auto,Auto">
+                            <SelectableTextBlock FontFeatures="tnum" Text="{Binding Number}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Service}" TextTrimming="CharacterEllipsis" />
+                            <SelectableTextBlock Grid.Column="2" Classes="soft" Text="{Binding Details}" TextWrapping="Wrap" />
+                            <ItemsControl Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding Scripts}" ItemTemplate="{StaticResource Script}" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ItemsControl ItemsSource="{Binding Scripts}" ItemTemplate="{StaticResource Script}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+    </DockPanel>
+  </Panel>
+</UserControl>

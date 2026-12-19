@@ -4,7 +4,7 @@ TIP is released under the MIT licence (see `LICENSE`). The installer and the por
 
 | Component | Copyright | Licence |
 |---|---|---|
-| .NET 10 runtime, Microsoft.Data.Sqlite | .NET Foundation and Contributors; Microsoft Corporation | MIT; parts listed in `licenses/dotnet-notices.txt` |
+| .NET 10 runtime, Microsoft.Data.Sqlite, System.Speech | .NET Foundation and Contributors; Microsoft Corporation | MIT; parts listed in `licenses/dotnet-notices.txt` |
 | Avalonia, Avalonia DataGrid, Avalonia Fluent theme | 2013-2026 The AvaloniaUI Project | MIT |
 | ANGLE | The ANGLE Project Authors | BSD 3-Clause, `licenses/ANGLE.txt` |
 | SkiaSharp and HarfBuzzSharp, with Skia and HarfBuzz | Microsoft Corporation and others | MIT; parts listed in `licenses/SkiaSharp-HarfBuzzSharp-notices.txt` |
@@ -20,7 +20,8 @@ The installer is made with Inno Setup.
 ## Not included
 
 - **Nmap and Npcap** are not part of TIP and are not shipped with it. TIP runs the copy of Nmap that the user installed. They have their own licences.
-- **The vendor list** is not shipped. It is downloaded from the IEEE Registration Authority to the user's computer, because the IEEE pages do not state redistribution terms.
+- **The vendor list** is not shipped. It is downloaded to the user's computer from the IEEE Registration Authority, Wireshark and a public GitHub gist. The IEEE pages and the gist do not state redistribution terms, and the Wireshark data is under the GPL.
+- **WinBox** is not shipped. TIP opens the copy that the user has, or the download page of MikroTik.
 
 ## MIT licence text
 

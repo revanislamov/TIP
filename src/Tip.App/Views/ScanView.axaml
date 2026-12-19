@@ -1,43 +1,103 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:Tip.App.ViewModels" xmlns:n="using:Tip.Core.Nmap" x:Class="Tip.App.Views.ScanView" x:DataType="vm:ScanViewModel">
+             xmlns:vm="using:Tip.App.ViewModels" xmlns:v="using:Tip.App.Views" xmlns:c="using:Tip.App.Controls" x:Class="Tip.App.Views.ScanView" x:DataType="vm:ScanViewModel">
+  <UserControl.Resources>
+    <ContextMenu x:Key="RowMenu" x:DataType="vm:ScanViewModel">
+      <MenuItem Header="{DynamicResource Menu.CopyIp}" Command="{Binding CopyIpCommand}" InputGesture="Ctrl+C" />
+      <MenuItem Header="{DynamicResource Menu.CopyMac}" Command="{Binding CopyMacCommand}" />
+      <MenuItem Header="{DynamicResource Menu.CopyRows}" Command="{Binding CopyRowsCommand}" />
+      <Separator />
+      <MenuItem Header="{DynamicResource Menu.Browser}" Command="{Binding BrowserCommand}" />
+      <MenuItem Header="{DynamicResource Menu.Nmap}" Command="{Binding CheckNmapCommand}" />
+    </ContextMenu>
+  </UserControl.Resources>
   <DockPanel Margin="20,16,20,0">
-    <ListBox DockPanel.Dock="Top" Classes="segmented" SelectedIndex="{Binding Mode}" SelectionMode="AlwaysSelected" Margin="0,0,0,14">
-      <ListBoxItem Content="{DynamicResource Scan.Network}" />
-      <ListBoxItem Content="{DynamicResource Scan.Nmap}" />
-    </ListBox>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,0,0,14">
+      <ListBox Classes="segmented" SelectedIndex="{Binding Mode}" SelectionMode="AlwaysSelected">
+        <ListBoxItem Content="{DynamicResource Scan.Network}" />
+        <ListBoxItem Content="{DynamicResource Scan.Nmap}" />
+        <ListBoxItem Content="MikroTik" />
+      </ListBox>
+      <ComboBox Grid.Column="1" ItemsSource="{Binding Networks}" SelectedItem="{Binding SelectedNetwork}" HorizontalAlignment="Right" MinWidth="260" MaxWidth="420"
+                IsVisible="{Binding HasNetworks}" AutomationProperties.Name="{DynamicResource Scan.MyNetwork}" ToolTip.Tip="{DynamicResource Scan.MyNetwork}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate DataType="vm:NetworkItem">
+            <TextBlock Classes="num" Text="{Binding Text}" ToolTip.Tip="{Binding Adapter}" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
     <Panel>
-      <DockPanel IsVisible="{Binding !Mode}">
+      <DockPanel IsVisible="{Binding IsNetwork}">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBox Text="{Binding Range}" PlaceholderText="{DynamicResource Scan.RangeHint}" AutomationProperties.Name="{DynamicResource Scan.Range}">
             <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding StartCommand}" /></TextBox.KeyBindings>
           </TextBox>
-          <Button Grid.Column="1" Classes="plain" Content="{DynamicResource Scan.AddAll}" Command="{Binding AddAllCommand}" IsVisible="{Binding HasRows}" IsEnabled="{Binding !IsRunning}" />
+          <v:LayoutPicker Grid.Column="1" DataContext="{Binding Layout}" />
           <Panel Grid.Column="2">
             <Button Classes="primary" Content="{DynamicResource Scan.Start}" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}" />
             <Button Classes="plain" Content="{DynamicResource Scan.Stop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
           </Panel>
         </Grid>
         <TextBlock DockPanel.Dock="Top" Classes="error" Text="{Binding Error}" Margin="0,8,0,0" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <TextBlock DockPanel.Dock="Top" Classes="soft num" Text="{Binding Summary}" Margin="0,10,0,6" IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" MinHeight="34" Margin="0,10,0,6" IsVisible="{Binding !ShowIntro}">
+          <TextBlock Classes="soft num" Text="{Binding Summary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Checks.Any}">
+              <TextBlock Classes="num" Text="{Binding Checks.Text}" VerticalAlignment="Center" FontWeight="SemiBold" />
+              <Button Classes="plain" Content="{DynamicResource Menu.CopyIp}" Command="{Binding CopyIpCommand}" />
+              <Button Classes="plain" Content="{DynamicResource Menu.CopyMac}" Command="{Binding CopyMacCommand}" />
+              <Button Classes="plain" Content="{DynamicResource Check.Add}" Command="{Binding AddAllCommand}" IsEnabled="{Binding !IsRunning}" />
+            </StackPanel>
+            <Button Classes="plain" Content="{DynamicResource Scan.AddAll}" Command="{Binding AddAllCommand}" IsEnabled="{Binding !IsRunning}">
+              <Button.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="HasRows" /><Binding Path="!Checks.Any" /></MultiBinding></Button.IsVisible>
+            </Button>
+          </StackPanel>
+        </Grid>
         <ProgressBar DockPanel.Dock="Top" Value="{Binding Progress}" IsVisible="{Binding IsRunning}" MinHeight="3" Height="3" Margin="0,0,0,8" AutomationProperties.Name="{DynamicResource Nav.Scan}" />
         <Panel>
-          <DataGrid ItemsSource="{Binding Rows}" IsVisible="{Binding HasRows}" AutomationProperties.Name="{DynamicResource Nav.Scan}">
-            <DataGrid.Columns>
-              <DataGridTemplateColumn Header="{DynamicResource Col.Ip}" Width="130" SortMemberPath="IpValue"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding Ip}" /></DataTemplate></DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{DynamicResource Col.Host}" Width="1*" MinWidth="90" SortMemberPath="HostName"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding HostName}" /></DataTemplate></DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{DynamicResource Col.Mac}" Width="170" SortMemberPath="Mac"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding Mac}" /></DataTemplate></DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{DynamicResource Col.Vendor}" Width="1*" MinWidth="110" SortMemberPath="Vendor"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding Vendor}" /></DataTemplate></DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{DynamicResource Col.Ping}" Width="84" SortMemberPath="PingValue"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding PingText}" /></DataTemplate></DataGridTemplateColumn>
-              <DataGridTemplateColumn Width="124" CanUserSort="False">
+          <Panel IsVisible="{Binding HasRows}">
+            <DataGrid x:Name="Table" ItemsSource="{Binding Rows}" SelectionMode="Extended" IsVisible="{Binding Layout.IsList}" ContextMenu="{StaticResource RowMenu}" AutomationProperties.Name="{DynamicResource Nav.Scan}">
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Width="44" CanUserSort="False" CanUserResize="False">
+                  <DataGridTemplateColumn.Header><CheckBox Classes="bare" IsChecked="{Binding $parent[UserControl].((vm:ScanViewModel)DataContext).Checks.All}" AutomationProperties.Name="{DynamicResource Check.All}" ToolTip.Tip="{DynamicResource Check.All}" /></DataGridTemplateColumn.Header>
+                  <DataTemplate DataType="vm:ScanRow"><CheckBox Classes="bare" IsChecked="{Binding IsChecked}" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Ip}" /></DataTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Col.Ip}" Width="126" SortMemberPath="IpValue"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding Ip}" /></DataTemplate></DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Col.Host}" Width="1*" MinWidth="84" SortMemberPath="HostName"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding HostName}" /></DataTemplate></DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Col.Product}" Width="1.2*" MinWidth="100" SortMemberPath="Product"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding Product}" ToolTip.Tip="{Binding Product}" /></DataTemplate></DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Col.Mac}" Width="160" SortMemberPath="Mac"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding Mac}" /></DataTemplate></DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Col.Vendor}" Width="1.2*" MinWidth="100" SortMemberPath="Vendor"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding Vendor}" ToolTip.Tip="{Binding Vendor}" /></DataTemplate></DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Col.Ping}" Width="80" SortMemberPath="PingValue"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding PingText}" /></DataTemplate></DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="112" CanUserSort="False">
+                  <DataTemplate DataType="vm:ScanRow">
+                    <Panel>
+                      <Button Classes="plain" Height="28" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" Content="{DynamicResource Scan.Add}" IsVisible="{Binding CanAdd}" Command="{Binding $parent[UserControl].((vm:ScanViewModel)DataContext).AddCommand}" CommandParameter="{Binding}" />
+                      <TextBlock Classes="soft" Text="{DynamicResource Scan.Added}" HorizontalAlignment="Right" Margin="0,0,8,0" IsVisible="{Binding IsAdded}" />
+                    </Panel>
+                  </DataTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+            <ListBox x:Name="Tiles" Classes="wall" ItemsSource="{Binding Rows}" SelectionMode="Multiple" IsVisible="{Binding Layout.IsTiles}" ContextMenu="{StaticResource RowMenu}" AutomationProperties.Name="{DynamicResource Nav.Scan}">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><c:FitPanel Columns="{Binding $parent[UserControl].((vm:ScanViewModel)DataContext).Layout.Columns}" /></ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
                 <DataTemplate DataType="vm:ScanRow">
-                  <Panel>
-                    <Button Classes="plain" Height="28" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,16,0" Content="{DynamicResource Scan.Add}" IsVisible="{Binding CanAdd}" Command="{Binding $parent[UserControl].((vm:ScanViewModel)DataContext).AddCommand}" CommandParameter="{Binding}" />
-                    <TextBlock Classes="soft" Text="{DynamicResource Scan.Added}" HorizontalAlignment="Right" Margin="0,0,16,0" IsVisible="{Binding IsAdded}" />
-                  </Panel>
+                  <Border Classes="tile">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel VerticalAlignment="Center" Spacing="1">
+                        <TextBlock Classes="num" Text="{Binding Ip}" FontWeight="SemiBold" FontSize="{Binding $parent[c:FitPanel].LargeFont}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="second" Text="{Binding Title}" FontSize="{Binding $parent[c:FitPanel].SmallFont}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="num second" Text="{Binding Mac}" FontSize="{Binding $parent[c:FitPanel].SmallFont}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <CheckBox Grid.Column="1" Classes="bare" IsChecked="{Binding IsChecked}" VerticalAlignment="Top" AutomationProperties.Name="{Binding Ip}" />
+                    </Grid>
+                  </Border>
                 </DataTemplate>
-              </DataGridTemplateColumn>
-            </DataGrid.Columns>
-          </DataGrid>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Panel>
           <StackPanel IsVisible="{Binding ShowIntro}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460">
             <TextBlock Classes="h1" Text="{DynamicResource Scan.Empty}" HorizontalAlignment="Center" />
             <TextBlock Classes="soft" Text="{DynamicResource Scan.EmptyHint}" TextWrapping="Wrap" TextAlignment="Center" />
@@ -48,72 +108,8 @@
           </StackPanel>
         </Panel>
       </DockPanel>
-
-      <Panel IsVisible="{Binding !!Mode}">
-        <Panel DataContext="{Binding Nmap}" x:DataType="vm:NmapViewModel">
-          <StackPanel IsVisible="{Binding !IsInstalled}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460">
-            <TextBlock Classes="h1" Text="{DynamicResource Nmap.Missing}" HorizontalAlignment="Center" />
-            <TextBlock Classes="soft" Text="{DynamicResource Nmap.MissingHint}" TextWrapping="Wrap" TextAlignment="Center" />
-            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,12,0,0">
-              <Button Classes="primary" Content="{DynamicResource Nmap.Install}" Command="{Binding InstallCommand}" />
-              <Button Classes="plain" Content="{DynamicResource Nmap.Recheck}" Command="{Binding RecheckCommand}" />
-            </StackPanel>
-          </StackPanel>
-          <DockPanel IsVisible="{Binding IsInstalled}">
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-              <TextBox Text="{Binding Target}" PlaceholderText="{DynamicResource Scan.RangeHint}" AutomationProperties.Name="{DynamicResource Scan.Range}">
-                <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding StartCommand}" /></TextBox.KeyBindings>
-              </TextBox>
-              <ComboBox Grid.Column="1" SelectedIndex="{Binding ProfileIndex}" MinWidth="210" IsEnabled="{Binding !IsRunning}" AutomationProperties.Name="{DynamicResource Nmap.Profile}">
-                <ComboBoxItem Content="{DynamicResource Nmap.Quick}" />
-                <ComboBoxItem Content="{DynamicResource Nmap.Ports}" />
-                <ComboBoxItem Content="{DynamicResource Nmap.Services}" />
-                <ComboBoxItem Content="{DynamicResource Nmap.OperatingSystem}" />
-              </ComboBox>
-              <Panel Grid.Column="2">
-                <Button Classes="primary" Content="{DynamicResource Scan.Start}" Command="{Binding StartCommand}" IsVisible="{Binding !IsRunning}" />
-                <Button Classes="plain" Content="{DynamicResource Scan.Stop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
-              </Panel>
-            </Grid>
-            <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Nmap.NeedsAdmin}" Margin="0,8,0,0" IsVisible="{Binding NeedsAdmin}" />
-            <TextBlock DockPanel.Dock="Top" Classes="error" Text="{Binding Error}" Margin="0,8,0,0" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <TextBlock DockPanel.Dock="Top" Classes="soft num" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,6" IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <ProgressBar DockPanel.Dock="Top" Value="{Binding Progress}" IsVisible="{Binding IsRunning}" MinHeight="3" Height="3" Margin="0,0,0,8" AutomationProperties.Name="{DynamicResource Scan.Nmap}" />
-            <Panel>
-              <StackPanel IsVisible="{Binding ShowIntro}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-                <TextBlock Classes="h1" Text="{DynamicResource Nmap.Empty}" HorizontalAlignment="Center" />
-                <TextBlock Classes="soft" Text="{DynamicResource Nmap.EmptyHint}" HorizontalAlignment="Center" />
-              </StackPanel>
-              <ScrollViewer IsVisible="{Binding HasHosts}">
-                <ItemsControl ItemsSource="{Binding Hosts}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="vm:NmapHostRow">
-                      <StackPanel Margin="0,8,12,16" Spacing="6">
-                        <SelectableTextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Title}" />
-                        <TextBlock Classes="soft" Text="{Binding Os}" IsVisible="{Binding Os, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                        <TextBlock Classes="soft" Text="{DynamicResource Nmap.NoPorts}" IsVisible="{Binding !HasPorts}" />
-                        <ItemsControl ItemsSource="{Binding Ports}">
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="n:NmapPort">
-                              <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,7">
-                                <Grid ColumnDefinitions="90,150,*">
-                                  <TextBlock Classes="num"><Run Text="{Binding Number, Mode=OneWay}" /><Run Text="/" /><Run Text="{Binding Protocol, Mode=OneWay}" /></TextBlock>
-                                  <TextBlock Grid.Column="1" Text="{Binding Service}" TextTrimming="CharacterEllipsis" />
-                                  <TextBlock Grid.Column="2" Classes="soft" Text="{Binding Version}" TextWrapping="Wrap" />
-                                </Grid>
-                              </Border>
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                      </StackPanel>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
-            </Panel>
-          </DockPanel>
-        </Panel>
-      </Panel>
+      <v:NmapView DataContext="{Binding Nmap}" IsVisible="{Binding $parent[UserControl].((vm:ScanViewModel)DataContext).IsNmap}" />
+      <v:RouterView DataContext="{Binding Router}" IsVisible="{Binding $parent[UserControl].((vm:ScanViewModel)DataContext).IsRouter}" />
     </Panel>
   </DockPanel>
 </UserControl>

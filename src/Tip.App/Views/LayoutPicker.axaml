@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tip.App.ViewModels" x:Class="Tip.App.Views.LayoutPicker" x:DataType="vm:LayoutChoice">
+  <ComboBox SelectedIndex="{Binding Index}" MinWidth="150" AutomationProperties.Name="{DynamicResource View.Name}" ToolTip.Tip="{DynamicResource View.Name}">
+    <ComboBoxItem Content="{DynamicResource View.List}" />
+    <ComboBoxItem Content="{DynamicResource View.Auto}" />
+    <ComboBoxItem Content="2 × 2" /><ComboBoxItem Content="3 × 3" /><ComboBoxItem Content="4 × 4" /><ComboBoxItem Content="5 × 5" />
+    <ComboBoxItem Content="6 × 6" /><ComboBoxItem Content="8 × 8" /><ComboBoxItem Content="10 × 10" />
+  </ComboBox>
+</UserControl>

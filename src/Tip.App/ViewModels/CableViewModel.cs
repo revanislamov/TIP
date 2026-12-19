@@ -13,6 +13,11 @@ public sealed partial class AlertViewModel(CableAlert alert, CableViewModel owne
 
     public string Id => _alert.Id;
     public ObservableCollection<DeviceRow> Members { get; } = [];
+    /// <summary>Devices of this alert that are still away.</summary>
+    public int Away => _alert.Members.Count(m => m.ReturnedAt is null);
+    /// <summary>The number that was last spoken.</summary>
+    internal int Announced { get; set; }
+    internal DateTimeOffset ChangedAt { get; private set; }
     [ObservableProperty] public partial bool IsResolved { get; set; }
     [ObservableProperty] public partial bool IsSwitch { get; set; }
     [ObservableProperty] public partial string Heading { get; set; } = "";
@@ -24,6 +29,7 @@ public sealed partial class AlertViewModel(CableAlert alert, CableViewModel owne
     public void Apply(CableAlert a, DateTimeOffset now)
     {
         _alert = a;
+        ChangedAt = now;
         var rows = a.Members.Select(m => find(m.DeviceId)).OfType<DeviceRow>().ToList();
         foreach (var gone in Members.Except(rows).ToList()) Members.Remove(gone);
         foreach (var added in rows.Except(Members).ToList()) Members.Add(added);
@@ -37,7 +43,7 @@ public sealed partial class AlertViewModel(CableAlert alert, CableViewModel owne
     {
         Heading = (IsSwitch, IsResolved) switch
         {
-            (true, false) => L.F("Alert.Switch", Members.Count),
+            (true, false) => L.F(Members.Count > Announcer.UplinkAbove ? "Alert.Uplink" : "Alert.Switch", Members.Count),
             (true, true) => L.F("Alert.SwitchBack", Members.Count),
             (false, false) => L.T("Alert.Disconnected"),
             _ => L.T("Alert.Connected"),
@@ -51,6 +57,8 @@ public sealed partial class AlertViewModel(CableAlert alert, CableViewModel owne
 public sealed partial class CableViewModel : ObservableObject
 {
     private const int MaxRecent = 100;
+    /// <summary>When more devices drop after the announcement, the new number is spoken once it stops growing.</summary>
+    private static readonly TimeSpan SettleTime = TimeSpan.FromSeconds(1.5);
     private readonly MainViewModel _main;
     private readonly TipSession _session;
 
@@ -58,6 +66,7 @@ public sealed partial class CableViewModel : ObservableObject
     {
         _main = main;
         _session = main.Session;
+        Layout = new LayoutChoice(_session.Db, "cable", 1);
         Recent.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasRecent));
     }
 
@@ -65,6 +74,8 @@ public sealed partial class CableViewModel : ObservableObject
     public ObservableCollection<AlertViewModel> Open { get; } = [];
     public ObservableCollection<AlertViewModel> Recent { get; } = [];
     public bool HasRecent => Recent.Count > 0;
+    public LayoutChoice Layout { get; }
+    public ObservableCollection<DeviceRow> Devices => _main.Devices.Rows;
 
     [ObservableProperty] public partial bool IsOn { get; set; }
     public string Heading => L.T(IsOn ? "Cable.On" : "Cable.Off");
@@ -106,10 +117,26 @@ public sealed partial class CableViewModel : ObservableObject
             else vm.Apply(a, now);
             if (!IsOn) continue; // the list is still updated, so a cable that is plugged in later does not stay red
             if (wasResolved && !Open.Contains(vm)) Open.Insert(0, vm);
-            if (!_main.Settings.Sound) continue;
-            if (a.IsResolved) _session.Platform.Sound.PlayReturn();
-            else if (wasResolved) _session.Platform.Sound.PlayDrop();
+            if (a.IsResolved) Announce(a.Members.Count, true);
+            else if (wasResolved) { vm.Announced = vm.Away; Announce(vm.Away, false); }
         }
         foreach (var r in Recent) if (!r.IsResolved) r.Tick(now);
+        if (!IsOn || _main.Settings.VoiceLanguage is null) return;
+        foreach (var r in Open)
+        {
+            if (r.IsResolved || r.Away <= r.Announced || now - r.ChangedAt < SettleTime) continue;
+            r.Announced = r.Away;
+            Announce(r.Away, false);
+        }
+    }
+
+    /// <summary>Speaks the number of devices, or plays a tone when no voice can do it.</summary>
+    public void Announce(int devices, bool returned)
+    {
+        if (!_main.Settings.HasSound) return;
+        var speech = _session.Platform.Speech;
+        if (speech is not null && _main.Settings.VoiceLanguage is { } language && Announcer.Say(language, speech.Languages, devices, returned) is { } said) speech.Speak(said.Voice, said.Text);
+        else if (returned) _session.Platform.Sound.PlayReturn();
+        else _session.Platform.Sound.PlayDrop();
     }
 }

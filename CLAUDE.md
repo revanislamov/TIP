@@ -37,6 +37,11 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 - A device is offline after 2 missed pings in a row. The outage starts at the first miss.
 - `CableWatcher` joins drops within 2 seconds into one alert (a switch). A device that comes back and drops again within 15 seconds reuses its card.
 - When the computer's own cable or Wi-Fi is cut, devices are not marked offline, including devices behind a router (`ILocalNetwork.HasGateway`). Pings that were in flight during sleep are ignored.
+- `Announcer` writes the spoken text. Windows has no Azerbaijani voice, so the sentence is spelled for a Turkish or Russian voice. `Tip.Platform.Windows/Speech.cs` speaks it.
+- `DeviceIdentifier` collects evidence from a device (web page, certificate, UPnP, multicast DNS); `Fingerprint` turns it into a kind and a model and has no network code.
+- `RouterOsClient` only sends `/login` and `.../print`, so TIP cannot change a MikroTik router. `RouterReader.Join` joins its tables by MAC address. The password is never stored.
+- `NmapCatalog` lists every nmap option by id. The texts are `Nmap.<id>` and `Nmap.<id>.Hint` in both languages. Scripts of the categories brute, dos and exploit are excluded.
+- `FitPanel` sets the size and the font of the device tiles.
 - `NetworkScanner` sends ARP **before** ping. The other order loses MAC addresses: on a real network it returned 3 of 6, while ARP first returned 6 of 6 in each run.
 - The database is one SQLite file with a schema version. It is copied before a migration. Data from a newer version is refused, not changed.
 
@@ -47,7 +52,7 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 - Green and red mean status only, and status is also shown by shape or text. Colours come from tokens. Light is white and blue; dark is black and white.
 - Every text is in both `az.json` and `en.json`. Azerbaijani is the default.
 - Nmap: arguments only through `ProcessStartInfo.ArgumentList`, from a parsed `IpRange`; output only as XML from `-oX -`.
-- Never add Nmap, Npcap or vendor lists to Git or a release. The vendor list is downloaded from IEEE on the user's computer, because the IEEE pages state no redistribution terms. `data/` is ignored.
+- Never add Nmap, Npcap or vendor lists to Git or a release. The vendor list is downloaded on the user's computer, because the IEEE pages state no redistribution terms and the Wireshark list is GPL. `data/` is ignored.
 - Examples, tests and screenshots use `192.0.2.x`. No real addresses, names or tokens anywhere in Git.
 - No telemetry. Ask the owner before pushing or releasing.
 

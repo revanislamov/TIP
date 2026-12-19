@@ -10,11 +10,13 @@ TIP is a Windows tool that monitors devices by ping and shows which device a net
 ## What it does
 
 - Pings your devices every 5 seconds and shows who is offline and for how long.
-- Cable mode pings every second and shows a large alert when you unplug a cable.
-- Shows several devices that drop within 2 seconds as one probable switch.
-- Scans an IP range with ping and ARP and adds the devices it finds.
-- Runs the Nmap you installed to show open ports and services. Nmap is not included.
-- Shows the vendor of a MAC address. The list is downloaded from IEEE and is not included.
+- Shows devices as a list or as tiles: 2 × 2 up to 10 × 10, or all of them on one screen.
+- Cable mode pings every second, shows a large alert when you unplug a cable and says the number of devices aloud in Azerbaijani or English. More than 2 devices together are announced as an uplink.
+- Scans a network that the computer is connected to, with ping and ARP. Shows what the devices are (router, phone, printer, camera and others) when they tell it.
+- Reads devices, VLANs and ports from a MikroTik router, and opens WinBox.
+- Runs the Nmap you installed, with its options explained in words. Nmap is not included.
+- Selects many devices at once to copy their IP and MAC addresses, set a group, check or delete them.
+- Shows the vendor of a MAC address. The lists are downloaded from IEEE and other public sources and are not included.
 - Keeps an outage history. Exports the device list, cable map and history to CSV.
 - Has backup and restore, light and dark themes, Azerbaijani and English.
 - Works without an account or a server. There is no telemetry.
@@ -23,13 +25,13 @@ TIP is a Windows tool that monitors devices by ping and shows which device a net
 
 You need Windows 10 (1809 or later) or Windows 11, 64-bit. You do not need to install .NET.
 
-- **Installer:** `TIP-Setup-1.0.0.exe`
-- **Portable:** extract `TIP-Portable-1.0.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
+- **Installer:** `TIP-Setup-1.1.0.exe`
+- **Portable:** extract `TIP-Portable-1.1.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
 
 The files are not signed, so Windows SmartScreen may show a warning. Compare the file with `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.0.0.exe
+Get-FileHash .\TIP-Setup-1.1.0.exe
 ```
 
 ## Find a cable
@@ -41,11 +43,23 @@ Get-FileHash .\TIP-Setup-1.0.0.exe
 
 ![Cable alert](docs/images/cable.png)
 
+To watch from a distance, choose "All on screen" at the top right. The tiles turn red when a device drops.
+
+![Devices as tiles](docs/images/wall.png)
+
+The voice is a Windows voice, so it works without the internet. Windows has no Azerbaijani voice; a Turkish or Russian voice reads the Azerbaijani text. You can choose the voice, a tone or silence in **Settings**.
+
 ## Scan a network
 
 **Scan only your own network or one you have permission to scan.**
 
-Open **Scan** and type a range such as `1-254`, `192.0.2.1-254` or `192.0.2.0/24`. A device with a firewall may block ping; on your local network TIP still finds it by ARP.
+Open **Scan**, choose the network and start. You can also type a range such as `1-254`, `192.0.2.1-254` or `192.0.2.0/24`. A device with a firewall may block ping; on your local network TIP still finds it by ARP.
+
+After that TIP opens the web page of each device and asks by UPnP and multicast DNS what it is. It never sends a name or password. A device that hides its model stays without one. Phones often use a private MAC address, which has no vendor.
+
+## MikroTik
+
+Open **Scan > MikroTik** and enter the address, user and password of the router. The router needs the `api` service (port 8728), or `api-ssl` (8729) with a certificate. Without TLS the password crosses the network unencrypted. TIP only reads lists, changes nothing on the router and does not save the password. A user with the `read` and `api` policies is enough.
 
 ## Where the data is
 

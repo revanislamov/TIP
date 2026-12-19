@@ -202,3 +202,15 @@ Taken on 2026-12-19 on the development computer (Windows 11, 64-bit).
 | Same network with `nmap -sn` without administrator rights | 10 to 12 s, 3 devices |
 | Vendor list download from IEEE | 19 s, 58,985 prefixes |
 | Start until the window is visible | 1.6 s |
+
+## 11. Version 1.1
+
+| Decision | Reason |
+|---|---|
+| RouterOS API instead of WinBox for the data | WinBox has no interface for other programs. TIP only opens it |
+| API without TLS is allowed, with a warning | `api-ssl` needs a certificate that most routers do not have. With TLS the first certificate is remembered and a change is asked about before the password is sent |
+| Windows voices instead of sound files | They speak any number and need no download. No free Azerbaijani voice with clear terms was found ready to use |
+| Azerbaijani spelled for a Turkish or Russian voice | Windows has no Azerbaijani voice |
+| The public vendor gist is used only to fill gaps | 23,055 prefixes, 36 of them missing in the IEEE files |
+
+Vendor list with all sources: 59,246 prefixes. The RouterOS client was tested against a simulated router, not a real one.

@@ -6,6 +6,8 @@ using Tip.App.Services;
 using Tip.App.ViewModels;
 using Tip.App.Views;
 using Tip.Core.Data;
+using Tip.Core.Identify;
+using Tip.Core.Mac;
 using Tip.Core.Net;
 using Tip.Core.Platform;
 using Tip.Tests.App;
@@ -21,7 +23,7 @@ public static class TestApp
         .UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).WithInterFont();
 }
 
-internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart, ITerminalLauncher, IRemoteAccess, INmapLocator, IPrivilegeChecker, IMotionPreference
+internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart, ITerminalLauncher, IRemoteAccess, INmapLocator, IPrivilegeChecker, IMotionPreference, ISpeech, IWinBox
 {
     public int Drops, Returns;
     public bool IsSupported => true;
@@ -29,6 +31,15 @@ internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart,
     public bool RemoteDesktopSupported => false;
     public bool SharedFoldersSupported => true;
     public bool IsElevated => false;
+    public bool CanSendRawPackets => Raw;
+    public bool Raw = true;
+    public string[] Voices = [];
+    public readonly List<string> Spoken = [];
+    public string Opened = "";
+    public IReadOnlyCollection<string> Languages => Voices;
+    public void Speak(string language, string text) => Spoken.Add(text);
+    string? IWinBox.Find() => "winbox";
+    public void Open(string path, string ip, string user) => Opened = $"{path} {ip} {user}";
     public bool AnimationsEnabled => false;
     public Task<string?> ResolveAsync(string ip, CancellationToken ct) => Task.FromResult<string?>($"00:11:22:00:00:{int.Parse(ip.Split('.')[3]):X2}");
     public void PlayDrop() => Drops++;
@@ -39,7 +50,7 @@ internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart,
     public void OpenSharedFolders(string ip) { }
     public string? NmapPath;
     public string? Find() => NmapPath;
-    public PlatformServices Services => new(this, this, this, this, this, this, this, this);
+    public PlatformServices Services => new(this, this, this, this, this, this, this, this, this, this);
 }
 
 internal sealed class FakeNetwork : IPinger, ILocalNetwork
@@ -53,6 +64,20 @@ internal sealed class FakeNetwork : IPinger, ILocalNetwork
     public bool IsOnLink(string ip) => true;
     public bool HasGateway => true;
     public string PrimaryAddress => "192.0.2.50";
+    public IReadOnlyList<NetworkChoice> Networks => [new("Ethernet", "Example Gigabit", "192.0.2.50", 24, "192.0.2.1"), new("Wi-Fi", "Example Wireless", "198.51.100.7", 24, null)];
+}
+
+/// <summary>Knows two devices and sends nothing to the network.</summary>
+internal sealed class FakeIdentifier : IDeviceIdentifier, IIdentifySession
+{
+    public IIdentifySession Start(CancellationToken ct) => this;
+    public void Dispose() { }
+    public Task<DeviceIdentity> IdentifyAsync(string ip, Vendor vendor, string hostName, CancellationToken ct) => Task.FromResult(ip switch
+    {
+        "192.0.2.1" => new DeviceIdentity(DeviceKind.Router, "Example GPON"),
+        "192.0.2.30" => new DeviceIdentity(DeviceKind.Phone, ""),
+        _ => DeviceIdentity.None,
+    });
 }
 
 internal sealed class FakeUi : IUi
@@ -80,7 +105,7 @@ internal sealed class TestHost : IAsyncDisposable
     public TestHost(params Device[] devices)
     {
         File.WriteAllLines(Path.Combine(Folder, "vendors.txt"), ["001122\tExample Networks"]);
-        Session = new TipSession(Folder, Platform.Services, Network, Network, new Core.Monitoring.MonitorOptions { NormalInterval = TimeSpan.FromMilliseconds(300), CableInterval = TimeSpan.FromMilliseconds(200) });
+        Session = new TipSession(Folder, Platform.Services, Network, Network, new Core.Monitoring.MonitorOptions { NormalInterval = TimeSpan.FromMilliseconds(300), CableInterval = TimeSpan.FromMilliseconds(200) }, new FakeIdentifier());
         Session.AddMany(devices);
         Main = new MainViewModel(Session, Ui);
     }

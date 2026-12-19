@@ -5,27 +5,11 @@ using Tip.Core.Net;
 
 namespace Tip.Core.Nmap;
 
-public enum NmapProfile { Quick, Ports, Services, OperatingSystem }
-
-public sealed record NmapPort(int Number, string Protocol, string Service, string Version);
-public sealed record NmapHost(string Ip, string Mac, string HostName, string Os, IReadOnlyList<NmapPort> Ports);
+public sealed record NmapScript(string Id, string Output);
+public sealed record NmapPort(int Number, string Protocol, string Service, string Version, string State = "open", IReadOnlyList<NmapScript>? Scripts = null);
+public sealed record NmapHost(string Ip, string Mac, string HostName, string Os, IReadOnlyList<NmapPort> Ports,
+    string Vendor = "", IReadOnlyList<NmapScript>? Scripts = null, IReadOnlyList<string>? Route = null);
 public sealed record NmapResult(IReadOnlyList<NmapHost> Hosts, bool Completed, string Error);
-
-public static class NmapArguments
-{
-    public static IReadOnlyList<string> Build(NmapProfile profile, IpRange range)
-    {
-        string[] flags = profile switch
-        {
-            NmapProfile.Quick => ["-F"],
-            NmapProfile.Ports => [],
-            NmapProfile.Services => ["-sV"],
-            NmapProfile.OperatingSystem => ["-O"],
-            _ => throw new ArgumentOutOfRangeException(nameof(profile)),
-        };
-        return [.. flags, "-T4", "--stats-every", "1s", "-oX", "-", .. range.ToNmapTargets()];
-    }
-}
 
 public static class NmapXml
 {
@@ -69,18 +53,26 @@ public static class NmapXml
     private static NmapHost? ToHost(XElement h)
     {
         static string Attr(XElement? e, string name) => (string?)e?.Attribute(name) ?? "";
-        if (Attr(h.Element("status"), "state") != "up") return null;
+        static List<NmapScript> Scripts(XElement? e) => [.. (e?.Elements("script") ?? []).Select(s => new NmapScript(Attr(s, "id"), Attr(s, "output").Trim('\r', '\n'))).Where(s => s.Output.Trim().Length > 0)];
+        if (Attr(h.Element("status"), "state") is not ("up" or "unknown")) return null; // a list scan reports "unknown"
         string Address(string type) => Attr(h.Elements("address").FirstOrDefault(a => Attr(a, "addrtype") == type), "addr");
 
         var ports = new List<NmapPort>();
-        foreach (var p in h.Elements("ports").Elements("port").Where(p => Attr(p.Element("state"), "state") == "open"))
+        foreach (var p in h.Elements("ports").Elements("port"))
         {
+            var state = Attr(p.Element("state"), "state");
+            if (state is not ("open" or "open|filtered" or "unfiltered")) continue;
             var s = p.Element("service");
             var version = string.Join(' ', new[] { "product", "version", "extrainfo" }.Select(a => Attr(s, a)).Where(v => v.Length > 0));
             _ = int.TryParse(Attr(p, "portid"), NumberStyles.None, CultureInfo.InvariantCulture, out var number);
-            ports.Add(new NmapPort(number, Attr(p, "protocol"), Attr(s, "name"), version));
+            ports.Add(new NmapPort(number, Attr(p, "protocol"), Attr(s, "name"), version, state, Scripts(p)));
         }
-        return new NmapHost(Address("ipv4"), Address("mac"), Attr(h.Element("hostnames")?.Element("hostname"), "name"),
-            Attr(h.Element("os")?.Element("osmatch"), "name"), ports);
+
+        var os = h.Element("os")?.Element("osmatch");
+        var osText = Attr(os, "name");
+        if (osText.Length > 0 && Attr(os, "accuracy") is { Length: > 0 } sure and not "100") osText += $" ({sure}%)";
+        var route = (h.Element("trace")?.Elements("hop") ?? []).Select(x => string.Join(" ", new[] { Attr(x, "ttl") + ".", Attr(x, "ipaddr"), Attr(x, "host") }.Where(t => t.Length > 0))).ToList();
+        return new NmapHost(Address("ipv4"), Address("mac"), Attr(h.Element("hostnames")?.Element("hostname"), "name"), osText, ports,
+            Attr(h.Elements("address").FirstOrDefault(a => Attr(a, "addrtype") == "mac"), "vendor"), Scripts(h.Element("hostscript")), route);
     }
 }

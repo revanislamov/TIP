@@ -26,6 +26,7 @@ public class MonitorTests
     private sealed class FakeNetwork : ILocalNetwork
     {
         public volatile bool Up = true;
+        public IReadOnlyList<NetworkChoice> Networks => [];
         public bool HasGateway => Up;
         public volatile string? OffLink;
         public bool IsOnLink(string ip) => Up && ip != OffLink;

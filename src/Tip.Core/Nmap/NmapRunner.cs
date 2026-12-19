@@ -7,7 +7,7 @@ namespace Tip.Core.Nmap;
 public static class NmapRunner
 {
     /// <summary>Runs the nmap that the user installed, without a window. Cancelling stops the process.</summary>
-    public static async Task<NmapResult> RunAsync(string nmapPath, NmapProfile profile, IpRange range,
+    public static async Task<NmapResult> RunAsync(string nmapPath, NmapSettings settings, IpRange range,
         Action<double>? progress, Action<NmapHost>? found, CancellationToken ct)
     {
         var info = new ProcessStartInfo(nmapPath)
@@ -18,7 +18,7 @@ public static class NmapRunner
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        foreach (var a in NmapArguments.Build(profile, range)) info.ArgumentList.Add(a);
+        foreach (var a in NmapArguments.Build(settings, range)) info.ArgumentList.Add(a);
 
         using var process = Process.Start(info) ?? throw new InvalidOperationException("nmap did not start.");
         await using var stop = ct.Register(() =>

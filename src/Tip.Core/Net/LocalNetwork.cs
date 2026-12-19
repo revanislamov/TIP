@@ -3,6 +3,21 @@ using System.Net.Sockets;
 
 namespace Tip.Core.Net;
 
+/// <summary>A network that this computer is connected to now.</summary>
+public sealed record NetworkChoice(string Name, string Adapter, string Address, int PrefixLength, string? Gateway)
+{
+    /// <summary>The range to scan. A network larger than one scan allows is cut to the 256 addresses around this computer.</summary>
+    public string Cidr
+    {
+        get
+        {
+            if (!Ipv4.TryParse(Address, out var ip)) return "";
+            var bits = PrefixLength < 16 ? 24 : PrefixLength;
+            return $"{Ipv4.Format(ip & (uint.MaxValue << (32 - bits)))}/{bits}";
+        }
+    }
+}
+
 public interface ILocalNetwork
 {
     /// <summary>True when the address is in a subnet of an adapter that is connected now.</summary>
@@ -10,6 +25,8 @@ public interface ILocalNetwork
     /// <summary>True when a connected adapter has a gateway, so that other networks can be reached.</summary>
     bool HasGateway { get; }
     string? PrimaryAddress { get; }
+    /// <summary>Connected networks; the ones with a gateway come first.</summary>
+    IReadOnlyList<NetworkChoice> Networks { get; }
 }
 
 public sealed class LocalNetwork : ILocalNetwork, IDisposable
@@ -54,6 +71,33 @@ public sealed class LocalNetwork : ILocalNetwork, IDisposable
 
     public bool IsOnLink(string ip) =>
         Ipv4.TryParse(ip, out var v) && Array.Exists(Current(), s => ((s.Address ^ v) & s.Mask) == 0);
+
+    public IReadOnlyList<NetworkChoice> Networks
+    {
+        get
+        {
+            try { return ReadChoices(); } catch (NetworkInformationException) { return []; }
+        }
+    }
+
+    private static List<NetworkChoice> ReadChoices()
+    {
+        var list = new List<NetworkChoice>();
+        foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (nic.OperationalStatus != OperationalStatus.Up || nic.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+            var props = nic.GetIPProperties();
+            var gateway = props.GatewayAddresses.Select(g => g.Address).FirstOrDefault(g => g.AddressFamily == AddressFamily.InterNetwork && g.ToString() != "0.0.0.0")?.ToString();
+            foreach (var a in props.UnicastAddresses)
+            {
+                var ip = a.Address.ToString();
+                // 169.254.x.x only means that no address was received.
+                if (a.Address.AddressFamily != AddressFamily.InterNetwork || a.PrefixLength is < 1 or > 30 || ip.StartsWith("169.254.", StringComparison.Ordinal)) continue;
+                list.Add(new NetworkChoice(nic.Name, nic.Description, ip, a.PrefixLength, gateway));
+            }
+        }
+        return [.. list.OrderBy(n => n.Gateway is null)];
+    }
 
     public bool HasGateway => Array.Exists(Current(), s => s.HasGateway);
 

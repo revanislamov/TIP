@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Tip.App.Services;
 using Tip.Core.Data;
+using Tip.Core.Identify;
 using Tip.Core.Monitoring;
 using Tip.Core.Platform;
 
@@ -23,11 +24,16 @@ public sealed partial class DevicesViewModel : ObservableObject
         Rows = [];
         Load();
         View = new DataGridCollectionView(Rows) { Filter = o => o is DeviceRow r && Passes(r) };
+        Checks = new CheckGroup(() => View.OfType<DeviceRow>());
+        foreach (var r in Rows) Checks.Watch(r);
+        Layout = new LayoutChoice(_session.Db, "devices", 0);
         Changed();
     }
 
     public ObservableCollection<DeviceRow> Rows { get; }
     public DataGridCollectionView View { get; }
+    public CheckGroup Checks { get; }
+    public LayoutChoice Layout { get; }
     public ObservableCollection<string> Groups { get; } = [];
     public IReadOnlyList<string> GroupNames => [.. Rows.Select(r => r.Group).Where(g => g.Length > 0).Distinct().Order()];
 
@@ -43,7 +49,9 @@ public sealed partial class DevicesViewModel : ObservableObject
     [ObservableProperty] public partial int OfflineCount { get; set; }
 
     /// <summary>All selected rows; kept up to date by the view.</summary>
-    public IReadOnlyList<DeviceRow> SelectedRows { get; set; } = [];
+    public IReadOnlyList<CheckRow> SelectedRows { get; set; } = [];
+    /// <summary>The checked rows, or the selected ones when none is checked.</summary>
+    private List<DeviceRow> Targets => [.. (Checks.Any ? Checks.Checked : SelectedRows).OfType<DeviceRow>()];
 
     public ITerminalLauncher Terminal => _session.Platform.Terminal;
     public IRemoteAccess Remote => _session.Platform.Remote;
@@ -64,6 +72,7 @@ public sealed partial class DevicesViewModel : ObservableObject
         if (keep is not null && View.Contains(keep)) Selected = keep;
         IsEmpty = Rows.Count == 0;
         NoMatch = Rows.Count > 0 && View.Count == 0;
+        Checks?.Update(); // null while the constructor runs
     }
 
     private void Load()
@@ -77,6 +86,7 @@ public sealed partial class DevicesViewModel : ObservableObject
             }
             var row = new DeviceRow(_session, d);
             _byId.Add(d.Id, row);
+            Checks?.Watch(row);
             Rows.Add(row);
         }
     }
@@ -144,7 +154,7 @@ public sealed partial class DevicesViewModel : ObservableObject
     [RelayCommand]
     private void Delete()
     {
-        var rows = SelectedRows.ToList();
+        var rows = Targets;
         if (rows.Count == 0) return;
         var text = rows.Count == 1 ? L.F("Delete.One", rows[0].Title) : L.F("Delete.Many", rows.Count);
         _main.Dialog = new ConfirmDialog(_main, L.T("Delete.Title"), text, L.T("Menu.Delete"), () =>
@@ -156,12 +166,24 @@ public sealed partial class DevicesViewModel : ObservableObject
         }, true);
     }
 
+    [RelayCommand] private Task Copy() => _main.CopyAsync(string.Join(Environment.NewLine, Targets.Select(r => r.Ip)));
+    [RelayCommand] private Task CopyMac() => _main.CopyAsync(string.Join(Environment.NewLine, Targets.Select(r => r.Mac).Where(m => m.Length > 0)));
+    [RelayCommand] private Task CopyRows() => _main.CopyAsync(Describe.Table(Targets.Select(r => new[] { r.Ip, r.Name, r.Mac, r.Product, r.Group, r.Location })));
+
     [RelayCommand]
-    private async Task Copy()
+    private void SetGroup()
     {
-        if (SelectedRows.Count == 0) return;
-        await _main.Ui.CopyAsync(string.Join(Environment.NewLine, SelectedRows.Select(r => r.Ip)));
-        _main.Say(L.T("Msg.Copied"));
+        var rows = Targets;
+        if (rows.Count > 0) _main.Dialog = new GroupDialog(_main, rows);
+    }
+
+    /// <summary>Keeps what a scan found out about a device in the list. Data that is already there stays.</summary>
+    public void Learn(string ip, DeviceIdentity identity)
+    {
+        if (Rows.FirstOrDefault(r => r.Ip == ip) is not { } row) return;
+        var d = row.Device;
+        var changed = d with { Model = d.Model.Length > 0 ? d.Model : identity.Model, Kind = d.Kind != DeviceKind.Unknown ? d.Kind : identity.Kind };
+        if (changed != d) row.Save(changed);
     }
 
     private void Open(Action<string> action)
@@ -176,12 +198,12 @@ public sealed partial class DevicesViewModel : ObservableObject
     [RelayCommand] private void Trace() => Open(Terminal.TraceRoute);
     [RelayCommand] private void Rdp() => Open(Remote.OpenRemoteDesktop);
     [RelayCommand] private void Shares() => Open(Remote.OpenSharedFolders);
-    [RelayCommand] private void Nmap() { if (Selected is { } r) _main.CheckWithNmap(r.Ip); }
+    [RelayCommand] private void Nmap() { if (Targets is { Count: > 0 } t) _main.CheckWithNmap(string.Join(", ", t.Select(r => r.Ip))); }
 
     [RelayCommand]
     private Task ExportList() => _main.ExportCsvAsync("TIP-devices",
-        Rows.Select(r => new[] { r.Ip, r.Name, r.Group, r.StatusText, r.Mac, r.Vendor, r.Location, r.Note })
-            .Prepend([L.T("Col.Ip"), L.T("Col.Name"), L.T("Col.Group"), L.T("Col.Status"), L.T("Col.Mac"), L.T("Col.Vendor"), L.T("Col.Location"), L.T("Col.Note")]));
+        Rows.Select(r => new[] { r.Ip, r.Name, r.Group, r.StatusText, r.Mac, r.Vendor, r.Product, r.Location, r.Note })
+            .Prepend([L.T("Col.Ip"), L.T("Col.Name"), L.T("Col.Group"), L.T("Col.Status"), L.T("Col.Mac"), L.T("Col.Vendor"), L.T("Col.Product"), L.T("Col.Location"), L.T("Col.Note")]));
 
     [RelayCommand]
     private Task ExportCable() => _main.ExportCsvAsync("TIP-cable-map",

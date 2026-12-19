@@ -16,12 +16,12 @@ public static class Backup
     private const int CurrentVersion = 1;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
-    private sealed record Entry(string? Ip, string? Name, string? Group, string? Note, string? Location, string? Mac);
+    private sealed record Entry(string? Ip, string? Name, string? Group, string? Note, string? Location, string? Mac, string? Model, string? Kind);
     private sealed record Document(string? Format, int Version, List<Entry?>? Devices, Dictionary<string, string?>? Settings);
 
     public static void Export(TipDatabase db, Stream stream) =>
         JsonSerializer.Serialize(stream, new Document(FormatName, CurrentVersion,
-            [.. db.GetDevices().Select(d => new Entry(d.Ip, d.Name, d.Group, d.Note, d.Location, d.Mac))],
+            [.. db.GetDevices().Select(d => new Entry(d.Ip, d.Name, d.Group, d.Note, d.Location, d.Mac, d.Model, d.Kind.ToString()))],
             db.GetSettings().ToDictionary(s => s.Key, s => (string?)s.Value)), Json);
 
     /// <summary>Checks the whole file first, so a bad file changes nothing.</summary>
@@ -38,6 +38,7 @@ public static class Backup
         {
             Ip = d!.Ip!, Name = d.Name ?? "", Group = d.Group ?? "", Note = d.Note ?? "",
             Location = d.Location ?? "", Mac = Mac.MacAddress.Format(d.Mac),
+            Model = d.Model ?? "", Kind = Enum.TryParse<DeviceKind>(d.Kind, out var kind) ? kind : DeviceKind.Unknown,
         }), (doc.Settings ?? []).Where(s => s.Value is not null).Select(s => KeyValuePair.Create(s.Key, s.Value!)));
         return doc.Devices.Count;
     }

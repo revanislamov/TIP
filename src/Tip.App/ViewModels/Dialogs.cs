@@ -38,7 +38,7 @@ public sealed partial class DeviceDialog : DialogViewModel
     {
         _row = row;
         if (row is null) return;
-        (Ip, Name, Group, Note, Location, Mac) = (row.Ip, row.Name, row.Group, row.Note, row.Location, row.Mac);
+        (Ip, Name, Group, Note, Location, Model, Mac) = (row.Ip, row.Name, row.Group, row.Note, row.Location, row.Device.Model, row.Mac);
     }
 
     [ObservableProperty] public partial string Ip { get; set; } = "";
@@ -46,6 +46,7 @@ public sealed partial class DeviceDialog : DialogViewModel
     [ObservableProperty] public partial string Group { get; set; } = "";
     [ObservableProperty] public partial string Note { get; set; } = "";
     [ObservableProperty] public partial string Location { get; set; } = "";
+    [ObservableProperty] public partial string Model { get; set; } = "";
     [ObservableProperty] public partial string Error { get; set; } = "";
     private string Mac { get; } = "";
 
@@ -61,6 +62,7 @@ public sealed partial class DeviceDialog : DialogViewModel
         {
             Id = _row?.Id ?? 0, Ip = ip, Name = Name.Trim(), Group = (Group ?? "").Trim(), Note = Note.Trim(), Location = Location.Trim(),
             Mac = _row?.Ip == ip ? Mac : "", // another address is another device until its MAC is learned
+            Model = Model.Trim(), Kind = _row?.Ip == ip ? _row.Device.Kind : DeviceKind.Unknown,
         };
         try
         {
@@ -68,6 +70,23 @@ public sealed partial class DeviceDialog : DialogViewModel
             return true;
         }
         catch (DuplicateIpException) { Error = L.T("Dialog.DuplicateIp"); return false; }
+    }
+}
+
+/// <summary>Puts several devices into one group.</summary>
+public sealed partial class GroupDialog(MainViewModel main, IReadOnlyList<DeviceRow> rows) : DialogViewModel(main)
+{
+    [ObservableProperty] public partial string Group { get; set; } = "";
+    public IReadOnlyList<string> Groups => Main.Devices.GroupNames;
+    public string Text => L.F("Group.Text", rows.Count);
+    public override string Title => L.T("Group.Title");
+    public override string AcceptText => L.T("Dialog.Save");
+
+    protected override bool Accept()
+    {
+        foreach (var r in rows) r.Save(r.Device with { Group = (Group ?? "").Trim() });
+        Main.Devices.Changed();
+        return true;
     }
 }
 

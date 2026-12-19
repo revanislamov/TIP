@@ -72,6 +72,17 @@ public sealed class PrivilegeChecker : IPrivilegeChecker
 {
     public bool IsElevated { get; } = Check();
 
+    /// <summary>Npcap lets every user send raw packets unless it was installed with "administrators only".</summary>
+    public bool CanSendRawPackets
+    {
+        get
+        {
+            if (IsElevated) return true;
+            using var key = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\npcap\Parameters");
+            return key?.GetValue("AdminOnly") is 0;
+        }
+    }
+
     private static bool Check()
     {
         using var identity = WindowsIdentity.GetCurrent();

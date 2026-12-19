@@ -1,30 +1,29 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using Tip.App.ViewModels;
 
 namespace Tip.App.Views;
 
 public partial class DevicesView : UserControl
 {
+    // Columns in the order of DevicesView.axaml.
+    private const int Ping = 4, Mac = 5, Last = 6, Product = 7, Location = 8;
+
     public DevicesView()
     {
         InitializeComponent();
-        Table.SelectionChanged += (_, _) =>
-        {
-            if (Model is { } m) m.SelectedRows = [.. Table.SelectedItems.OfType<DeviceRow>()];
-            ChooseColumns(Table.Bounds.Width);
-        };
+        void Selected(IReadOnlyList<CheckRow> rows) { if (Model is { } m) m.SelectedRows = rows; }
+        void Copy() => Model?.CopyCommand.Execute(null);
+        Grids.Attach(Table, Selected, Copy);
+        Grids.Attach(Wall, Selected, Copy);
+        Table.SelectionChanged += (_, _) => ChooseColumns(Table.Bounds.Width);
         Table.SizeChanged += (_, e) => ChooseColumns(e.NewSize.Width);
-        Table.DoubleTapped += (_, e) => { if (RowAt(e.Source) is not null) Model?.EditCommand.Execute(null); };
-        // A right click works on the row under the pointer, also when it was not selected before.
-        Table.AddHandler(PointerPressedEvent, (_, e) =>
+        foreach (var list in new Control[] { Table, Wall })
         {
-            if (!e.GetCurrentPoint(Table).Properties.IsRightButtonPressed) return;
-            if (RowAt(e.Source) is { } row && !Table.SelectedItems.Contains(row)) Table.SelectedItem = row;
-        }, RoutingStrategies.Tunnel);
-        Table.AddHandler(KeyDownEvent, OnTableKey, RoutingStrategies.Tunnel);
+            list.DoubleTapped += (_, e) => { if (e.Source is not CheckBox && Grids.RowAt(e.Source) is not null) Model?.EditCommand.Execute(null); };
+            list.AddHandler(KeyDownEvent, (_, e) => { if (e.Key == Key.Delete) { Model?.DeleteCommand.Execute(null); e.Handled = true; } }, RoutingStrategies.Tunnel);
+        }
     }
 
     /// <summary>Leaves out the less important columns instead of squeezing all of them. The panel shows their values.</summary>
@@ -32,25 +31,15 @@ public partial class DevicesView : UserControl
     {
         if (width <= 0) return;
         var c = Table.Columns;
-        c[6].IsVisible = Table.SelectedItem is null;                  // cable location
-        c[5].IsVisible = Table.SelectedItem is null && width >= 880;  // vendor
-        c[4].IsVisible = width >= 660;                                // last 30 pings
-        c[3].IsVisible = width >= 500;                                // ping
+        var panel = Table.SelectedItem is not null;
+        c[Location].IsVisible = !panel && width >= 800;
+        c[Product].IsVisible = !panel;
+        c[Last].IsVisible = width >= 1160;
+        c[Mac].IsVisible = width >= 680;
+        c[Ping].IsVisible = width >= 500;
     }
 
     private DevicesViewModel? Model => DataContext as DevicesViewModel;
-
-    private static DeviceRow? RowAt(object? source) =>
-        (source as Control)?.FindAncestorOfType<DataGridRow>(true)?.DataContext as DeviceRow;
-
-    private void OnTableKey(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Delete) Model?.DeleteCommand.Execute(null);
-        else if (e is { Key: Key.C, KeyModifiers: KeyModifiers.Control }) Model?.CopyCommand.Execute(null);
-        else if (e is { Key: Key.A, KeyModifiers: KeyModifiers.Control }) Table.SelectAll();
-        else return;
-        e.Handled = true;
-    }
 
     public void FocusSearch() { SearchBox.Focus(); SearchBox.SelectAll(); }
 }

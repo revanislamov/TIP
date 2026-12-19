@@ -1,41 +1,48 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:Tip.App.ViewModels" x:Class="Tip.App.Views.CableView" x:DataType="vm:CableViewModel">
+             xmlns:vm="using:Tip.App.ViewModels" xmlns:v="using:Tip.App.Views" x:Class="Tip.App.Views.CableView" x:DataType="vm:CableViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="RecentRow" DataType="vm:AlertViewModel">
+      <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+        <Grid ColumnDefinitions="14,*" ColumnSpacing="8">
+          <Panel Width="10" Height="10" VerticalAlignment="Top" Margin="0,5,0,0" HorizontalAlignment="Left">
+            <Ellipse Fill="{DynamicResource Good}" IsVisible="{Binding IsResolved}" />
+            <Path Data="M1 1L9 9M9 1L1 9" Stroke="{DynamicResource Bad}" StrokeThickness="2" StrokeLineCap="Round" IsVisible="{Binding !IsResolved}" />
+          </Panel>
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Heading}" TextWrapping="Wrap" />
+            <TextBlock Classes="soft num" Text="{Binding DurationText}" TextWrapping="Wrap" />
+            <TextBlock Classes="soft num" Text="{Binding TimeText}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
   <DockPanel Margin="20,16,20,0">
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,8,0,28">
-      <StackPanel Spacing="6">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,8,0,18">
+      <StackPanel Spacing="6" Margin="0,0,12,0">
         <TextBlock Classes="h1" FontSize="28" Text="{Binding Heading}" TextWrapping="Wrap" />
         <TextBlock Classes="soft" Text="{Binding Hint}" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
       </StackPanel>
-      <Button Grid.Column="1" Classes.primary="{Binding !IsOn}" Classes.plain="{Binding IsOn}" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}" Height="42" VerticalAlignment="Center" Margin="20,0,0,0" />
+      <v:LayoutPicker Grid.Column="1" DataContext="{Binding Layout}" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Classes.primary="{Binding !IsOn}" Classes.plain="{Binding IsOn}" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}" Height="42" VerticalAlignment="Center" />
     </Grid>
-    <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{DynamicResource Cable.Recent}" Margin="0,0,0,8" />
-    <Panel>
-      <TextBlock Classes="soft" Text="{DynamicResource Cable.RecentEmpty}" IsVisible="{Binding !HasRecent}" />
-      <ScrollViewer>
-        <ItemsControl ItemsSource="{Binding Recent}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="vm:AlertViewModel">
-              <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,12">
-                <Grid ColumnDefinitions="14,1.2*,1*,170" ColumnSpacing="8">
-                  <Panel Width="10" Height="10" VerticalAlignment="Top" Margin="0,5,0,0" HorizontalAlignment="Left">
-                    <Ellipse Fill="{DynamicResource Good}" IsVisible="{Binding IsResolved}" />
-                    <Path Data="M1 1L9 9M9 1L1 9" Stroke="{DynamicResource Bad}" StrokeThickness="2" StrokeLineCap="Round" IsVisible="{Binding !IsResolved}" />
-                  </Panel>
-                  <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="soft num" Text="{Binding Ip}" IsVisible="{Binding !IsSwitch}" />
-                  </StackPanel>
-                  <StackPanel Grid.Column="2" Spacing="2">
-                    <TextBlock Text="{Binding Heading}" TextWrapping="Wrap" />
-                    <TextBlock Classes="soft num" Text="{Binding DurationText}" TextWrapping="Wrap" />
-                  </StackPanel>
-                  <TextBlock Grid.Column="3" Classes="soft num" Text="{Binding TimeText}" HorizontalAlignment="Right" />
-                </Grid>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
-    </Panel>
+    <Grid ColumnDefinitions="*,Auto">
+      <v:DeviceWall ItemsSource="{Binding Devices}" Tag="{Binding Layout.Columns}" IsVisible="{Binding Layout.IsTiles}" Margin="0,0,0,16" AutomationProperties.Name="{DynamicResource Nav.Devices}" />
+      <DockPanel Grid.Column="1" Width="260" Margin="20,0,0,0" IsVisible="{Binding Layout.IsTiles}">
+        <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{DynamicResource Cable.Recent}" Margin="0,0,0,8" />
+        <Panel>
+          <TextBlock Classes="soft" Text="{DynamicResource Cable.RecentEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasRecent}" />
+          <ScrollViewer><ItemsControl ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource RecentRow}" /></ScrollViewer>
+        </Panel>
+      </DockPanel>
+      <DockPanel Grid.ColumnSpan="2" IsVisible="{Binding Layout.IsList}">
+        <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{DynamicResource Cable.Recent}" Margin="0,0,0,8" />
+        <Panel>
+          <TextBlock Classes="soft" Text="{DynamicResource Cable.RecentEmpty}" IsVisible="{Binding !HasRecent}" />
+          <ScrollViewer><ItemsControl ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource RecentRow}" /></ScrollViewer>
+        </Panel>
+      </DockPanel>
+    </Grid>
   </DockPanel>
 </UserControl>
