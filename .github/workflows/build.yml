@@ -1,0 +1,45 @@
+name: build
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet build Tip.slnx -c Release
+      - run: dotnet test Tip.slnx -c Release --no-build
+
+  # Proof that the shared code does not depend on Windows. This is not a Linux version.
+  ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests/Tip.Tests -c Release
+      - run: dotnet test tests/Tip.Tests.App -c Release
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, ubuntu]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: choco install innosetup --no-progress -y
+      - run: ./tools/build-release.ps1
+        shell: pwsh
+      - run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem release -File).FullName --verify-tag --generate-notes
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
