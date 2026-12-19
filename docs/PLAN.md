@@ -54,8 +54,9 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App` + `Tip.Platform.W
 | `Tip.Core` | `net10.0` | Models, monitoring, cable logic, scanning, MAC lookup, nmap arguments and XML, SQLite storage, CSV, platform interfaces |
 | `Tip.App` | `net10.0` | Avalonia views, view models, design tokens, text resources |
 | `Tip.Platform.Windows` | `net10.0-windows` | Implementations of the platform interfaces |
-| `Tip.Desktop.Windows` | `net10.0-windows` | Entry point, dependency wiring, single instance, manifest |
+| `Tip.Desktop.Windows` | `net10.0-windows` | Entry point, wiring by hand (no DI container), single instance, manifest |
 | `tests/Tip.Tests` | `net10.0` | Platform-independent tests, also run on Ubuntu |
+| `tests/Tip.Tests.App` | `net10.0` | Headless UI tests and screen pictures, also run on Ubuntu |
 | `tests/Tip.Tests.Windows` | `net10.0-windows` | Windows tests. Added to the structure in the spec so that the Ubuntu job stays clean |
 
 ### Platform interfaces in `Tip.Core`
@@ -82,7 +83,7 @@ Each optional command exposes `IsSupported`. The menu hides unsupported commands
 | Avalonia.Fonts.Inter | 12.2.2 | MIT |
 | Avalonia.Headless.XUnit | 12.2.2 | MIT |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT |
-| Microsoft.Data.Sqlite, Microsoft.Extensions.DependencyInjection | latest 10.0.x, to match the runtime | MIT |
+| Microsoft.Data.Sqlite | latest 10.0.x, to match the runtime | MIT |
 | xunit.v3 | newest version that Avalonia.Headless.XUnit accepts | Apache-2.0 |
 
 Versions are pinned in `Directory.Packages.props`. Warnings are errors. The specified technology stays as it is; I see no better option that also works on Linux.
@@ -189,3 +190,15 @@ Inputs that are easy to miss. Each gets a test in the stage that owns the code.
    - The repo has only a small made-up sample for tests. The build does not need the real data.
 3. **Colours.** Light: white with a blue accent. Dark: black with a white accent. Green and red are for status only.
 4. **Licence.** MIT, "TIP contributors". Commits use a placeholder address.
+## 10. Measurements
+
+Taken on 2026-12-19 on the development computer (Windows 11, 64-bit).
+
+| What | Result |
+|---|---|
+| 500 devices in cable mode, real pings to loopback addresses | 1.00 ping per device per second, 25 % of one core, 53 MB (without the UI) |
+| UI thread with 500 devices, per update with drawing | median 8 ms, longest 18 ms |
+| Scan of a real /24 network | 10 s; 6 of 6 devices with MAC address in three runs in a row |
+| Same network with `nmap -sn` without administrator rights | 10 to 12 s, 3 devices |
+| Vendor list download from IEEE | 19 s, 58,985 prefixes |
+| Start until the window is visible | 1.6 s |

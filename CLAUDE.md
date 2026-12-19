@@ -1,0 +1,54 @@
+# TIP
+
+Windows tool that monitors devices by ping, finds cables by unplugging them and scans networks. .NET 10, Avalonia 12, SQLite. The shared code must also build and pass its tests on Linux.
+
+## Commands
+
+```
+dotnet build Tip.slnx                         # warnings are errors
+dotnet test Tip.slnx                          # on Linux: tests/Tip.Tests and tests/Tip.Tests.App only
+dotnet run --project src/Tip.Desktop.Windows -- --data <temp folder>   # does not touch the user's data
+tools\build-release.ps1                       # release\: setup, portable ZIP, source ZIP, SHA256SUMS
+tools\make-source-zip.ps1 -Verify             # source ZIP from Git, then build and test it in an empty folder
+```
+
+Run the scripts with `powershell -ExecutionPolicy Bypass -File <script>`. Set `TIP_SHOTS=<folder>` when running `tests/Tip.Tests.App` to save a picture of every screen. Look at the pictures after each UI change; the layout must hold at 100, 125 and 150 % in both themes and languages.
+
+`TIP.exe` options: `--data <folder>`, `--tray` (start hidden), `--quit` (close the running copy, used by the installer), `--update-vendors <file>` (download the vendor list and exit).
+
+## Structure
+
+Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Windows` → `Tip.Core`.
+
+| Path | Content |
+|---|---|
+| `src/Tip.Core` | Logic without UI or operating system calls. `Platform/Interfaces.cs` lists everything that a platform must provide |
+| `src/Tip.App` | Views, view models, `Styles/Tokens.axaml` (all colours and fonts), `Strings/*.json` (all texts) |
+| `src/Tip.Platform.Windows` | Implementations of the interfaces |
+| `src/Tip.Desktop.Windows` | `Program.cs`: options, single instance, wiring by hand (no DI container) |
+| `tests/Tip.Tests` | Core tests, any platform |
+| `tests/Tip.Tests.App` | Headless UI tests, any platform |
+| `tests/Tip.Tests.Windows` | Real ping, ARP and nmap, only to this computer |
+| `installer/tip.iss` | Inno Setup script. Azerbaijani texts are in this file because Inno Setup has no Azerbaijani translation |
+
+## How it works
+
+- `MonitorService` pings from a background loop and collects changes. The UI takes them with `TakeUpdates()` four times a second, so the number of pings does not load the UI thread.
+- A device is offline after 2 missed pings in a row. The outage starts at the first miss.
+- `CableWatcher` joins drops within 2 seconds into one alert (a switch). A device that comes back and drops again within 15 seconds reuses its card.
+- When the computer's own cable or Wi-Fi is cut, devices are not marked offline. Pings that were in flight during sleep are ignored.
+- `NetworkScanner` sends ARP **before** ping. The other order loses MAC addresses: on a real network it returned 3 of 6, while ARP first returned 6 of 6 in each run.
+- The database is one SQLite file with a schema version. It is copied before a migration. Data from a newer version is refused, not changed.
+
+## Rules
+
+- `Tip.Core` and `Tip.App` contain no Windows API, registry access, `.exe` names or `C:\` paths. A command that a platform does not support is hidden.
+- Do not wrap collection changes in `View.DeferRefresh()`. It crashed bulk add, import and delete.
+- Green and red mean status only, and status is also shown by shape or text. Colours come from tokens. Light is white and blue; dark is black and white.
+- Every text is in both `az.json` and `en.json`. Azerbaijani is the default.
+- Nmap: arguments only through `ProcessStartInfo.ArgumentList`, from a parsed `IpRange`; output only as XML from `-oX -`.
+- Never add Nmap, Npcap or vendor lists to Git or a release. The vendor list is downloaded from IEEE on the user's computer, because the IEEE pages state no redistribution terms. `data/` is ignored.
+- Examples, tests and screenshots use `192.0.2.x`. No real addresses, names or tokens anywhere in Git.
+- No telemetry. Ask the owner before pushing or releasing.
+
+More: `docs/PLAN.md` (decisions and licence findings), `docs/LINUX.md`, `docs/ROADMAP.md`, `docs/agy-log.md`.
