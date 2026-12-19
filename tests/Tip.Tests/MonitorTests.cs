@@ -27,7 +27,7 @@ public class MonitorTests
     {
         public volatile bool Up = true;
         public bool HasGateway => Up;
-        public string? OffLink;
+        public volatile string? OffLink;
         public bool IsOnLink(string ip) => Up && ip != OffLink;
         public string? PrimaryAddress => null;
     }
@@ -96,6 +96,23 @@ public class MonitorTests
         ping.Peak = 0;
         await Task.Delay(400, TestContext.Current.CancellationToken);
         Assert.Equal(1, ping.Peak);
+    }
+
+    [Fact]
+    public async Task Drop_is_reported_after_moving_to_another_network()
+    {
+        var (ping, net) = (new FakePinger(), new FakeNetwork());
+        await using var m = new MonitorService(ping, new FakeNeighbors(), net, Fast);
+        var drops = 0;
+        m.Dropped += (_, _, _) => Interlocked.Increment(ref drops);
+        m.SetDevices([new Device { Id = 7, Ip = "192.0.2.7" }]);
+        m.Start();
+        await Until(() => m.TakeUpdates().Any(u => u.Status == DeviceStatus.Online));
+        net.OffLink = "192.0.2.7"; // still answers, but through a router
+        var seen = ping.Total;
+        await Until(() => ping.Total > seen + 2);
+        ping.Down["192.0.2.7"] = true;
+        await Until(() => drops == 1);
     }
 
     [Fact]
