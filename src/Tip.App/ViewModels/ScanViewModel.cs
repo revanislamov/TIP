@@ -21,7 +21,7 @@ public sealed partial class ScanRow(ScanHit hit, Vendor vendor, bool added) : Ch
     public string Title => hit.HostName.Length > 0 ? hit.HostName : Product.Length > 0 ? Product : Vendor;
     public string Mac => hit.Mac ?? "";
     public string Vendor => Describe.Vendor(vendor);
-    public string Product => Describe.Product(_identity.Kind, _identity.Model);
+    public string Product => Describe.Product(_identity.Kind, _identity.Model, vendor);
     public int PingValue => hit.Ms ?? int.MaxValue;
     public string PingText => hit.Ms switch { null => "ARP", 0 => "<1 ms", var ms => $"{ms} ms" };
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(CanAdd))] public partial bool IsAdded { get; set; } = added;

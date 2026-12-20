@@ -9,6 +9,13 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Windows checks every new program file when it is first used. With 150 files the first start took 33 s, with one 5 s. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- Leaves out unused parts of .NET and Avalonia: half the size. The own code is checked by EnableTrimAnalyzer. -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport> <!-- System.Speech -->
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- No XAML here. The step fails at times because a virus scanner still holds the new TIP.dll. -->
     <EnableAvaloniaXamlCompilation>false</EnableAvaloniaXamlCompilation>

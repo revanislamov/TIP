@@ -15,6 +15,7 @@ public sealed partial class App : Application
     private TipSession? _session;
     private MainViewModel? _main;
     private MainWindow? _window;
+    private WindowPlacement? _placement;
     private TrayIcon? _tray;
     private WindowIcon? _normalIcon, _alertIcon;
     private bool _exiting;
@@ -46,11 +47,13 @@ public sealed partial class App : Application
         _window = new MainWindow();
         _main = new MainViewModel(_session, _window);
         _window.DataContext = _main;
+        _placement = new WindowPlacement(_window, _session.Db);
         _ = new AlertWindow(_main.Cable, _session.Platform.Motion.AnimationsEnabled);
         _window.Closing += (_, e) =>
         {
             if (_exiting || e.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown) return;
             e.Cancel = true;
+            _placement.Save();
             if (_main.Settings.Tray) _window.Hide(); else Exit();
         };
         desktop.Exit += (_, _) =>
@@ -90,17 +93,12 @@ public sealed partial class App : Application
         TrayIcon.SetIcons(this, [_tray]);
     }
 
-    public void ShowMain()
-    {
-        if (_window is null) return;
-        _window.Show();
-        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
-        _window.Activate();
-    }
+    public void ShowMain() => _placement?.Show();
 
     public void Exit()
     {
         _exiting = true;
+        if (_window is { IsVisible: true }) _placement?.Save();
         (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
     }
 }

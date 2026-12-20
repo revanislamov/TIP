@@ -35,13 +35,13 @@ public class FlowTests
         Assert.True(alerts.IsVisible);
         Assert.Equal("Kassa", card.Title);
         Assert.False(card.IsSwitch);
-        Assert.Equal(1, h.Platform.Drops);
+        Assert.Single(h.Platform.Played);
         card.Members[0].Location = "Port 7";
         Assert.Equal("Port 7", h.Session.Db.GetDevices().Single(d => d.Ip == "192.0.2.11").Location);
 
         h.Network.Down.Clear();
         await h.Until(() => card.IsResolved);
-        Assert.Equal(1, h.Platform.Returns);
+        Assert.Equal(2, h.Platform.Played.Count);
         await h.Until(() => h.Session.Db.GetEvents(9) is [{ ReturnedAt: not null }]);
         card.CloseCommand.Execute(null);
         Assert.False(alerts.IsVisible);
@@ -60,7 +60,7 @@ public class FlowTests
         await h.Until(() => h.Main.Cable.Open[0].Members.Count == 3);
         Assert.Single(h.Main.Cable.Open);
         Assert.True(h.Main.Cable.Open[0].IsSwitch);
-        Assert.Equal(1, h.Platform.Drops);
+        Assert.Single(h.Platform.Played);
     }
 
     [AvaloniaFact]

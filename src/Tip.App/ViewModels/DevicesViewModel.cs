@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Tip.App.Services;
 using Tip.Core.Data;
 using Tip.Core.Identify;
+using Tip.Core.Mac;
 using Tip.Core.Monitoring;
 using Tip.Core.Platform;
 
@@ -182,7 +183,10 @@ public sealed partial class DevicesViewModel : ObservableObject
     {
         if (Rows.FirstOrDefault(r => r.Ip == ip) is not { } row) return;
         var d = row.Device;
-        var changed = d with { Model = d.Model.Length > 0 ? d.Model : identity.Model, Kind = d.Kind != DeviceKind.Unknown ? d.Kind : identity.Kind };
+        // A model replaces a bare brand name, and then its kind is the better one too: "Hikvision" was shown as a camera, "DS-7608" is a recorder.
+        var better = identity.Model.Length > 0 && (d.Model.Length == 0 || (Brand.IsName(d.Model) && !Brand.IsName(identity.Model)));
+        var kind = identity.Kind != DeviceKind.Unknown && (better || d.Kind == DeviceKind.Unknown) ? identity.Kind : d.Kind;
+        var changed = d with { Model = better ? identity.Model : d.Model, Kind = kind };
         if (changed != d) row.Save(changed);
     }
 

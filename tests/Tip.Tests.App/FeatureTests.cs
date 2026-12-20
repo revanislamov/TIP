@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Tip.App.Controls;
 using Tip.App.Services;
@@ -7,6 +9,8 @@ using Tip.App.ViewModels;
 using Tip.App.Views;
 using Tip.Core.Data;
 using Tip.Core.MikroTik;
+using Tip.Core.Monitoring;
+using Tip.Core.Net;
 using Tip.Core.Nmap;
 
 namespace Tip.Tests.App;
@@ -83,10 +87,9 @@ public class FeatureTests
     [InlineData(2, 300, 600, 1)]
     public void Best_number_of_columns(int count, double width, double height, int columns) => Assert.Equal(columns, FitPanel.BestColumns(count, width, height));
 
-    private static async Task<TestHost> CableAsync(params string[] voices)
+    private static async Task<TestHost> CableAsync()
     {
         var h = new TestHost(TestHost.Sample);
-        h.Platform.Voices = voices;
         h.Session.Monitor.Start();
         h.Main.Cable.ToggleCommand.Execute(null);
         await h.Until(() => h.Main.Devices.OnlineCount == 7);
@@ -94,21 +97,21 @@ public class FeatureTests
     }
 
     [AvaloniaFact]
-    public async Task One_device_is_spoken_in_azerbaijani()
+    public async Task One_device_gives_an_azerbaijani_sentence_or_a_tone()
     {
-        await using var h = await CableAsync("az");
+        await using var h = await CableAsync();
         h.Network.Down["192.0.2.11"] = true;
-        await h.Until(() => h.Platform.Spoken.Count == 1);
+        await h.Until(() => h.Platform.Played.Count == 1);
         h.Network.Down.Clear();
-        await h.Until(() => h.Platform.Spoken.Count == 2);
-        Assert.Equal(["bir cihaz oflayn oldu.", "bir cihaz yenidən qoşuldu."], h.Platform.Spoken);
-        Assert.Equal(0, h.Platform.Drops);
+        await h.Until(() => h.Platform.Played.Count == 2);
+        Assert.Equal([Voice.Sentence(1, false) ?? Wave.Drop, Voice.Sentence(1, true) ?? Wave.Return], h.Platform.Played);
+        Assert.Empty(h.Platform.Spoken);
     }
 
     [AvaloniaFact]
     public async Task Uplink_is_spoken_with_the_number_of_devices()
     {
-        await using var h = await CableAsync("en");
+        await using var h = await CableAsync();
         h.Main.Settings.SoundIndex = 3;
         foreach (var d in TestHost.Sample[..5]) h.Network.Down[d.Ip] = true;
         await h.Until(() => h.Platform.Spoken.LastOrDefault() == "Uplink down. 5 devices went offline.");
@@ -119,15 +122,55 @@ public class FeatureTests
     [AvaloniaFact]
     public async Task Silent_and_tone()
     {
-        await using var h = await CableAsync("az");
+        await using var h = await CableAsync();
         h.Main.Settings.SoundIndex = 0;
         h.Network.Down["192.0.2.11"] = true;
         await h.Until(() => h.Main.Cable.Open.Count == 1);
-        Assert.Equal(0, h.Platform.Drops);
+        Assert.Empty(h.Platform.Played);
         h.Main.Settings.SoundIndex = 1;
         h.Network.Down["192.0.2.1"] = true;
         await h.Until(() => h.Main.Cable.Recent.SelectMany(a => a.Members).Count() == 2);
         Assert.Empty(h.Platform.Spoken);
+    }
+
+    [Theory]
+    [InlineData(1920, 1008, 1.5)] // 1920 x 1080 at 150 %: the window was higher than the screen
+    [InlineData(1366, 728, 1.25)]
+    [InlineData(1280, 672, 1.5)]
+    [InlineData(3840, 2112, 1.0)]
+    public void Window_stays_on_the_screen(int width, int height, double scale)
+    {
+        var area = new PixelRect(0, 0, width, height);
+        foreach (var place in new PixelPoint?[] { null, new(-500, -49), new(width - 50, height - 50) })
+        {
+            var (size, p) = WindowPlacement.Fit(new Size(1180, 720), place, area, scale);
+            Assert.True(p.X >= 0 && p.Y >= 0 && p.X + (size.Width + 16) * scale <= width + 1 && p.Y + (size.Height + 40) * scale <= height + 1);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Window_size_is_remembered()
+    {
+        await using var h = new TestHost();
+        var first = new MainWindow { DataContext = h.Main };
+        var placement = new WindowPlacement(first, h.Session.Db);
+        placement.Show();
+        (first.Width, first.Height) = (1000, 600);
+        Dispatcher.UIThread.RunJobs();
+        first.WindowState = WindowState.Maximized;
+        Dispatcher.UIThread.RunJobs();
+        placement.Save();
+        Assert.EndsWith(",1000,600,1", h.Session.Db.GetSetting("window"));
+
+        first.WindowState = WindowState.Minimized;
+        Dispatcher.UIThread.RunJobs();
+        placement.Show(); // from the tray
+        Assert.Equal(WindowState.Maximized, first.WindowState);
+        first.Hide();
+
+        var second = new MainWindow { DataContext = h.Main };
+        _ = new WindowPlacement(second, h.Session.Db);
+        Assert.Equal((1000, 600, WindowState.Maximized), (second.Width, second.Height, second.WindowState));
     }
 
     [AvaloniaFact]
@@ -152,7 +195,7 @@ public class FeatureTests
         s.Range = "192.0.2.1,192.0.2.30-32";
         s.StartCommand.Execute(null);
         await h.Until(() => s.HasRun && !s.IsRunning, 15);
-        Assert.Equal(["Router: Example GPON", "Mobil cihaz", "", ""], s.Rows.Select(r => r.Product));
+        Assert.Equal(["Example GPON (router)", "Example mobil cihaz", "Example", "Example"], s.Rows.Select(r => r.Product));
         Assert.Equal("Example GPON", h.Session.Db.GetDevices()[0].Model); // a known device learns it too
         s.Rows[1].IsChecked = true;
         s.AddAllCommand.Execute(null);
@@ -196,7 +239,7 @@ public class FeatureTests
             new("192.0.2.1", "00:11:22:00:00:01", "", "", "", ""), new("192.0.2.40", "00:11:22:00:00:28", "AP", "ether2", "20", ""), new("", "00:11:22:00:00:29", "", "ether3", "", "")],
             [new("20", "cameras", "bridge", "", "192.0.2.1/24", "192.0.2.0/24")], []));
         Assert.True(r.Clients[0].IsAdded);
-        Assert.Equal("Example Networks", r.Clients[1].Vendor);
+        Assert.Equal("Example", r.Clients[1].Vendor);
         r.AddCommand.Execute(null);
         var d = h.Session.Db.GetDevices();
         Assert.Equal(2, d.Count);

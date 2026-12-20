@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Input;
 using Tip.App.Services;
 using Tip.Core.Data;
 using Tip.Core.Mac;
-using Tip.Core.Monitoring;
 
 namespace Tip.App.ViewModels;
 
@@ -44,15 +43,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool HasSound => SoundIndex > 0;
     /// <summary>The language to speak, or null when only a tone is wanted.</summary>
     public string? VoiceLanguage => SoundIndex >= 2 ? Sounds[SoundIndex] : null;
-    public string SoundHint
+    public string SoundHint => VoiceLanguage switch
     {
-        get
-        {
-            if (VoiceLanguage is not { } language) return "";
-            var said = Announcer.Say(language, _main.Session.Platform.Speech?.Languages ?? [], 1, false);
-            return said is null ? L.T("Set.NoVoice") : said.Value.Voice != language ? L.T("Set.OtherVoice") : "";
-        }
-    }
+        "az" when !Voice.IsAvailable => L.T("Set.NoRecordings"),
+        "en" when _main.Session.Platform.Speech is not { IsSupported: true } => L.T("Set.NoVoice"),
+        _ => "",
+    };
     [ObservableProperty] public partial bool Tray { get; set; }
     [ObservableProperty] public partial string VendorText { get; set; } = "";
     [ObservableProperty] public partial bool IsDownloading { get; set; }

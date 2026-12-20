@@ -4,6 +4,7 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Tip.App.Services;
+using Tip.Core.Mac;
 using Tip.Core.Net;
 using Tip.Core.Nmap;
 
@@ -21,7 +22,7 @@ public sealed record NmapPortRow(NmapPort Port)
 public sealed record NmapHostRow(NmapHost Host)
 {
     public string Title => Host.HostName.Length > 0 ? $"{Host.Ip}  {Host.HostName}" : Host.Ip;
-    public string Mac => Host.Mac.Length == 0 ? "" : Host.Vendor.Length > 0 ? $"{Host.Mac}  {Host.Vendor}" : Host.Mac;
+    public string Mac => Host.Mac.Length == 0 ? "" : Host.Vendor.Length > 0 ? $"{Host.Mac}  {Brand.Short(Host.Vendor)}" : Host.Mac;
     public string Os => Host.Os;
     public string Route => Host.Route is { Count: > 0 } r ? string.Join("  →  ", r) : "";
     public bool HasPorts => Host.Ports.Count > 0;

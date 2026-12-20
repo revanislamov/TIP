@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Avalonia;
 
 namespace Tip.App.Services;
@@ -15,7 +16,7 @@ public static class L
     public static Dictionary<string, string> Read(string language)
     {
         using var s = typeof(L).Assembly.GetManifestResourceStream($"{language}.json")!;
-        return JsonSerializer.Deserialize<Dictionary<string, string>>(s)!;
+        return JsonSerializer.Deserialize(s, TextJson.Default.DictionaryStringString)!;
     }
 
     public static void Use(string? language)
@@ -40,3 +41,6 @@ public static class L
 
     public static string Time(DateTimeOffset t) => t.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss");
 }
+
+[JsonSerializable(typeof(Dictionary<string, string>))]
+internal sealed partial class TextJson : JsonSerializerContext;

@@ -15,7 +15,7 @@ public sealed record Device
 }
 
 /// <summary>The names are stored in the database and in backups.</summary>
-public enum DeviceKind { Unknown, Router, Switch, AccessPoint, Computer, Phone, Printer, Camera, Tv, Storage, Voip, SmartHome }
+public enum DeviceKind { Unknown, Router, Switch, AccessPoint, Computer, Phone, Printer, Camera, Tv, Storage, Voip, SmartHome, Recorder, Firewall, AccessControl }
 
 public sealed record OutageEvent
 {

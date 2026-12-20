@@ -24,6 +24,7 @@ public static partial class VendorFile
     private static readonly string[] ExtraSources =
     [
         "https://www.wireshark.org/download/automated/data/manuf",
+        "https://raw.githubusercontent.com/royhills/arp-scan/master/mac-vendor.txt", // virtual machines
         "https://gist.githubusercontent.com/aallan/b4bb86db86079509e6159810ae9bd3e4/raw/846ae1b646ab0f4d646af9115e47365f4118e5f6/mac-vendor.txt",
     ];
 

@@ -63,10 +63,9 @@
                   <DataTemplate DataType="vm:ScanRow"><CheckBox Classes="bare" IsChecked="{Binding IsChecked}" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Ip}" /></DataTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTemplateColumn Header="{DynamicResource Col.Ip}" Width="126" SortMemberPath="IpValue"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding Ip}" /></DataTemplate></DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Col.Host}" Width="1*" MinWidth="84" SortMemberPath="HostName"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding HostName}" /></DataTemplate></DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Col.Product}" Width="1.2*" MinWidth="100" SortMemberPath="Product"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding Product}" ToolTip.Tip="{Binding Product}" /></DataTemplate></DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Col.Host}" Width="1*" MinWidth="100" SortMemberPath="HostName"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding HostName}" /></DataTemplate></DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{DynamicResource Col.Product}" Width="1.8*" MinWidth="100" SortMemberPath="Product"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding Product}" ToolTip.Tip="{Binding Product}" /></DataTemplate></DataGridTemplateColumn>
                 <DataGridTemplateColumn Header="{DynamicResource Col.Mac}" Width="160" SortMemberPath="Mac"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding Mac}" /></DataTemplate></DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{DynamicResource Col.Vendor}" Width="1.2*" MinWidth="100" SortMemberPath="Vendor"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell" Text="{Binding Vendor}" ToolTip.Tip="{Binding Vendor}" /></DataTemplate></DataGridTemplateColumn>
                 <DataGridTemplateColumn Header="{DynamicResource Col.Ping}" Width="80" SortMemberPath="PingValue"><DataTemplate DataType="vm:ScanRow"><TextBlock Classes="cell num" Text="{Binding PingText}" /></DataTemplate></DataGridTemplateColumn>
                 <DataGridTemplateColumn Width="112" CanUserSort="False">
                   <DataTemplate DataType="vm:ScanRow">

@@ -3,6 +3,11 @@
   #error Run tools\build-release.ps1 instead of compiling this file directly.
 #endif
 
+; Nmap is downloaded from its own site during setup and never included: its licence does not allow that.
+; For a new version change both lines. The hash is in https://nmap.org/dist/sigs/<file>.digest.txt
+#define NmapFile "nmap-7.993-setup.exe"
+#define NmapHash "22e5928d1738a1b94ffd3643014f52cb87d467dbec4cff9e5f721fe0b3782f1b"
+
 [Setup]
 AppId={{6E0B5C1D-3C1B-4B5E-9B57-7D0F6C5A41E2}
 AppName=TIP
@@ -96,6 +101,11 @@ az.ClickFinish=Çıxmaq üçün "Bitir" düyməsini basın.
 az.StatusExtractFiles=Fayllar yazılır...
 az.StatusCreateIcons=Qısayollar yaradılır...
 az.StatusSavingUninstall=Silinmə məlumatı yazılır...
+az.DownloadingLabel2=Fayllar yüklənir...
+az.ButtonStopDownload=&Dayandır
+az.StopDownload=Yükləmə dayandırılsın?
+az.ErrorDownloadAborted=Yükləmə dayandırıldı
+az.ErrorDownloadFailed=Yüklənmədi: %1 %2
 az.StatusRunProgram=Quraşdırma tamamlanır...
 az.StatusRollback=Dəyişikliklər geri qaytarılır...
 az.SetupAborted=Quraşdırma bitmədi.%n%nProblemi həll edib yenidən başladın.
@@ -112,6 +122,12 @@ en.Vendors=Download the vendor database (about 10 MB)
 az.Vendors=İstehsalçı bazasını yüklə (təxminən 10 MB)
 en.VendorsStatus=Downloading the vendor database...
 az.VendorsStatus=İstehsalçı bazası yüklənir...
+en.Nmap=Download and install Nmap (about 36 MB, its own window opens)
+az.Nmap=Nmap-ı yüklə və quraşdır (təxminən 36 MB, öz pəncərəsi açılır)
+en.NmapStatus=Install Nmap in its own window. TIP continues when it is finished...
+az.NmapStatus=Nmap-ı açılan pəncərədə quraşdırın. O bitəndə TIP davam edəcək...
+en.NmapFailed=Nmap could not be downloaded, so it is not installed. TIP works without it; only the Nmap page needs it.
+az.NmapFailed=Nmap yüklənmədi, ona görə quraşdırılmayacaq. TIP onsuz işləyir, yalnız Nmap bölməsi ona ehtiyac duyur.
 en.Launch=Launch TIP
 az.Launch=TIP-i aç
 en.StillRunning=TIP is still running. Exit it from the tray icon and try again.
@@ -121,11 +137,13 @@ az.DeleteData=Cihaz siyahısı, tarixçə və ayarlar da silinsin?%n%nOnları so
 
 [Tasks]
 Name: "vendors"; Description: "{cm:Vendors}"
+Name: "nmap"; Description: "{cm:Nmap}"; Check: NmapMissing
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 
 [InstallDelete]
 ; Removes program files of an older version. User data is in another folder.
 Type: files; Name: "{app}\*.dll"; Check: IsUpgrade
+Type: files; Name: "{app}\*.json"; Check: IsUpgrade
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
@@ -137,6 +155,8 @@ Name: "{autodesktop}\TIP"; Filename: "{app}\TIP.exe"; Tasks: desktopicon
 [Run]
 ; A failed download does not stop the installation. The app has the same button in Settings.
 Filename: "{app}\TIP.exe"; Parameters: "--update-vendors ""{app}\data\vendors.txt"""; StatusMsg: "{cm:VendorsStatus}"; Tasks: vendors; Flags: runhidden
+; Setup waits here until the window of Nmap is closed. Its licence and Npcap need the answers of the user.
+Filename: "{tmp}\{#NmapFile}"; StatusMsg: "{cm:NmapStatus}"; Check: NmapDownloaded
 Filename: "{app}\TIP.exe"; Description: "{cm:Launch}"; Flags: postinstall nowait runasoriginaluser skipifsilent
 
 [UninstallDelete]
@@ -144,6 +164,53 @@ Type: files; Name: "{app}\data\vendors.txt"
 Type: dirifempty; Name: "{app}\data"
 
 [Code]
+var
+  DownloadPage: TDownloadWizardPage;
+  HasNmapSetup: Boolean;
+
+{ The same places as NmapLocator in Tip.Platform.Windows. }
+function NmapMissing(): Boolean;
+var
+  Folder: String;
+begin
+  Result := not FileExists(ExpandConstant('{commonpf32}\Nmap\nmap.exe')) and not FileExists(ExpandConstant('{commonpf64}\Nmap\nmap.exe'));
+  if Result and (RegQueryStringValue(HKLM32, 'SOFTWARE\Nmap', '', Folder) or RegQueryStringValue(HKLM64, 'SOFTWARE\Nmap', '', Folder)) then
+    Result := not FileExists(AddBackslash(Folder) + 'nmap.exe');
+end;
+
+function NmapDownloaded(): Boolean;
+begin
+  Result := HasNmapSetup;
+end;
+
+procedure InitializeWizard();
+begin
+  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), 'Nmap', nil);
+end;
+
+{ A failed or stopped download does not stop the installation of TIP. Nobody can answer Nmap in a silent one. }
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID <> wpReady) or HasNmapSetup or WizardSilent() or not WizardIsTaskSelected('nmap') then
+    Exit;
+  DownloadPage.Clear;
+  DownloadPage.Add('https://nmap.org/dist/{#NmapFile}', '{#NmapFile}', '{#NmapHash}');
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Download;
+      HasNmapSetup := True;
+    except
+      Log(GetExceptionMessage);
+      if not DownloadPage.AbortedByUser then
+        SuppressibleMsgBox(CustomMessage('NmapFailed'), mbInformation, MB_OK, IDOK);
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+end;
+
 { An existing folder of another program must not lose its files. }
 function IsUpgrade(): Boolean;
 begin

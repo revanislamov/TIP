@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Tip.App.Services;
 using Tip.Core.Data;
+using Tip.Core.Identify;
 using Tip.Core.Mac;
 
 namespace Tip.App.ViewModels;
@@ -75,10 +76,21 @@ public sealed partial class LayoutChoice : ObservableObject
 /// <summary>Data of devices as text.</summary>
 public static class Describe
 {
-    public static string Vendor(Vendor v) => v.Kind switch { VendorKind.Known => v.Name, VendorKind.Random => L.T("Vendor.Random"), _ => "" };
-    public static string Kind(DeviceKind k) => k == DeviceKind.Unknown ? "" : L.T($"Kind.{k}");
-    public static string Product(DeviceKind k, string model) =>
-        model.Length == 0 ? Kind(k) : k == DeviceKind.Unknown ? model : $"{Kind(k)}: {model}";
+    public static string Vendor(Vendor v) => v.Kind switch { VendorKind.Known => v.Brand, VendorKind.Random => L.T("Vendor.Random"), _ => "" };
+    private static string Kind(DeviceKind k) => k == DeviceKind.Unknown ? "" : L.T($"Kind.{k}");
+
+    /// <summary>"Hikvision DS-7608NI-K2 (NVR)", or "Hikvision NVR" when the model is not known.</summary>
+    public static string Product(DeviceKind k, string model, Vendor vendor)
+    {
+        if (k == DeviceKind.Unknown && model.Length == 0) k = Fingerprint.KindOf(vendor);
+        var kind = Kind(k);
+        if (model.Length > 0 && !Brand.IsName(model)) return kind.Length == 0 ? model : $"{model} ({Small(kind)})";
+        var brand = model.Length > 0 ? model : vendor.Kind == VendorKind.Known ? vendor.Brand : "";
+        return brand.Length == 0 ? kind : kind.Length == 0 ? brand : $"{brand} {Small(kind)}";
+    }
+
+    /// <summary>"Kamera" becomes "kamera", but "TV", "NVR" and "Wi-Fi" stay.</summary>
+    private static string Small(string t) => t.Length > 1 && char.IsLower(t[1]) && !t.StartsWith("Wi-Fi", StringComparison.Ordinal) ? char.ToLowerInvariant(t[0]) + t[1..] : t;
 
     /// <summary>Rows for the clipboard, so that they paste into Excel as a table.</summary>
     public static string Table(IEnumerable<IEnumerable<string>> rows) =>

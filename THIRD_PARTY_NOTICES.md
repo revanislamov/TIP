@@ -20,7 +20,7 @@ The installer is made with Inno Setup.
 ## Not included
 
 - **Nmap and Npcap** are not part of TIP and are not shipped with it. TIP runs the copy of Nmap that the user installed. They have their own licences.
-- **The vendor list** is not shipped. It is downloaded to the user's computer from the IEEE Registration Authority, Wireshark and a public GitHub gist. The IEEE pages and the gist do not state redistribution terms, and the Wireshark data is under the GPL.
+- **The vendor list** is not shipped. It is downloaded to the user's computer from the IEEE Registration Authority, Wireshark, arp-scan and a public GitHub gist. The IEEE pages and the gist do not state redistribution terms, and the Wireshark and arp-scan data is under the GPL.
 - **WinBox** is not shipped. TIP opens the copy that the user has, or the download page of MikroTik.
 
 ## MIT licence text

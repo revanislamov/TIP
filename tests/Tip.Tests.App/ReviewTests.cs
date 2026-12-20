@@ -28,7 +28,7 @@ public class ReviewTests
         h.Network.Down.Clear();
         await h.Until(() => h.Main.Cable.Recent[0].IsResolved);
         Assert.Empty(h.Main.Cable.Open);
-        Assert.Equal(0, h.Platform.Returns);
+        Assert.Single(h.Platform.Played); // only the drop
     }
 
     [AvaloniaFact]

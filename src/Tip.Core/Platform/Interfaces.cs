@@ -9,17 +9,16 @@ public interface INeighborResolver
 public interface IAlertSound
 {
     bool IsSupported { get; }
-    void PlayDrop();
-    void PlayReturn();
+    /// <summary>Plays a WAV file in the background. A new sound replaces the one that is playing.</summary>
+    void Play(byte[] wave);
 }
 
-/// <summary>Voices that are installed in the system.</summary>
+/// <summary>An English voice that is installed in the system.</summary>
 public interface ISpeech
 {
-    /// <summary>Two-letter languages that can be spoken, for example "en".</summary>
-    IReadOnlyCollection<string> Languages { get; }
+    bool IsSupported { get; }
     /// <summary>Speaks in the background. A new text replaces the one that is being spoken.</summary>
-    void Speak(string language, string text);
+    void Speak(string text);
 }
 
 /// <summary>The WinBox program of MikroTik, when the user has it.</summary>

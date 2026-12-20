@@ -32,10 +32,10 @@ public partial class DevicesView : UserControl
         if (width <= 0) return;
         var c = Table.Columns;
         var panel = Table.SelectedItem is not null;
-        c[Location].IsVisible = !panel && width >= 800;
+        c[Location].IsVisible = !panel && width >= 970;
         c[Product].IsVisible = !panel;
         c[Last].IsVisible = width >= 1160;
-        c[Mac].IsVisible = width >= 680;
+        c[Mac].IsVisible = width >= 800;
         c[Ping].IsVisible = width >= 500;
     }
 

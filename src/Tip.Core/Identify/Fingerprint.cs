@@ -28,12 +28,22 @@ public sealed record Evidence
     public IReadOnlyCollection<string> Services { get; init; } = [];
     public string MdnsModel { get; init; } = "";
     public string MdnsName { get; init; } = "";
+    /// <summary>The answer to the search question of the maker.</summary>
+    public Told? Told { get; init; }
+    /// <summary>The SNMP description of the system and of its first printer.</summary>
+    public string SnmpDescription { get; init; } = "";
+    public string SnmpPrinter { get; init; } = "";
+    /// <summary>Open TCP ports out of <see cref="Fingerprint.Ports"/>.</summary>
+    public IReadOnlyCollection<int> OpenPorts { get; init; } = [];
 }
 
 /// <summary>Turns evidence into a kind and a model. Has no network code.</summary>
 public static partial class Fingerprint
 {
     private const int MaxModel = 80;
+    private const int Rtsp = 554, Smb = 445, RemoteDesktop = 3389, WinBox = 8291, RawPrint = 9100;
+    /// <summary>TCP ports that tell the kind of a device. They are only opened; nothing is sent.</summary>
+    public static IReadOnlyList<int> Ports { get; } = [Rtsp, Smb, RemoteDesktop, WinBox, RawPrint];
 
     // Text on the web page, brand, usual kind. The first match is used.
     private static readonly (string Pattern, string Brand, DeviceKind Kind)[] Brands =
@@ -73,13 +83,16 @@ public static partial class Fingerprint
         (@"\blinksys\b", "Linksys", DeviceKind.Router),
         (@"\bnetgear\b", "NETGEAR", DeviceKind.Router),
         (@"\bopenwrt\b|\bluci\b", "OpenWrt", DeviceKind.Router),
-        (@"\bfortinet\b|\bfortigate\b", "Fortinet", DeviceKind.Router),
-        (@"\bpfsense\b", "pfSense", DeviceKind.Router),
+        (@"\bfortinet\b|\bfortigate\b", "Fortinet", DeviceKind.Firewall),
+        (@"\bpfsense\b|\bopnsense\b", "pfSense", DeviceKind.Firewall),
+        (@"\bruijie\b|\breyee\b", "Ruijie", DeviceKind.Switch),
+        (@"\bh3c\b|\bcomware\b", "H3C", DeviceKind.Switch),
+        (@"\bjuniper\b|\bjunos\b", "Juniper", DeviceKind.Switch),
         (@"\baruba\b", "Aruba", DeviceKind.AccessPoint),
         (@"\bruckus\b", "Ruckus", DeviceKind.AccessPoint),
         (@"\bcisco\b", "Cisco", DeviceKind.Switch),
         (@"\bwebos\b|\btizen\b|\bchromecast\b", "", DeviceKind.Tv),
-        (@"\besxi\b|\bproxmox\b|\bidrac\b|\bmicrosoft-iis\b", "", DeviceKind.Computer),
+        (@"software: windows|\besxi\b|\bproxmox\b|\bidrac\b|\bmicrosoft-iis\b", "", DeviceKind.Computer),
     ];
 
     // What a company mostly makes. Companies that make everything are not here.
@@ -87,14 +100,18 @@ public static partial class Fingerprint
     [
         (@"hikvision|dahua|\baxis comm|\breolink|\buniview|\bezviz", DeviceKind.Camera),
         (@"mikrotik|routerboard", DeviceKind.Router),
-        (@"ubiquiti|\bruckus|\baruba", DeviceKind.AccessPoint),
+        (@"fortinet|sonicwall|palo alto|watchguard|sophos", DeviceKind.Firewall),
+        (@"\bcisco systems|juniper|\barista|h3c|ruijie|star-net|extreme networks|allied telesis", DeviceKind.Switch),
+        (@"tp-link|mercusys|\btenda|d-link|keenetic|zyxel|netgear|mikrotikls", DeviceKind.Router),
+        (@"ubiquiti|\bruckus|\baruba|meraki|cambium", DeviceKind.AccessPoint),
         (@"huawei device|xiaomi comm|oppo mobile|vivo mobile|oneplus|realme|honor device|motorola mobility|tecno|infinix|hmd global", DeviceKind.Phone),
         (@"seiko epson|\bcanon\b|brother industries|kyocera|\bxerox|\bricoh|\blexmark|\bpantum", DeviceKind.Printer),
         (@"synology|\bqnap", DeviceKind.Storage),
-        (@"yealink|grandstream|\bpolycom|\bsnom", DeviceKind.Voip),
+        (@"zkteco", DeviceKind.AccessControl),
+        (@"yealink|fanvil|grandstream|\bpolycom|\bsnom", DeviceKind.Voip),
         (@"espressif|\btuya|shelly|sonoff", DeviceKind.SmartHome),
         (@"hisense|\bskyworth|\broku\b", DeviceKind.Tv),
-        (@"\bvmware|qemu|virtualbox|pcs systemtechnik|micro-star|gigabyte|asustek|\bdell\b|liteon|intel corporate|azurewave", DeviceKind.Computer),
+        (@"\bvmware|qemu|virtualbox|pcs systemtechnik|micro-star|gigabyte|asustek|\bdell\b|hewlett packard$|\bhp inc|lcfc|super micro|raspberry|liteon|intel corporate|azurewave", DeviceKind.Computer),
     ];
 
     private static bool Has(string text, string pattern)
@@ -119,12 +136,17 @@ public static partial class Fingerprint
         return model.Length == 0 ? brand : $"{brand} {model}";
     }
 
+    /// <summary>What the maker of the network card mostly makes.</summary>
+    public static DeviceKind KindOf(Vendor vendor) =>
+        vendor.Kind == VendorKind.Known ? Array.Find(VendorKinds, v => Has(vendor.Name, v.Pattern)).Kind : DeviceKind.Unknown;
+
     public static DeviceIdentity Decide(Evidence e)
     {
         var host = $"{e.HostName} {e.MdnsName}";
         bool Offers(params string[] names) => names.Any(n => e.Services.Any(s => s.StartsWith(n, StringComparison.OrdinalIgnoreCase)));
         var upnp = $"{e.UpnpMaker} {e.UpnpModel}";
-        var web = Array.Find(Brands, b => Has(e.WebHead, b.Pattern) || Has(upnp, b.Pattern));
+        var web = Array.Find(Brands, b => Has(e.WebHead, b.Pattern) || Has(upnp, b.Pattern) || Has(e.SnmpDescription, b.Pattern));
+        var brand = e.Told is { Brand.Length: > 0 } t ? t.Brand : web.Brand is { Length: > 0 } b ? b : e.Vendor.Kind == VendorKind.Known ? e.Vendor.Brand : "";
 
         if (Has(e.MdnsModel, "iphone|ipad")) return new(DeviceKind.Phone, Join("Apple", e.MdnsModel));
         if (Has(e.MdnsModel, "^i?mac")) return new(DeviceKind.Computer, Join("Apple", e.MdnsModel));
@@ -134,11 +156,18 @@ public static partial class Fingerprint
             return new(DeviceKind.Router, "Nokia GPON");
 
         // What the device calls itself.
-        var model = upnp.Trim().Length > 0 ? Join(Has(e.UpnpMaker, "^(unknown|manufacturer|none)$") ? "" : e.UpnpMaker, e.UpnpModel) : Clean(e.MdnsModel);
+        var model = e.Told is { Model.Length: > 0 } ? Join(brand, e.Told.Model)
+            : upnp.Trim().Length > 0 ? Join(Has(e.UpnpMaker, "^(unknown|manufacturer|none)$") ? "" : Brand.Short(e.UpnpMaker), e.UpnpModel)
+            : e.MdnsModel.Length > 0 ? Clean(e.MdnsModel) : Clean(e.SnmpPrinter);
+
+        // A known product code is the best evidence of the kind.
+        var code = new[] { model, e.SnmpDescription, e.WebHead }.Select(x => Models.Find(x, brand)).FirstOrDefault(x => x is not null);
+        if (code is { } c && (model.Length == 0 || Brand.IsName(model) || e.Told is not null)) model = Join(c.Brand, c.Model);
 
         // What it offers to others.
-        var kind = DeviceKind.Unknown;
-        if (Has(e.UpnpType, "InternetGateway|WANDevice")) kind = DeviceKind.Router;
+        var kind = code?.Kind ?? DeviceKind.Unknown;
+        if (kind != DeviceKind.Unknown) { }
+        else if (Has(e.UpnpType, "InternetGateway|WANDevice")) kind = DeviceKind.Router;
         else if (Has(e.UpnpType, "WLANAccessPoint|WFADevice")) kind = web.Pattern is not null ? web.Kind : DeviceKind.AccessPoint;
         else if (Has(e.UpnpType, "Printer") || Offers("_ipp", "_printer", "_pdl-datastream")) kind = DeviceKind.Printer;
         else if (Offers("_googlecast", "_androidtvremote") || Has(e.UpnpType, "MediaRenderer|dial")) kind = DeviceKind.Tv;
@@ -156,10 +185,14 @@ public static partial class Fingerprint
 
         if (kind == DeviceKind.Unknown)
         {
-            if (Has(host, @"iphone|ipad|android|galaxy|redmi|\bpoco\b|xiaomi|honor|\boppo|\bvivo|realme|\bpixel-")) kind = DeviceKind.Phone;
+            if (e.SnmpPrinter.Length > 0 || e.OpenPorts.Contains(RawPrint)) kind = DeviceKind.Printer;
+            else if (e.OpenPorts.Contains(WinBox)) kind = DeviceKind.Router;
+            else if (Has(host, @"iphone|ipad|android|galaxy|redmi|\bpoco\b|xiaomi|honor|\boppo|\bvivo|realme|\bpixel-")) kind = DeviceKind.Phone;
             else if (Has(host, @"^(desktop|laptop|win|pc)-|macbook|notebook|thinkpad")) kind = DeviceKind.Computer;
             else if (Has(host, @"printer|\bnpi[0-9a-f]{6}")) kind = DeviceKind.Printer;
-            else if (e.Vendor.Kind == VendorKind.Known) kind = Array.Find(VendorKinds, v => Has(e.Vendor.Name, v.Pattern)).Kind;
+            else if (KindOf(e.Vendor) is var made and not DeviceKind.Unknown) kind = made;
+            else if (e.Told is { Brand: "" } || e.OpenPorts.Contains(Rtsp)) kind = DeviceKind.Camera; // ONVIF and video
+            else if (e.OpenPorts.Contains(RemoteDesktop) || e.OpenPorts.Contains(Smb)) kind = DeviceKind.Computer;
             // Phones, and laptops with this setting, use a made-up MAC address so that networks cannot follow them.
             else if (e.Vendor.Kind == VendorKind.Random && !e.IsGateway && e.WebHead.Length == 0) kind = DeviceKind.Phone;
         }

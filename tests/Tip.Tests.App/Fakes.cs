@@ -25,7 +25,7 @@ public static class TestApp
 
 internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart, ITerminalLauncher, IRemoteAccess, INmapLocator, IPrivilegeChecker, IMotionPreference, ISpeech, IWinBox
 {
-    public int Drops, Returns;
+    public readonly List<byte[]> Played = [];
     public bool IsSupported => true;
     public bool IsEnabled { get; set; }
     public bool RemoteDesktopSupported => false;
@@ -33,17 +33,14 @@ internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart,
     public bool IsElevated => false;
     public bool CanSendRawPackets => Raw;
     public bool Raw = true;
-    public string[] Voices = [];
     public readonly List<string> Spoken = [];
     public string Opened = "";
-    public IReadOnlyCollection<string> Languages => Voices;
-    public void Speak(string language, string text) => Spoken.Add(text);
+    public void Speak(string text) => Spoken.Add(text);
     string? IWinBox.Find() => "winbox";
     public void Open(string path, string ip, string user) => Opened = $"{path} {ip} {user}";
     public bool AnimationsEnabled => false;
     public Task<string?> ResolveAsync(string ip, CancellationToken ct) => Task.FromResult<string?>($"00:11:22:00:00:{int.Parse(ip.Split('.')[3]):X2}");
-    public void PlayDrop() => Drops++;
-    public void PlayReturn() => Returns++;
+    public void Play(byte[] wave) => Played.Add(wave);
     public void Ping(string ip) { }
     public void TraceRoute(string ip) { }
     public void OpenRemoteDesktop(string ip) { }

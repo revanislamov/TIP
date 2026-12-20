@@ -1,42 +1,42 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Speech.Synthesis;
 using Tip.Core.Platform;
 
 namespace Tip.Platform.Windows;
 
-/// <summary>The voices of Windows. Nothing is downloaded and no text leaves the computer.</summary>
+/// <summary>The English voice of Windows. Nothing is downloaded and no text leaves the computer.</summary>
 public sealed class Speech : ISpeech, IDisposable
 {
     private readonly Lock _lock = new();
     private readonly SpeechSynthesizer? _synthesizer;
-    private readonly Dictionary<string, string> _voices = [];
 
     public Speech()
     {
         try
         {
-            _synthesizer = new SpeechSynthesizer();
-            _synthesizer.SetOutputToDefaultAudioDevice();
-            foreach (var v in _synthesizer.GetInstalledVoices())
-                if (v.Enabled) _voices.TryAdd(v.VoiceInfo.Culture.TwoLetterISOLanguageName, v.VoiceInfo.Name);
+            var s = new SpeechSynthesizer();
+            s.SetOutputToDefaultAudioDevice();
+            var voice = s.GetInstalledVoices().FirstOrDefault(v => v.Enabled && v.VoiceInfo.Culture.TwoLetterISOLanguageName == "en");
+            if (voice is null) { s.Dispose(); return; }
+            s.SelectVoice(voice.VoiceInfo.Name);
+            _synthesizer = s;
         }
         // No audio device, or a Windows edition without speech.
-        catch (Exception e) when (e is InvalidOperationException or PlatformNotSupportedException or System.Runtime.InteropServices.COMException or CultureNotFoundException) { _voices.Clear(); }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException or PlatformNotSupportedException or COMException or CultureNotFoundException) { }
     }
 
-    public IReadOnlyCollection<string> Languages => _voices.Keys;
+    public bool IsSupported => _synthesizer is not null;
 
-    public void Speak(string language, string text)
+    public void Speak(string text)
     {
-        if (_synthesizer is null || !_voices.TryGetValue(language, out var voice)) return;
         lock (_lock)
             try
             {
-                _synthesizer.SpeakAsyncCancelAll();
-                _synthesizer.SelectVoice(voice);
-                _synthesizer.SpeakAsync(text);
+                _synthesizer?.SpeakAsyncCancelAll();
+                _synthesizer?.SpeakAsync(text);
             }
-            catch (Exception e) when (e is InvalidOperationException or ArgumentException or System.Runtime.InteropServices.COMException) { } // the speakers were unplugged
+            catch (Exception e) when (e is InvalidOperationException or COMException) { } // the speakers were unplugged
     }
 
     public void Dispose() => _synthesizer?.Dispose();

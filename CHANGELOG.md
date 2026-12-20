@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+- Short vendor names: "Hikvision" instead of "Hangzhou Hikvision Digital Technology Co.,Ltd."
+- Device names such as "Hikvision DS-7608NI-K2 (NVR)"; without a model "Hikvision camera". New kinds: NVR, firewall and access control
+- Finds more models: the search protocols of Hikvision, Dahua, Ubiquiti and MikroTik, ONVIF, SNMP and open ports
+- Azerbaijani alerts are put together from recordings instead of a Turkish or Russian voice. Until the recordings are added a tone is played
+- Fixed: on a small screen or with 150 % scaling the window was larger than the screen, so its title bar and buttons were cut off
+- The window remembers its size, its place and whether it was maximized, also after the tray
+- The installer can download Nmap from nmap.org and open its setup
+- About half the size, and the first start after an installation takes seconds instead of half a minute
+
 ## 1.1.0
 
 - Device tiles from 2 × 2 to 10 × 10 and a layout that shows all devices on one screen, also in cable mode

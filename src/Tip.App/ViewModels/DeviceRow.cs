@@ -11,7 +11,7 @@ namespace Tip.App.ViewModels;
 public sealed class DeviceRow : CheckRow
 {
     private readonly TipSession _session;
-    private string _statusText = "", _pingText = "";
+    private string _statusText = "", _pingText = "", _company = "";
 
     public DeviceRow(TipSession session, Device device)
     {
@@ -71,8 +71,8 @@ public sealed class DeviceRow : CheckRow
     {
         if (Ipv4.TryParse(Device.Ip, out var ip)) IpValue = ip;
         var v = _session.Vendors.Lookup(Device.Mac);
-        Vendor = Describe.Vendor(v);
-        Product = Describe.Product(Device.Kind, Device.Model) is { Length: > 0 } p ? p : Vendor;
+        (Vendor, _company) = (Describe.Vendor(v), v.Name ?? "");
+        Product = Describe.Product(Device.Kind, Device.Model, v) is { Length: > 0 } p ? p : Vendor;
         UpdateTexts(DateTimeOffset.UtcNow);
         OnPropertyChanged(string.Empty);
     }
@@ -108,7 +108,7 @@ public sealed class DeviceRow : CheckRow
     }
 
     public bool Matches(string search) =>
-        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor, Product }
+        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor, _company, Product }
             // Azerbaijani rules do not match I with i, so both comparisons are needed.
             .Any(t => t.Contains(search, StringComparison.CurrentCultureIgnoreCase) || t.Contains(search, StringComparison.OrdinalIgnoreCase))
         || (search.Length >= 4 && Mac.Length > 0 && Mac.Replace(":", "").Contains(search.Replace("-", "").Replace(":", "").Replace(".", ""), StringComparison.OrdinalIgnoreCase));

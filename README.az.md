@@ -14,7 +14,7 @@ TIP cihazları ping ilə izləyən və şəbəkə kabelinin hansı cihaza getdiy
 - Kabel rejimində hər saniyə yoxlayır, kabel çıxarılanda böyük xəbərdarlıq göstərir və cihaz sayını Azərbaycan və ya ingilis dilində səslə deyir. 2-dən çox cihaz birlikdə ayrılsa, uplink kimi elan edir.
 - Qoşulduğunuz şəbəkəni ping və ARP ilə skan edir. Cihaz özü bildirirsə, onun nə olduğunu göstərir: router, telefon, printer, kamera və s.
 - MikroTik routerdən cihazları, VLAN-ları və portları oxuyur, WinBox-u açır.
-- Kompüterinizdəki Nmap-ı işlədir, seçimləri sözlə izah olunur. Nmap proqramın içində gəlmir.
+- Kompüterinizdəki Nmap-ı işlədir, seçimləri sözlə izah olunur. Nmap proqramın içində gəlmir, quraşdırıcı onu nmap.org saytından yükləyə bilər.
 - Bir neçə cihazı birlikdə seçib IP və MAC-larını kopyalamaq, qrupa salmaq, yoxlamaq və silmək olur.
 - MAC ünvanının istehsalçısını göstərir. Siyahılar IEEE-dən və başqa açıq mənbələrdən yüklənir, proqramın içində gəlmir.
 - Ayrılma tarixçəsini saxlayır. Cihaz siyahısını, kabel xəritəsini və tarixçəni CSV-yə ixrac edir.
@@ -25,13 +25,13 @@ TIP cihazları ping ilə izləyən və şəbəkə kabelinin hansı cihaza getdiy
 
 64 bitlik Windows 10 (1809 və sonrası) və ya Windows 11 lazımdır. .NET quraşdırmaq lazım deyil.
 
-- **Quraşdırıcı:** `TIP-Setup-1.1.0.exe`
-- **Quraşdırmasız:** `TIP-Portable-1.1.0.zip` faylını açın və `TIP.exe`-ni işə salın. İstehsalçı bazasını Ayarlardan yükləyin.
+- **Quraşdırıcı:** `TIP-Setup-1.2.0.exe`
+- **Quraşdırmasız:** `TIP-Portable-1.2.0.zip` faylını açın və `TIP.exe`-ni işə salın. İstehsalçı bazasını Ayarlardan yükləyin.
 
 Fayllar rəqəmsal imzalanmayıb, ona görə Windows SmartScreen xəbərdarlıq göstərə bilər. Faylı `SHA256SUMS.txt` ilə tutuşdurun:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.1.0.exe
+Get-FileHash .\TIP-Setup-1.2.0.exe
 ```
 
 ## Kabeli tapmaq
@@ -47,7 +47,7 @@ Uzaqdan baxmaq üçün sağ yuxarıda "Hamısı ekranda" seçin. Ayrılan cihaz�
 
 ![Cihazlar plitə kimi](docs/images/wall-az.png)
 
-Səsi Windows oxuyur, internet lazım deyil. Windows-da Azərbaycan səsi yoxdur, mətni türk və ya rus səsi oxuyur. **Ayarlar** bölməsində dili, siqnalı və ya səssiz rejimi seçə bilərsiniz.
+Səs üçün internet lazım deyil. İngiliscə mətni Windows oxuyur, azərbaycanca cümlə hazır səs yazılarından qurulur. **Ayarlar** bölməsində dili, siqnalı və ya səssiz rejimi seçə bilərsiniz.
 
 ## Şəbəkəni skan etmək
 
@@ -55,7 +55,7 @@ Səsi Windows oxuyur, internet lazım deyil. Windows-da Azərbaycan səsi yoxdur
 
 **Skan** bölməsini açın, şəbəkəni seçin və başladın. Aralığı özünüz də yaza bilərsiniz: `1-254`, `192.0.2.1-254` və ya `192.0.2.0/24`. Cihazın firewall-ı ping-i bağlaya bilər; lokal şəbəkədə TIP onu ARP ilə yenə tapır.
 
-Sonra TIP hər cihazın veb səhifəsini açır, UPnP və mDNS ilə onun nə olduğunu soruşur. Ad və parol göndərmir. Modelini gizlədən cihaz modelsiz qalır. Telefonlar çox vaxt gizli MAC işlədir, belə MAC-ın istehsalçısı olmur.
+Sonra TIP hər cihazın veb səhifəsini açır və onun nə olduğunu UPnP, mDNS, ONVIF, SNMP və Hikvision, Dahua, Ubiquiti, MikroTik axtarış protokolları ilə soruşur. Standart, yalnız oxumaq üçün olan "public" SNMP adından başqa heç bir ad və parol göndərmir. Modelini gizlədən cihaz modelsiz qalır. Telefonlar çox vaxt gizli MAC işlədir, belə MAC-ın istehsalçısı olmur.
 
 ## MikroTik
 

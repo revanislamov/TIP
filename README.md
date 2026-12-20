@@ -14,7 +14,7 @@ TIP is a Windows tool that monitors devices by ping and shows which device a net
 - Cable mode pings every second, shows a large alert when you unplug a cable and says the number of devices aloud in Azerbaijani or English. More than 2 devices together are announced as an uplink.
 - Scans a network that the computer is connected to, with ping and ARP. Shows what the devices are (router, phone, printer, camera and others) when they tell it.
 - Reads devices, VLANs and ports from a MikroTik router, and opens WinBox.
-- Runs the Nmap you installed, with its options explained in words. Nmap is not included.
+- Runs the Nmap you installed, with its options explained in words. Nmap is not included; the installer can download it from nmap.org.
 - Selects many devices at once to copy their IP and MAC addresses, set a group, check or delete them.
 - Shows the vendor of a MAC address. The lists are downloaded from IEEE and other public sources and are not included.
 - Keeps an outage history. Exports the device list, cable map and history to CSV.
@@ -25,13 +25,13 @@ TIP is a Windows tool that monitors devices by ping and shows which device a net
 
 You need Windows 10 (1809 or later) or Windows 11, 64-bit. You do not need to install .NET.
 
-- **Installer:** `TIP-Setup-1.1.0.exe`
-- **Portable:** extract `TIP-Portable-1.1.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
+- **Installer:** `TIP-Setup-1.2.0.exe`
+- **Portable:** extract `TIP-Portable-1.2.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
 
 The files are not signed, so Windows SmartScreen may show a warning. Compare the file with `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.1.0.exe
+Get-FileHash .\TIP-Setup-1.2.0.exe
 ```
 
 ## Find a cable
@@ -47,7 +47,7 @@ To watch from a distance, choose "All on screen" at the top right. The tiles tur
 
 ![Devices as tiles](docs/images/wall.png)
 
-The voice is a Windows voice, so it works without the internet. Windows has no Azerbaijani voice; a Turkish or Russian voice reads the Azerbaijani text. You can choose the voice, a tone or silence in **Settings**.
+The voice works without the internet. English is read by Windows, Azerbaijani is put together from recordings. You can choose the voice, a tone or silence in **Settings**.
 
 ## Scan a network
 
@@ -55,7 +55,7 @@ The voice is a Windows voice, so it works without the internet. Windows has no A
 
 Open **Scan**, choose the network and start. You can also type a range such as `1-254`, `192.0.2.1-254` or `192.0.2.0/24`. A device with a firewall may block ping; on your local network TIP still finds it by ARP.
 
-After that TIP opens the web page of each device and asks by UPnP and multicast DNS what it is. It never sends a name or password. A device that hides its model stays without one. Phones often use a private MAC address, which has no vendor.
+After that TIP opens the web page of each device and asks what it is by UPnP, multicast DNS, ONVIF, SNMP and the search protocols of Hikvision, Dahua, Ubiquiti and MikroTik. It sends no name or password, except the standard read-only SNMP name "public". A device that hides its model stays without one. Phones often use a private MAC address, which has no vendor.
 
 ## MikroTik
 

@@ -2,7 +2,11 @@ namespace Tip.Core.Mac;
 
 public enum VendorKind { Unknown, Known, Random }
 
-public readonly record struct Vendor(VendorKind Kind, string Name);
+public readonly record struct Vendor(VendorKind Kind, string Name)
+{
+    /// <summary>The short name that people know.</summary>
+    public string Brand => Mac.Brand.Short(Name);
+}
 
 /// <summary>Vendor names by MAC prefix (9, 7 or 6 hex digits), held in memory.</summary>
 public sealed class VendorDatabase

@@ -11,7 +11,9 @@ Two projects. Nothing in `Tip.Core` or `Tip.App` should need to change.
 | Interface | Windows version | Linux version |
 |---|---|---|
 | `INeighborResolver` | `SendARP` | Read `/proc/net/arp` after a ping or a UDP packet to the address; ignore flags `0x0` and MAC `00:00:00:00:00:00`. A device that blocks ping still fills the table |
-| `IAlertSound` | `PlaySound` with a generated WAV | Write the same WAV to a temporary file and play it with `pw-play`, `paplay` or `aplay`. `IsSupported` is false when none exists |
+| `IAlertSound` | `PlaySound` with the WAV that the shared code makes | Write the WAV to a temporary file and play it with `pw-play`, `paplay` or `aplay`. `IsSupported` is false when none exists |
+| `ISpeech` (optional) | `System.Speech`, English only | `spd-say -l en`, or leave it out: a tone is played. Azerbaijani needs nothing, it is a WAV |
+| `IWinBox` (optional) | `WinBox.exe` | `WinBox` for Linux, or leave it out |
 | `IAutostart` | `HKCU\...\Run` | `~/.config/autostart/tip.desktop` with `Exec=<path> --tray` |
 | `ITerminalLauncher` | `cmd /k ping -t`, `tracert` | `xdg-terminal-exec`, then `x-terminal-emulator`, `gnome-terminal`, `konsole`; run `ping <ip>` and `traceroute -n <ip>` |
 | `IRemoteAccess` | `mstsc`, `explorer \\ip` | `xfreerdp /v:<ip>` or Remmina; `xdg-open smb://<ip>`. Report unsupported when the program is missing |

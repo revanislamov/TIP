@@ -134,9 +134,8 @@ public sealed partial class CableViewModel : ObservableObject
     public void Announce(int devices, bool returned)
     {
         if (!_main.Settings.HasSound) return;
-        var speech = _session.Platform.Speech;
-        if (speech is not null && _main.Settings.VoiceLanguage is { } language && Announcer.Say(language, speech.Languages, devices, returned) is { } said) speech.Speak(said.Voice, said.Text);
-        else if (returned) _session.Platform.Sound.PlayReturn();
-        else _session.Platform.Sound.PlayDrop();
+        var (sound, speech) = (_session.Platform.Sound, _session.Platform.Speech);
+        if (_main.Settings.VoiceLanguage == "en" && speech is { IsSupported: true }) speech.Speak(Announcer.English(devices, returned));
+        else sound.Play((_main.Settings.VoiceLanguage == "az" ? Voice.Sentence(devices, returned) : null) ?? (returned ? Wave.Return : Wave.Drop));
     }
 }

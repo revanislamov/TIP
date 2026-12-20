@@ -25,8 +25,9 @@ public interface IIdentifySession : IDisposable
 }
 
 /// <summary>
-/// Asks devices what they are: their web page, UPnP and multicast DNS. It only reads what a device shows
-/// to everybody and never sends a user name or password.
+/// Asks devices what they are: their web page, UPnP, multicast DNS, the search questions of their makers
+/// and SNMP. It only reads what a device shows to everybody. Besides the standard SNMP name "public" it
+/// never sends a user name or password.
 /// </summary>
 public sealed partial class DeviceIdentifier(ILocalNetwork network) : IDeviceIdentifier
 {
@@ -36,7 +37,7 @@ public sealed partial class DeviceIdentifier(ILocalNetwork network) : IDeviceIde
     {
         private static readonly TimeSpan Listen = TimeSpan.FromSeconds(4);
         // Small routers can need 3 seconds for the first byte of their page.
-        private static readonly TimeSpan ConnectLimit = TimeSpan.FromSeconds(5), WebTimeout = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan ConnectLimit = TimeSpan.FromSeconds(5), ShortLimit = TimeSpan.FromSeconds(2), WebTimeout = TimeSpan.FromSeconds(10);
         private const int MaxBody = 160 * 1024, MaxRecords = 500, MaxRedirects = 3;
         private static readonly string[] Services =
         [
@@ -50,6 +51,7 @@ public sealed partial class DeviceIdentifier(ILocalNetwork network) : IDeviceIde
         private readonly CancellationTokenSource _stop;
         private readonly ConcurrentDictionary<string, Uri> _upnp = new();
         private readonly ConcurrentDictionary<string, ConcurrentQueue<MdnsRecord>> _mdns = new();
+        private readonly ConcurrentDictionary<string, Told> _told = new();
         private readonly SemaphoreSlim _slots = new(32);
         private readonly Task _listening;
         private readonly HttpClient _http;
@@ -65,16 +67,21 @@ public sealed partial class DeviceIdentifier(ILocalNetwork network) : IDeviceIde
                 // Routers and cameras use certificates that nobody signed. Nothing secret is sent to them.
                 SslOptions = new SslClientAuthenticationOptions { RemoteCertificateValidationCallback = (_, _, _, _) => true },
             }) { Timeout = WebTimeout };
-            _listening = Task.WhenAll(_networks.SelectMany(n => new[] { SsdpAsync(n.Address, _stop.Token), MdnsAsync(n.Address, _stop.Token) }));
+            _listening = Task.WhenAll(_networks.SelectMany(n => new[] { SsdpAsync(n.Address, _stop.Token), MdnsAsync(n.Address, _stop.Token) }
+                .Concat(Discovery.Questions.Select(q => DiscoverAsync(n.Address, q, _stop.Token)))));
         }
 
         public void Dispose() { _stop.Cancel(); _http.Dispose(); }
 
-        private static async Task AskAsync(string localAddress, IPEndPoint group, IReadOnlyList<byte[]> questions, Action<string, byte[]> answer, CancellationToken ct)
+        private static async Task AskAsync(string localAddress, IPEndPoint group, IReadOnlyList<byte[]> questions, Action<string, byte[]> answer, CancellationToken ct, int localPort = 0)
         {
             try
             {
-                using var udp = new UdpClient(new IPEndPoint(IPAddress.Parse(localAddress), 0));
+                using var udp = new UdpClient(AddressFamily.InterNetwork) { EnableBroadcast = true };
+                // Some devices answer to the port of the question, which another program such as WinBox may use too.
+                if (localPort != 0) udp.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+                udp.Client.Bind(new IPEndPoint(IPAddress.Parse(localAddress), localPort));
+                if (localPort != 0 && group.Address.GetAddressBytes()[0] == 239) udp.JoinMulticastGroup(group.Address, IPAddress.Parse(localAddress));
                 using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 limit.CancelAfter(Listen);
                 for (var round = 0; round < 2; round++) // multicast packets get lost on Wi-Fi
@@ -110,6 +117,45 @@ public sealed partial class DeviceIdentifier(ILocalNetwork network) : IDeviceIde
                 var records = _mdns.GetOrAdd(ip, _ => []);
                 foreach (var r in Mdns.Parse(data)) if (records.Count < MaxRecords) records.Enqueue(r);
             }, ct);
+
+        private Task DiscoverAsync(string local, Discovery.Question q, CancellationToken ct) =>
+            AskAsync(local, new IPEndPoint(IPAddress.Parse(q.Group), q.Port), [q.Packet], (ip, data) =>
+            {
+                if (q.Read(data) is not { } told) return;
+                // The answer of the maker's own protocol is better than the general one of ONVIF, which has no brand.
+                _told.AddOrUpdate(ip, told, (_, old) => old.Brand.Length == 0 && told.Brand.Length > 0 ? told : old);
+            }, ct, q.LocalPort);
+
+        private static async Task<(string Description, string Printer)> SnmpAsync(string ip, CancellationToken ct)
+        {
+            (string Description, string Printer) result = ("", "");
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(ShortLimit);
+            try
+            {
+                using var udp = new UdpClient();
+                udp.Connect(ip, 161); // only answers of this device are received
+                foreach (var old in new[] { false, true }) await udp.SendAsync(Discovery.SnmpQuestion(old), limit.Token).ConfigureAwait(false);
+                while (result.Description.Length == 0) result = Discovery.SnmpAnswer((await udp.ReceiveAsync(limit.Token).ConfigureAwait(false)).Buffer);
+            }
+            catch (SocketException) { }
+            catch (OperationCanceledException) { ct.ThrowIfCancellationRequested(); }
+            return result;
+        }
+
+        private static async Task<bool> IsOpenAsync(string ip, int port, CancellationToken ct)
+        {
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(ShortLimit);
+            try
+            {
+                using var tcp = new TcpClient();
+                await tcp.ConnectAsync(ip, port, limit.Token).ConfigureAwait(false);
+                return true;
+            }
+            catch (SocketException) { return false; }
+            catch (OperationCanceledException) { ct.ThrowIfCancellationRequested(); return false; }
+        }
 
         [GeneratedRegex(@"^location:\s*(\S+)", RegexOptions.IgnoreCase | RegexOptions.Multiline)] private static partial Regex Location();
         [GeneratedRegex("<title[^>]*>([^<]{0,400})", RegexOptions.IgnoreCase)] private static partial Regex Title();
@@ -176,7 +222,10 @@ public sealed partial class DeviceIdentifier(ILocalNetwork network) : IDeviceIde
                 using var reader = XmlReader.Create(new StringReader(await ReadTextAsync(response, ct).ConfigureAwait(false)), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
                 var device = XDocument.Load(reader).Descendants().FirstOrDefault(x => x.Name.LocalName == "device");
                 string Value(string name) => device?.Elements().FirstOrDefault(x => x.Name.LocalName == name)?.Value.Trim() ?? "";
-                return (Value("deviceType"), Value("manufacturer"), Value("modelName"));
+                var (model, number) = (Value("modelName"), Value("modelNumber"));
+                // "Wireless Router" with the number "AC1200": both are needed.
+                if (!model.Any(char.IsDigit) && number.Any(char.IsAsciiLetter)) model = $"{model} {number}".Trim();
+                return (Value("deviceType"), Value("manufacturer"), model);
             }
             catch (Exception e) when (e is HttpRequestException or IOException or XmlException or InvalidOperationException) { return ("", "", ""); }
             catch (OperationCanceledException) { ct.ThrowIfCancellationRequested(); return ("", "", ""); }
@@ -191,11 +240,16 @@ public sealed partial class DeviceIdentifier(ILocalNetwork network) : IDeviceIde
             {
                 var web = ReadPageAsync(new Uri($"http://{ip}/"), ct);
                 var certificate = CertificateNameAsync(ip, ct);
+                var snmp = SnmpAsync(ip, ct);
+                var ports = Fingerprint.Ports.Select(p => (Port: p, Open: IsOpenAsync(ip, p, ct))).ToList();
                 var upnp = await ReadUpnpAsync(ip, ct).ConfigureAwait(false);
                 var subject = await certificate.ConfigureAwait(false);
                 var page = await web.ConfigureAwait(false);
                 if (page is null && subject.Length > 0) page = await ReadPageAsync(new Uri($"https://{ip}/"), ct).ConfigureAwait(false);
                 var records = _mdns.TryGetValue(ip, out var found) ? found.ToArray() : [];
+
+                var openPorts = new List<int>();
+                foreach (var (port, open) in ports) if (await open.ConfigureAwait(false)) openPorts.Add(port);
 
                 string Text(string key) => records.SelectMany(r => r.Texts).FirstOrDefault(t => t.StartsWith(key + "=", StringComparison.OrdinalIgnoreCase))?[(key.Length + 1)..] ?? "";
                 return Fingerprint.Decide(new Evidence
@@ -205,6 +259,8 @@ public sealed partial class DeviceIdentifier(ILocalNetwork network) : IDeviceIde
                     UpnpType = upnp.Type, UpnpMaker = upnp.Maker, UpnpModel = upnp.Model,
                     Services = [.. records.SelectMany(r => new[] { r.Name, r.Target }).Select(ServiceOf).Where(s => s.Length > 0).Distinct()],
                     MdnsModel = new[] { "ty", "md", "model", "am", "rpMd" }.Select(Text).FirstOrDefault(v => v.Length > 0) ?? "",
+                    Told = _told.GetValueOrDefault(ip), SnmpDescription = (await snmp.ConfigureAwait(false)).Description, SnmpPrinter = snmp.Result.Printer,
+                    OpenPorts = openPorts,
                     MdnsName = records.Select(r => r.Target).FirstOrDefault(t => t.Length > 0 && t[0] != '_') ?? "",
                 });
             }

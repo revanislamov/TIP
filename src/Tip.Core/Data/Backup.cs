@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Tip.Core.Net;
 
 namespace Tip.Core.Data;
@@ -14,22 +15,21 @@ public static class Backup
 {
     private const string FormatName = "tip-backup";
     private const int CurrentVersion = 1;
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
-    private sealed record Entry(string? Ip, string? Name, string? Group, string? Note, string? Location, string? Mac, string? Model, string? Kind);
-    private sealed record Document(string? Format, int Version, List<Entry?>? Devices, Dictionary<string, string?>? Settings);
+    internal sealed record Entry(string? Ip, string? Name, string? Group, string? Note, string? Location, string? Mac, string? Model, string? Kind);
+    internal sealed record Document(string? Format, int Version, List<Entry?>? Devices, Dictionary<string, string?>? Settings);
 
     public static void Export(TipDatabase db, Stream stream) =>
         JsonSerializer.Serialize(stream, new Document(FormatName, CurrentVersion,
             [.. db.GetDevices().Select(d => new Entry(d.Ip, d.Name, d.Group, d.Note, d.Location, d.Mac, d.Model, d.Kind.ToString()))],
-            db.GetSettings().ToDictionary(s => s.Key, s => (string?)s.Value)), Json);
+            db.GetSettings().ToDictionary(s => s.Key, s => (string?)s.Value)), BackupJson.Default.Document);
 
     /// <summary>Checks the whole file first, so a bad file changes nothing.</summary>
     /// <returns>The number of devices in the file.</returns>
     public static int Import(TipDatabase db, Stream stream)
     {
         Document? doc;
-        try { doc = JsonSerializer.Deserialize<Document>(stream, Json); }
+        try { doc = JsonSerializer.Deserialize(stream, BackupJson.Default.Document); }
         catch (JsonException) { throw new BackupException(BackupProblem.Damaged); }
         if (doc?.Format != FormatName) throw new BackupException(BackupProblem.Damaged);
         if (doc.Version > CurrentVersion) throw new BackupException(BackupProblem.Newer);
@@ -43,3 +43,7 @@ public static class Backup
         return doc.Devices.Count;
     }
 }
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web, WriteIndented = true)]
+[JsonSerializable(typeof(Backup.Document))]
+internal sealed partial class BackupJson : JsonSerializerContext;
