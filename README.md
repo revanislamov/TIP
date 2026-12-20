@@ -11,7 +11,7 @@ TIP is a Windows tool that monitors devices by ping and shows which device a net
 
 - Pings your devices every 5 seconds and shows who is offline and for how long.
 - Shows devices as a list or as tiles: 2 × 2 up to 10 × 10, or all of them on one screen.
-- Cable mode pings every second, shows a large alert when you unplug a cable and says the number of devices aloud in Azerbaijani or English. More than 2 devices together are announced as an uplink.
+- Cable mode pings every second, shows a large alert when you unplug a cable and says the number of devices aloud in Azerbaijani, English or Russian. More than 2 devices together are announced as an uplink.
 - Scans a network that the computer is connected to, with ping and ARP. Shows what the devices are (router, phone, printer, camera and others) when they tell it.
 - Reads devices, VLANs and ports from a MikroTik router, and opens WinBox.
 - Runs the Nmap you installed, with its options explained in words. Nmap is not included; the installer can download it from nmap.org.
@@ -25,13 +25,13 @@ TIP is a Windows tool that monitors devices by ping and shows which device a net
 
 You need Windows 10 (1809 or later) or Windows 11, 64-bit. You do not need to install .NET.
 
-- **Installer:** `TIP-Setup-1.2.0.exe`
-- **Portable:** extract `TIP-Portable-1.2.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
+- **Installer:** `TIP-Setup-1.3.0.exe`
+- **Portable:** extract `TIP-Portable-1.3.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
 
 The files are not signed, so Windows SmartScreen may show a warning. Compare the file with `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.2.0.exe
+Get-FileHash .\TIP-Setup-1.3.0.exe
 ```
 
 ## Find a cable
@@ -47,7 +47,7 @@ To watch from a distance, choose "All on screen" at the top right. The tiles tur
 
 ![Devices as tiles](docs/images/wall.png)
 
-The voice works without the internet. English is read by Windows, Azerbaijani is put together from recordings. You can choose the voice, a tone or silence in **Settings**.
+The voice works without the internet. Alerts are spoken in Azerbaijani, English or Russian. You can choose the language, a tone or silence in **Settings**.
 
 ## Scan a network
 

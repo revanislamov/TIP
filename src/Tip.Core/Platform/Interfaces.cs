@@ -13,14 +13,6 @@ public interface IAlertSound
     void Play(byte[] wave);
 }
 
-/// <summary>An English voice that is installed in the system.</summary>
-public interface ISpeech
-{
-    bool IsSupported { get; }
-    /// <summary>Speaks in the background. A new text replaces the one that is being spoken.</summary>
-    void Speak(string text);
-}
-
 /// <summary>The WinBox program of MikroTik, when the user has it.</summary>
 public interface IWinBox
 {

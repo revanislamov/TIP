@@ -32,7 +32,7 @@
 "Scan.MyNetwork":"Network you are connected to","Scan.Identifying":"{0} devices found, finding out what they are",
 "Msg.NothingToCopy":"There is nothing to copy","Msg.NothingNew":"There are no new devices",
 "Alert.Uplink":"Uplink down: {0} devices went offline",
-"Set.SoundOff":"Silent","Set.SoundTone":"Tone","Set.SoundAz":"Azerbaijani","Set.SoundEn":"English","Set.SoundTest":"Test sound","Set.NoRecordings":"This version has no Azerbaijani recordings. A tone is played instead.","Set.NoVoice":"No Windows voice for this language was found. A tone is played instead.",
+"Set.SoundOff":"Silent","Set.SoundTone":"Tone","Set.SoundAz":"Azerbaijani","Set.SoundEn":"English","Set.SoundRu":"Russian","Set.SoundTest":"Test sound","Set.NoRecordings":"This version has no recordings for this language. A tone is played instead.",
 "Router.Address":"MikroTik IP address","Router.User":"User","Router.Password":"Password","Router.Tls":"Encrypted (TLS)","Router.TlsHint":"The router needs the api-ssl service and a certificate. Without this option the password crosses the network unencrypted.","Router.Read":"Read data","Router.OpenWinBox":"Open in WinBox","Router.Reading":"Reading from the router","Router.Done":"{0}. {1} devices, {2} VLANs",
 "Router.Empty":"Get devices and VLANs from MikroTik","Router.EmptyHint":"Enter the name and password that you use in WinBox. TIP only reads devices, ports, VLANs and names, and changes nothing on the router. The api service must be on under IP > Services. The password is not saved.",
 "Router.Ports":"Ports","Router.Port":"Port","Router.PortList":"Ports (T: tagged)","Router.Interface":"Interface",

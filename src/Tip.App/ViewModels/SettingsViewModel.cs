@@ -11,7 +11,7 @@ namespace Tip.App.ViewModels;
 
 public sealed partial class SettingsViewModel : ObservableObject
 {
-    private static readonly string[] Themes = ["system", "light", "dark"], Sounds = ["off", "tone", "az", "en"];
+    private static readonly string[] Themes = ["system", "light", "dark"], Sounds = ["off", "tone", .. Voice.Languages];
     private readonly MainViewModel _main;
     private readonly bool _ready;
 
@@ -38,17 +38,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] public partial int ThemeIndex { get; set; }
     [ObservableProperty] public partial int LanguageIndex { get; set; }
-    /// <summary>0 off, 1 tone, 2 spoken in Azerbaijani, 3 spoken in English.</summary>
+    /// <summary>0 off, 1 tone, then one for each of <see cref="Voice.Languages"/>.</summary>
     [ObservableProperty] public partial int SoundIndex { get; set; }
     public bool HasSound => SoundIndex > 0;
     /// <summary>The language to speak, or null when only a tone is wanted.</summary>
     public string? VoiceLanguage => SoundIndex >= 2 ? Sounds[SoundIndex] : null;
-    public string SoundHint => VoiceLanguage switch
-    {
-        "az" when !Voice.IsAvailable => L.T("Set.NoRecordings"),
-        "en" when _main.Session.Platform.Speech is not { IsSupported: true } => L.T("Set.NoVoice"),
-        _ => "",
-    };
+    public string SoundHint => VoiceLanguage is { } language && !Voice.IsAvailable(language) ? L.T("Set.NoRecordings") : "";
     [ObservableProperty] public partial bool Tray { get; set; }
     [ObservableProperty] public partial string VendorText { get; set; } = "";
     [ObservableProperty] public partial bool IsDownloading { get; set; }

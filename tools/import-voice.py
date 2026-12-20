@@ -1,8 +1,9 @@
-"""Cuts one recording of all Azerbaijani words into src/Tip.App/Assets/Voice/*.wav.
+"""Cuts one recording of all words of a language into src/Tip.App/Assets/Voice/<language>/*.wav.
 
-Usage: python tools/import-voice.py recording.wav
-The recording is a WAV file with 16 bits. The words are in the order of NAMES with at least one second of
-silence between them. Nothing is written unless exactly len(NAMES) words are found.
+Usage: python tools/import-voice.py az|en|ru recording.wav
+The recording is a WAV file with 16 bits. The words are in the order of WORDS with at least one second of
+silence between them. Nothing is written unless exactly as many words are found.
+The names are those of Announcer.Recordings in src/Tip.Core/Monitoring/Announcer.cs.
 """
 import array
 import pathlib
@@ -10,7 +11,50 @@ import sys
 import wave
 
 RATE = 24000
-NAMES = [str(n) for n in [*range(1, 10), *range(10, 100, 10), 100, 1000]] + ["uplink", "offline", "online"]
+
+
+def numbers(values, text):
+    return dict(zip(map(str, values), text.split(", "), strict=True))
+
+
+TENS = range(10, 100, 10)
+WORDS = {
+    "az": {
+        **numbers(range(1, 10), "bir, iki, üç, dörd, beş, altı, yeddi, səkkiz, doqquz"),
+        **numbers(TENS, "on, iyirmi, otuz, qırx, əlli, altmış, yetmiş, səksən, doxsan"),
+        **numbers([100, 1000], "yüz, min"),
+        "uplink": "Aplink çıxdı",
+        "offline": "cihaz oflayn oldu",
+        "online": "cihaz yenidən qoşuldu",
+    },
+    "en": {
+        **numbers(range(1, 11), "one, two, three, four, five, six, seven, eight, nine, ten"),
+        **numbers(range(11, 20), "eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen"),
+        **numbers(TENS[1:], "twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety"),
+        **numbers([100, 1000], "hundred, thousand"),
+        "uplink": "Uplink down",
+        "offline-one": "device went offline",
+        "offline-many": "devices went offline",
+        "online-one": "device is back online",
+        "online-many": "devices are back online",
+    },
+    "ru": {
+        **numbers(range(1, 11), "одно, два, три, четыре, пять, шесть, семь, восемь, девять, десять"),
+        **numbers(range(11, 20), "одиннадцать, двенадцать, тринадцать, четырнадцать, пятнадцать, шестнадцать, "
+                                 "семнадцать, восемнадцать, девятнадцать"),
+        **numbers(TENS[1:], "двадцать, тридцать, сорок, пятьдесят, шестьдесят, семьдесят, восемьдесят, девяносто"),
+        **numbers(range(100, 1000, 100), "сто, двести, триста, четыреста, пятьсот, шестьсот, семьсот, восемьсот, девятьсот"),
+        **numbers(range(1000, 10000, 1000), "тысяча, две тысячи, три тысячи, четыре тысячи, пять тысяч, шесть тысяч, "
+                                            "семь тысяч, восемь тысяч, девять тысяч"),
+        "uplink": "Аплинк упал",
+        "offline-one": "устройство отключилось",
+        "offline-few": "устройства отключились",
+        "offline-many": "устройств отключилось",
+        "online-one": "устройство снова в сети",
+        "online-few": "устройства снова в сети",
+        "online-many": "устройств снова в сети",
+    },
+}
 STEP = RATE // 100          # 10 ms
 GAP = 60                    # 0.6 s of silence ends a word
 EDGE = 4                    # 40 ms are kept around a word
@@ -51,16 +95,19 @@ def words(samples):
 
 
 def main():
-    samples = read(sys.argv[1])
+    if len(sys.argv) != 3 or sys.argv[1] not in WORDS:
+        sys.exit(__doc__)
+    language, names = sys.argv[1], list(WORDS[sys.argv[1]])
+    samples = read(sys.argv[2])
     parts = words(samples)
-    if len(parts) != len(NAMES):
+    if len(parts) != len(names):
         for a, b in parts:
             print(f"  {a / 100:.1f} - {b / 100:.1f} s")
-        sys.exit(f"{len(parts)} words were found, but {len(NAMES)} are needed. Nothing was written.")
-    folder = pathlib.Path(__file__).parent.parent / "src/Tip.App/Assets/Voice"
-    folder.mkdir(exist_ok=True)
+        sys.exit(f"{len(parts)} words were found, but {len(names)} are needed. Nothing was written.")
+    folder = pathlib.Path(__file__).parent.parent / "src/Tip.App/Assets/Voice" / language
+    folder.mkdir(parents=True, exist_ok=True)
     gain = 28000 / max(map(abs, samples))
-    for name, (a, b) in zip(NAMES, parts):
+    for name, (a, b) in zip(names, parts):
         cut = samples[max(0, a - EDGE) * STEP:(b + EDGE + 1) * STEP]
         with wave.open(str(folder / f"{name}.wav"), "wb") as w:
             w.setnchannels(1)

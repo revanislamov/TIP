@@ -37,7 +37,7 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 - A device is offline after 2 missed pings in a row. The outage starts at the first miss.
 - `CableWatcher` joins drops within 2 seconds into one alert (a switch). A device that comes back and drops again within 15 seconds reuses its card.
 - When the computer's own cable or Wi-Fi is cut, devices are not marked offline, including devices behind a router (`ILocalNetwork.HasGateway`). Pings that were in flight during sleep are ignored.
-- Azerbaijani alerts are recordings in `src/Tip.App/Assets/Voice` (names: `Announcer.Recordings`; WAV, PCM 16 bit, one channel, 24000 Hz). `Wave.Join` puts them together, so a platform only plays a WAV. When one is missing, a tone is played. English uses the voice of the system (`ISpeech`).
+- Spoken alerts are recordings in `src/Tip.App/Assets/Voice/<az|en|ru>` (names: `Announcer.Recordings`; WAV, PCM 16 bit, one channel, 24000 Hz). `Announcer.Sentence` chooses them by the grammar of the language and `Wave.Join` puts them together, so a platform only plays a WAV. When one is missing, a tone is played. `tools/import-voice.py` holds the words and cuts one long recording into the files.
 - `DeviceIdentifier` collects evidence from a device; `Discovery` holds the search protocols of the makers (SADP, Dahua, Ubiquiti, MNDP, ONVIF) and SNMP; `Models` recognises product codes; `Fingerprint` decides. Only `DeviceIdentifier` has network code.
 - `Brand.Short` turns legal names into brands. The vendor file keeps the legal names: UTF-8 text, `PREFIX<tab>company`, prefix of 6, 7 or 9 hex digits, `#` for comments.
 - `WindowPlacement` keeps the window inside the free part of the screen and remembers it in the setting `window`.

@@ -130,12 +130,11 @@ public sealed partial class CableViewModel : ObservableObject
         }
     }
 
-    /// <summary>Speaks the number of devices, or plays a tone when no voice can do it.</summary>
+    /// <summary>Speaks the number of devices, or plays a tone when there are no recordings.</summary>
     public void Announce(int devices, bool returned)
     {
         if (!_main.Settings.HasSound) return;
-        var (sound, speech) = (_session.Platform.Sound, _session.Platform.Speech);
-        if (_main.Settings.VoiceLanguage == "en" && speech is { IsSupported: true }) speech.Speak(Announcer.English(devices, returned));
-        else sound.Play((_main.Settings.VoiceLanguage == "az" ? Voice.Sentence(devices, returned) : null) ?? (returned ? Wave.Return : Wave.Drop));
+        var spoken = _main.Settings.VoiceLanguage is { } language ? Voice.Sentence(language, devices, returned) : null;
+        _session.Platform.Sound.Play(spoken ?? (returned ? Wave.Return : Wave.Drop));
     }
 }

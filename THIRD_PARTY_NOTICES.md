@@ -4,7 +4,7 @@ TIP is released under the MIT licence (see `LICENSE`). The installer and the por
 
 | Component | Copyright | Licence |
 |---|---|---|
-| .NET 10 runtime, Microsoft.Data.Sqlite, System.Speech | .NET Foundation and Contributors; Microsoft Corporation | MIT; parts listed in `licenses/dotnet-notices.txt` |
+| .NET 10 runtime, Microsoft.Data.Sqlite | .NET Foundation and Contributors; Microsoft Corporation | MIT; parts listed in `licenses/dotnet-notices.txt` |
 | Avalonia, Avalonia DataGrid, Avalonia Fluent theme | 2013-2026 The AvaloniaUI Project | MIT |
 | ANGLE | The ANGLE Project Authors | BSD 3-Clause, `licenses/ANGLE.txt` |
 | SkiaSharp and HarfBuzzSharp, with Skia and HarfBuzz | Microsoft Corporation and others | MIT; parts listed in `licenses/SkiaSharp-HarfBuzzSharp-notices.txt` |
@@ -16,6 +16,8 @@ TIP is released under the MIT licence (see `LICENSE`). The installer and the por
 | Inter font | The Inter Project Authors | SIL Open Font License 1.1, `licenses/Inter-OFL-1.1.txt` |
 
 The installer is made with Inno Setup.
+
+The spoken alerts in `src/Tip.App/Assets/Voice` were made with neural voices of Microsoft (Babek, Christopher, Dmitry) through `edge-tts`. Their terms for redistribution are not clear: check them, or record your own voice with `tools/import-voice.py`, before you publish TIP.
 
 ## Not included
 

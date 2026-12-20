@@ -14,7 +14,6 @@
     <!-- Leaves out unused parts of .NET and Avalonia: half the size. The own code is checked by EnableTrimAnalyzer. -->
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
-    <BuiltInComInteropSupport>true</BuiltInComInteropSupport> <!-- System.Speech -->
     <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- No XAML here. The step fails at times because a virus scanner still holds the new TIP.dll. -->

@@ -97,15 +97,29 @@ public class FeatureTests
     }
 
     [AvaloniaFact]
-    public async Task One_device_gives_an_azerbaijani_sentence_or_a_tone()
+    public async Task One_device_gives_an_azerbaijani_sentence()
     {
         await using var h = await CableAsync();
         h.Network.Down["192.0.2.11"] = true;
         await h.Until(() => h.Platform.Played.Count == 1);
         h.Network.Down.Clear();
         await h.Until(() => h.Platform.Played.Count == 2);
-        Assert.Equal([Voice.Sentence(1, false) ?? Wave.Drop, Voice.Sentence(1, true) ?? Wave.Return], h.Platform.Played);
-        Assert.Empty(h.Platform.Spoken);
+        Assert.Equal([Voice.Sentence("az", 1, false)!, Voice.Sentence("az", 1, true)!], h.Platform.Played);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("az")]
+    [InlineData("en")]
+    [InlineData("ru")]
+    public void Every_language_has_its_recordings(string language)
+    {
+        Assert.True(Voice.IsAvailable(language));
+        foreach (var n in new[] { 1, 2, 5, 12, 21, 345, 9999 })
+        {
+            // Never silent, and short enough for an alert.
+            Assert.InRange(Voice.Sentence(language, n, false)!.Length / 2 / (double)Wave.Rate, 0.8, 8);
+            Assert.NotNull(Voice.Sentence(language, n, true));
+        }
     }
 
     [AvaloniaFact]
@@ -114,8 +128,9 @@ public class FeatureTests
         await using var h = await CableAsync();
         h.Main.Settings.SoundIndex = 3;
         foreach (var d in TestHost.Sample[..5]) h.Network.Down[d.Ip] = true;
-        await h.Until(() => h.Platform.Spoken.LastOrDefault() == "Uplink down. 5 devices went offline.");
-        Assert.InRange(h.Platform.Spoken.Count, 1, 2); // the first one can come before the last device is missed
+        var expected = Voice.Sentence("en", 5, false)!;
+        await h.Until(() => h.Platform.Played.LastOrDefault() is { } last && last.SequenceEqual(expected));
+        Assert.InRange(h.Platform.Played.Count, 1, 2); // the first one can come before the last device is missed
         Assert.Equal(L.F("Alert.Uplink", 5), h.Main.Cable.Open[0].Heading);
     }
 
@@ -130,7 +145,7 @@ public class FeatureTests
         h.Main.Settings.SoundIndex = 1;
         h.Network.Down["192.0.2.1"] = true;
         await h.Until(() => h.Main.Cable.Recent.SelectMany(a => a.Members).Count() == 2);
-        Assert.Empty(h.Platform.Spoken);
+        Assert.Equal([Wave.Drop], h.Platform.Played);
     }
 
     [Theory]

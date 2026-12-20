@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- Spoken alerts in Azerbaijani, English and Russian from recordings with a natural voice. They sound the same on every computer and need no voice of Windows
+
 ## 1.2.0
 
 - Short vendor names: "Hikvision" instead of "Hangzhou Hikvision Digital Technology Co.,Ltd."

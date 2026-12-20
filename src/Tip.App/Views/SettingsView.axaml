@@ -22,7 +22,7 @@
       <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SoundSupported}">
         <TextBlock Text="{DynamicResource Set.Sound}" VerticalAlignment="Center" />
         <ListBox Grid.Column="1" Classes="segmented" SelectedIndex="{Binding SoundIndex}" SelectionMode="AlwaysSelected" AutomationProperties.Name="{DynamicResource Set.Sound}">
-          <ListBoxItem Content="{DynamicResource Set.SoundOff}" /><ListBoxItem Content="{DynamicResource Set.SoundTone}" /><ListBoxItem Content="{DynamicResource Set.SoundAz}" /><ListBoxItem Content="{DynamicResource Set.SoundEn}" />
+          <ListBoxItem Content="{DynamicResource Set.SoundOff}" /><ListBoxItem Content="{DynamicResource Set.SoundTone}" /><ListBoxItem Content="{DynamicResource Set.SoundAz}" /><ListBoxItem Content="{DynamicResource Set.SoundEn}" /><ListBoxItem Content="{DynamicResource Set.SoundRu}" />
         </ListBox>
       </Grid>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">

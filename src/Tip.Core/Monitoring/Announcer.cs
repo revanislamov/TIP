@@ -1,6 +1,6 @@
 namespace Tip.Core.Monitoring;
 
-/// <summary>Words for the spoken alerts. English is read by a voice of the system, Azerbaijani is put together from recordings.</summary>
+/// <summary>Puts the spoken alerts together. Every sentence is a list of recordings from Assets/Voice/[language].</summary>
 public static class Announcer
 {
     /// <summary>More devices than this together are announced as an uplink.</summary>
@@ -8,33 +8,45 @@ public static class Announcer
     private const int MaxNumber = 9999;
     private const string Uplink = "uplink", Offline = "offline", Online = "online";
 
-    /// <summary>Every recording that the Azerbaijani sentences need.</summary>
-    public static IReadOnlyList<string> Recordings { get; } =
-        [.. Enumerable.Range(1, 9).Concat(Enumerable.Range(1, 9).Select(t => t * 10)).Concat([100, 1000]).Select(n => n.ToString()), Uplink, Offline, Online];
-
-    public static string English(int devices, bool returned)
+    /// <summary>Every recording that the sentences of a language need.</summary>
+    public static IReadOnlyList<string> Recordings(string language) => language switch
     {
-        var subject = devices == 1 ? "1 device" : $"{devices} devices";
-        if (returned) return $"{subject} back online.";
-        return devices > UplinkAbove ? $"Uplink down. {subject} went offline." : $"{subject} went offline.";
-    }
+        "az" => [.. Numbers([.. To(9), .. Steps(10), 100, 1000]), Uplink, Offline, Online],
+        "en" => [.. Numbers([.. To(19), .. Steps(10)[1..], 100, 1000]), Uplink, .. Endings("one", "many")],
+        "ru" => [.. Numbers([.. To(19), .. Steps(10)[1..], .. Steps(100), .. Steps(1000)]), Uplink, .. Endings("one", "few", "many")],
+        _ => throw new ArgumentOutOfRangeException(nameof(language)),
+    };
 
-    /// <summary>The recordings of one Azerbaijani sentence in their order.</summary>
-    public static IReadOnlyList<string> Azerbaijani(int devices, bool returned)
+    private static int[] To(int last) => [.. Enumerable.Range(1, last)];
+    private static int[] Steps(int unit) => [.. To(9).Select(n => n * unit)];
+    private static IEnumerable<string> Numbers(int[] numbers) => numbers.Select(n => $"{n}");
+    private static IEnumerable<string> Endings(params string[] forms) => new[] { Offline, Online }.SelectMany(e => forms.Select(f => $"{e}-{f}"));
+
+    /// <summary>The recordings of one sentence in their order.</summary>
+    public static IReadOnlyList<string> Sentence(string language, int devices, bool returned)
     {
-        var parts = new List<string>();
-        if (!returned && devices > UplinkAbove) parts.Add(Uplink);
-        var n = Math.Min(devices, MaxNumber);
+        var n = Math.Clamp(devices, 1, MaxNumber);
+        var number = new List<int>();
         foreach (var unit in new[] { 1000, 100 })
         {
-            if (n < unit) continue;
-            if (n >= 2 * unit) parts.Add($"{n / unit}"); // "yüz", not "bir yüz"
-            parts.Add($"{unit}");
+            var count = n / unit;
             n %= unit;
+            if (count == 0) continue;
+            if (language == "ru") { number.Add(count * unit); continue; } // "двести" is one word
+            if (count > 1 || language == "en") number.Add(count); // "one hundred", but "yüz"
+            number.Add(unit);
         }
-        if (n >= 10) { parts.Add($"{n / 10 * 10}"); n %= 10; }
-        if (n > 0) parts.Add($"{n}");
-        parts.Add(returned ? Online : Offline);
-        return parts;
+        if (n >= (language == "az" ? 10 : 20)) { number.Add(n / 10 * 10); n %= 10; } // 11 to 19 are single words in English and Russian
+        if (n > 0) number.Add(n);
+
+        var end = returned ? Online : Offline;
+        if (language != "az") end += "-" + Form(language, Math.Min(devices, MaxNumber));
+        return [.. !returned && devices > UplinkAbove ? [Uplink] : Array.Empty<string>(), .. Numbers([.. number]), end];
     }
+
+    /// <summary>одно устройство, два устройства, пять устройств.</summary>
+    private static string Form(string language, int n) =>
+        language == "en" ? n == 1 ? "one" : "many"
+        : n % 100 is >= 11 and <= 14 ? "many"
+        : (n % 10) switch { 1 => "one", >= 2 and <= 4 => "few", _ => "many" };
 }

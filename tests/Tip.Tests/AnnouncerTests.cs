@@ -6,26 +6,37 @@ namespace Tip.Tests;
 public class AnnouncerTests
 {
     [Theory]
-    [InlineData(1, false, "1 device went offline.")]
-    [InlineData(2, false, "2 devices went offline.")]
-    [InlineData(3, false, "Uplink down. 3 devices went offline.")]
-    [InlineData(3, true, "3 devices back online.")]
-    public void English(int devices, bool returned, string text) => Assert.Equal(text, Announcer.English(devices, returned));
+    [InlineData("az", 1, false, "1 offline")]
+    [InlineData("az", 2, true, "2 online")]
+    [InlineData("az", 12, false, "uplink 10 2 offline")]
+    [InlineData("az", 100, false, "uplink 100 offline")]
+    [InlineData("az", 1245, false, "uplink 1000 2 100 40 5 offline")]
+    [InlineData("az", 99999, true, "9 1000 9 100 90 9 online")]
+    [InlineData("en", 1, false, "1 offline-one")]
+    [InlineData("en", 2, true, "2 online-many")]
+    [InlineData("en", 12, false, "uplink 12 offline-many")]
+    [InlineData("en", 21, false, "uplink 20 1 offline-many")]
+    [InlineData("en", 1100, true, "1 1000 1 100 online-many")]
+    [InlineData("ru", 1, false, "1 offline-one")]
+    [InlineData("ru", 2, false, "2 offline-few")]
+    [InlineData("ru", 5, false, "uplink 5 offline-many")]
+    [InlineData("ru", 11, true, "11 online-many")]
+    [InlineData("ru", 14, true, "14 online-many")]
+    [InlineData("ru", 20, true, "20 online-many")]
+    [InlineData("ru", 21, true, "20 1 online-one")]
+    [InlineData("ru", 112, true, "100 12 online-many")]
+    [InlineData("ru", 2523, false, "uplink 2000 500 20 3 offline-few")]
+    public void Sentences(string language, int devices, bool returned, string recordings) => Assert.Equal(recordings, string.Join(' ', Announcer.Sentence(language, devices, returned)));
 
     [Theory]
-    [InlineData(1, false, "1 offline")]
-    [InlineData(2, true, "2 online")]
-    [InlineData(12, false, "uplink 10 2 offline")]
-    [InlineData(100, false, "uplink 100 offline")]
-    [InlineData(1245, false, "uplink 1000 2 100 40 5 offline")]
-    [InlineData(99999, true, "9 1000 9 100 90 9 online")]
-    public void Azerbaijani(int devices, bool returned, string recordings) => Assert.Equal(recordings, string.Join(' ', Announcer.Azerbaijani(devices, returned)));
-
-    [Fact]
-    public void Every_sentence_uses_only_known_recordings()
+    [InlineData("az", 23)]
+    [InlineData("en", 34)]
+    [InlineData("ru", 52)]
+    public void Every_recording_is_known_and_used(string language, int count)
     {
-        Assert.Equal(23, Announcer.Recordings.Count);
-        for (var n = 1; n <= 9999; n++) Assert.Subset(Announcer.Recordings.ToHashSet(), Announcer.Azerbaijani(n, false).ToHashSet());
+        var used = Enumerable.Range(1, 9999).SelectMany(n => Announcer.Sentence(language, n, false).Concat(Announcer.Sentence(language, n, true))).ToHashSet();
+        Assert.Equal(count, Announcer.Recordings(language).Count);
+        Assert.Equal(Announcer.Recordings(language).Order(), used.Order());
     }
 
     [Fact]

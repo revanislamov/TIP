@@ -13,7 +13,7 @@ namespace Tip.App.Services;
 public sealed record PlatformServices(
     INeighborResolver Neighbors, IAlertSound Sound, IAutostart Autostart, ITerminalLauncher Terminal,
     IRemoteAccess Remote, INmapLocator Nmap, IPrivilegeChecker Privileges, IMotionPreference Motion,
-    ISpeech? Speech = null, IWinBox? WinBox = null);
+    IWinBox? WinBox = null);
 
 /// <summary>Owns the data and the background work. Has no user interface code.</summary>
 public sealed class TipSession : IAsyncDisposable

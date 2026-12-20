@@ -23,7 +23,7 @@ public static class TestApp
         .UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).WithInterFont();
 }
 
-internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart, ITerminalLauncher, IRemoteAccess, INmapLocator, IPrivilegeChecker, IMotionPreference, ISpeech, IWinBox
+internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart, ITerminalLauncher, IRemoteAccess, INmapLocator, IPrivilegeChecker, IMotionPreference, IWinBox
 {
     public readonly List<byte[]> Played = [];
     public bool IsSupported => true;
@@ -33,9 +33,7 @@ internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart,
     public bool IsElevated => false;
     public bool CanSendRawPackets => Raw;
     public bool Raw = true;
-    public readonly List<string> Spoken = [];
     public string Opened = "";
-    public void Speak(string text) => Spoken.Add(text);
     string? IWinBox.Find() => "winbox";
     public void Open(string path, string ip, string user) => Opened = $"{path} {ip} {user}";
     public bool AnimationsEnabled => false;
@@ -47,7 +45,7 @@ internal sealed class FakePlatform : INeighborResolver, IAlertSound, IAutostart,
     public void OpenSharedFolders(string ip) { }
     public string? NmapPath;
     public string? Find() => NmapPath;
-    public PlatformServices Services => new(this, this, this, this, this, this, this, this, this, this);
+    public PlatformServices Services => new(this, this, this, this, this, this, this, this, this);
 }
 
 internal sealed class FakeNetwork : IPinger, ILocalNetwork

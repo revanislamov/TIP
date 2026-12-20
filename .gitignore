@@ -16,3 +16,8 @@ obj/
 .vs/
 .vscode/
 *.db
+
+# Local notes and the workshop of the voice recordings
+/HANDOFF.md
+/ses/
+__pycache__/
