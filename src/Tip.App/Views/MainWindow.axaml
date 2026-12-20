@@ -47,6 +47,12 @@
                     <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
                   </StackPanel>
                 </DataTemplate>
+                <DataTemplate DataType="vm:NoteDialog">
+                  <StackPanel Spacing="10">
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Location}" /><TextBox Text="{Binding Location}" MaxLength="200" PlaceholderText="{DynamicResource Alert.Location}" AutomationProperties.Name="{DynamicResource Col.Location}" /></StackPanel>
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Note}" /><TextBox Text="{Binding Note}" MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxHeight="140" VerticalContentAlignment="Top" PlaceholderText="{DynamicResource Note.Example}" AutomationProperties.Name="{DynamicResource Col.Note}" /></StackPanel>
+                  </StackPanel>
+                </DataTemplate>
                 <DataTemplate DataType="vm:GroupDialog">
                   <StackPanel Spacing="10">
                     <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />

@@ -1,4 +1,4 @@
-<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Tip.App.Controls">
   <Style Selector="Window">
     <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
     <Setter Property="FontSize" Value="14" />
@@ -94,6 +94,14 @@
   <Style Selector="Border.tile.bad TextBlock, Border.tile.bad TextBlock.second"><Setter Property="Foreground" Value="{DynamicResource OnCard}" /></Style>
   <Style Selector="Ellipse.mark"><Setter Property="Fill" Value="{DynamicResource Good}" /></Style>
   <Style Selector="Path.mark"><Setter Property="Stroke" Value="{DynamicResource OnCard}" /></Style>
+  <Style Selector="Border.tile.muted"><Setter Property="BorderBrush" Value="{DynamicResource Line}" /></Style>
+  <Style Selector="Border.tile.muted TextBlock"><Setter Property="Foreground" Value="{DynamicResource Text2}" /></Style>
+  <Style Selector="Border.tile.muted Path.mark"><Setter Property="Stroke" Value="{DynamicResource Text2}" /></Style>
+  <Style Selector="Border.tile c|Icon"><Setter Property="TextElement.Foreground" Value="{DynamicResource Text2}" /></Style>
+  <!-- Text that is copied with a click. -->
+  <Style Selector="Button.copy"><Setter Property="Template"><ControlTemplate><ContentPresenter Background="Transparent" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" /></ControlTemplate></Setter><Setter Property="Foreground" Value="{DynamicResource Text}" /><Setter Property="Cursor" Value="Hand" /><Setter Property="FontFeatures" Value="tnum" /><Setter Property="ToolTip.Tip" Value="{DynamicResource Copy.Hint}" /></Style>
+  <Style Selector="Button.copy TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+  <Style Selector="Button.copy:pointerover TextBlock"><Setter Property="TextDecorations" Value="Underline" /></Style>
   <Style Selector="Border.tile.bad CheckBox:unchecked /template/ Border#NormalRectangle"><Setter Property="BorderBrush" Value="{DynamicResource OnCard}" /></Style>
   <Style Selector="CheckBox:checked /template/ Path#CheckGlyph, CheckBox:indeterminate /template/ Path#CheckGlyph"><Setter Property="Fill" Value="{DynamicResource OnAccent}" /></Style>
   <Style Selector="CheckBox.bare"><Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="0" /><Setter Property="VerticalAlignment" Value="Center" /></Style>

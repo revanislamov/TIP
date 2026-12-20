@@ -84,11 +84,13 @@ public sealed partial class MainViewModel : ObservableObject
         PageIndex = 1;
     }
 
+    /// <summary>Copies what was clicked, for example an address.</summary>
+    [RelayCommand]
     public async Task CopyAsync(string text)
     {
         if (text.Length == 0) { Say(L.T("Msg.NothingToCopy")); return; }
         await Ui.CopyAsync(text);
-        Say(L.T("Msg.Copied"));
+        Say(text.Length <= 60 && !text.Contains('\n') ? L.F("Msg.CopiedText", text) : L.T("Msg.Copied"));
     }
 
     public Task ExportCsvAsync(string name, IEnumerable<IReadOnlyList<string>> rows) =>

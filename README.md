@@ -25,13 +25,13 @@ TIP is a Windows tool that monitors devices by ping and shows which device a net
 
 You need Windows 10 (1809 or later) or Windows 11, 64-bit. You do not need to install .NET.
 
-- **Installer:** `TIP-Setup-1.3.0.exe`
-- **Portable:** extract `TIP-Portable-1.3.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
+- **Installer:** `TIP-Setup-1.4.0.exe`
+- **Portable:** extract `TIP-Portable-1.4.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
 
 The files are not signed, so Windows SmartScreen may show a warning. Compare the file with `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.3.0.exe
+Get-FileHash .\TIP-Setup-1.4.0.exe
 ```
 
 ## Find a cable
@@ -40,6 +40,8 @@ Get-FileHash .\TIP-Setup-1.3.0.exe
 2. Open **Cable** and start cable mode.
 3. Unplug the cable. After about 3 seconds an alert shows the device that dropped.
 4. Type where the cable is, for example "Port 12". TIP remembers it.
+
+A click on a tile copies the IP. With a right click you can write a note, for example "AP on floor 2", or ignore a device that often disconnects: it stays in the list but makes no alert.
 
 ![Cable alert](docs/images/cable.png)
 

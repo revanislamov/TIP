@@ -12,6 +12,8 @@ public sealed record Device
     /// <summary>What the device says about itself, for example brand and model.</summary>
     public string Model { get; init; } = "";
     public DeviceKind Kind { get; init; }
+    /// <summary>No alert in cable mode when it disconnects. It is still checked and its outages are in the history.</summary>
+    public bool Ignored { get; init; }
 }
 
 /// <summary>The names are stored in the database and in backups.</summary>

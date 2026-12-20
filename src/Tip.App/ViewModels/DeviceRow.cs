@@ -28,6 +28,13 @@ public sealed class DeviceRow : CheckRow
     public string Title => Device.Name.Length > 0 ? Device.Name : Device.Ip;
     public string Group => Device.Group;
     public string Note => Device.Note;
+    /// <summary>Where the cable goes and the note, in one line.</summary>
+    public string Remark => string.Join(" · ", new[] { Device.Location, Device.Note }.Where(t => t.Length > 0)).ReplaceLineEndings(" ");
+    public bool HasRemark => Remark.Length > 0;
+    public bool IsIgnored => Device.Ignored;
+    /// <summary>Offline and not ignored, so it is shown in red.</summary>
+    public bool IsAlarm => IsOffline && !IsIgnored;
+    public string IgnoreText => L.T(IsIgnored ? "Menu.Unignore" : "Menu.Ignore");
     public string Mac => Device.Mac;
     public string MacText => Device.Mac.Length > 0 ? Device.Mac : L.T("Mac.None");
     public string Vendor { get; private set; } = "";
@@ -91,6 +98,7 @@ public sealed class DeviceRow : CheckRow
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(IsOnline));
         OnPropertyChanged(nameof(IsOffline));
+        OnPropertyChanged(nameof(IsAlarm));
         OnPropertyChanged(nameof(IsWaiting));
         OnPropertyChanged(nameof(TileText));
         return true;

@@ -136,7 +136,7 @@ internal sealed class TestHost : IAsyncDisposable
         new() { Ip = "192.0.2.1", Name = "Router", Group = "Server otağı", Location = "Rack A, port 1" },
         new() { Ip = "192.0.2.2", Name = "Əsas switch", Group = "Server otağı", Location = "Rack A, port 2" },
         new() { Ip = "192.0.2.10", Name = "Printer, 1-ci mərtəbə", Group = "Ofis", Location = "Port 12", Note = "Kartric hər ay dəyişir" },
-        new() { Ip = "192.0.2.11", Name = "Kassa", Group = "Ofis" },
+        new() { Ip = "192.0.2.11", Name = "Kassa", Group = "Ofis", Note = "Reception AP" },
         new() { Ip = "192.0.2.20", Name = "Kamera, giriş", Group = "Kameralar", Location = "PoE switch, port 3" },
         new() { Ip = "192.0.2.21", Name = "Kamera, anbar", Group = "Kameralar" },
         new() { Ip = "192.0.2.30" },

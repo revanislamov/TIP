@@ -31,6 +31,7 @@ public sealed partial class DevicesViewModel : ObservableObject
         Changed();
     }
 
+    public MainViewModel Main => _main;
     public ObservableCollection<DeviceRow> Rows { get; }
     public DataGridCollectionView View { get; }
     public CheckGroup Checks { get; }
@@ -170,6 +171,18 @@ public sealed partial class DevicesViewModel : ObservableObject
     [RelayCommand] private Task Copy() => _main.CopyAsync(string.Join(Environment.NewLine, Targets.Select(r => r.Ip)));
     [RelayCommand] private Task CopyMac() => _main.CopyAsync(string.Join(Environment.NewLine, Targets.Select(r => r.Mac).Where(m => m.Length > 0)));
     [RelayCommand] private Task CopyRows() => _main.CopyAsync(Describe.Table(Targets.Select(r => new[] { r.Ip, r.Name, r.Mac, r.Product, r.Group, r.Location })));
+
+    [RelayCommand]
+    private void Ignore()
+    {
+        var rows = Targets;
+        if (rows.Count > 0) SetIgnored(rows, !(Selected ?? rows[0]).IsIgnored);
+    }
+
+    public void SetIgnored(IEnumerable<DeviceRow> rows, bool ignored)
+    {
+        foreach (var r in rows) if (r.IsIgnored != ignored) r.Save(r.Device with { Ignored = ignored });
+    }
 
     [RelayCommand]
     private void SetGroup()

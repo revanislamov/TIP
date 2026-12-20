@@ -36,6 +36,7 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 - `MonitorService` pings from a background loop and collects changes. The UI takes them with `TakeUpdates()` four times a second, so the number of pings does not load the UI thread.
 - A device is offline after 2 missed pings in a row. The outage starts at the first miss.
 - `CableWatcher` joins drops within 2 seconds into one alert (a switch). A device that comes back and drops again within 15 seconds reuses its card.
+- `Device.Ignored` keeps a device out of `CableWatcher`, so it makes no alert or sound; `DeviceRow.IsAlarm` decides about red. Its outages still go to the history.
 - When the computer's own cable or Wi-Fi is cut, devices are not marked offline, including devices behind a router (`ILocalNetwork.HasGateway`). Pings that were in flight during sleep are ignored.
 - Spoken alerts are recordings in `src/Tip.App/Assets/Voice/<az|en|ru>` (names: `Announcer.Recordings`; WAV, PCM 16 bit, one channel, 24000 Hz). `Announcer.Sentence` chooses them by the grammar of the language and `Wave.Join` puts them together, so a platform only plays a WAV. When one is missing, a tone is played. `tools/import-voice.py` holds the words and cuts one long recording into the files.
 - `DeviceIdentifier` collects evidence from a device; `Discovery` holds the search protocols of the makers (SADP, Dahua, Ubiquiti, MNDP, ONVIF) and SNMP; `Models` recognises product codes; `Fingerprint` decides. Only `DeviceIdentifier` has network code.

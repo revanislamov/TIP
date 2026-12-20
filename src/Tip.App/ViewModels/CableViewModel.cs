@@ -52,6 +52,8 @@ public sealed partial class AlertViewModel(CableAlert alert, CableViewModel owne
     }
 
     [RelayCommand] private void Close() => owner.Open.Remove(this);
+    /// <summary>The device leaves this alert and makes no new ones.</summary>
+    [RelayCommand] private void Ignore(DeviceRow row) => owner.SetIgnored(row, true);
 }
 
 public sealed partial class CableViewModel : ObservableObject
@@ -73,10 +75,13 @@ public sealed partial class CableViewModel : ObservableObject
     /// <summary>Cards on the screen, newest first.</summary>
     public ObservableCollection<AlertViewModel> Open { get; } = [];
     public ObservableCollection<AlertViewModel> Recent { get; } = [];
+    public MainViewModel Main => _main;
     public bool HasRecent => Recent.Count > 0;
     public LayoutChoice Layout { get; }
     public ObservableCollection<DeviceRow> Devices => _main.Devices.Rows;
 
+    /// <summary>The tile that was clicked last; the menu works on it.</summary>
+    [ObservableProperty] public partial DeviceRow? Selected { get; set; }
     [ObservableProperty] public partial bool IsOn { get; set; }
     public string Heading => L.T(IsOn ? "Cable.On" : "Cable.Off");
     public string Hint => _main.Devices is not { Rows.Count: > 0 } d ? L.T("Cable.NoDevices") : IsOn ? L.F("Cable.OnHint", d.Rows.Count) : L.T("Cable.OffHint");
@@ -95,6 +100,17 @@ public sealed partial class CableViewModel : ObservableObject
     }
 
     [RelayCommand] private void CloseAll() => Open.Clear();
+    [RelayCommand] private Task CopyIp() => Selected is { } r ? _main.CopyAsync(r.Ip) : Task.CompletedTask;
+    [RelayCommand] private Task CopyMac() => Selected is { } r ? _main.CopyAsync(r.Mac) : Task.CompletedTask;
+    [RelayCommand] private void EditNote() { if (Selected is { } r) _main.Dialog = new NoteDialog(_main, r); }
+    [RelayCommand] private void Edit() { if (Selected is { } r) _main.Dialog = new DeviceDialog(_main, r); }
+    [RelayCommand] private void Ignore() { if (Selected is { } r) SetIgnored(r, !r.IsIgnored); }
+
+    public void SetIgnored(DeviceRow row, bool ignored)
+    {
+        _main.Devices.SetIgnored([row], ignored);
+        _main.Say(L.F(ignored ? "Msg.Ignored" : "Msg.Unignored", row.Title));
+    }
 
     public void Tick(DateTimeOffset now)
     {
@@ -106,7 +122,7 @@ public sealed partial class CableViewModel : ObservableObject
                 if (vm is not null) { Open.Remove(vm); Recent.Remove(vm); }
                 continue;
             }
-            var wasResolved = vm?.IsResolved ?? true;
+            var (isNew, wasResolved) = (vm is null, vm?.IsResolved ?? true);
             if (vm is null)
             {
                 vm = new AlertViewModel(a, this, _main.Devices.Find);
@@ -117,7 +133,7 @@ public sealed partial class CableViewModel : ObservableObject
             else vm.Apply(a, now);
             if (!IsOn) continue; // the list is still updated, so a cable that is plugged in later does not stay red
             if (wasResolved && !Open.Contains(vm)) Open.Insert(0, vm);
-            if (a.IsResolved) Announce(a.Members.Count, true);
+            if (a.IsResolved) { if (isNew || !wasResolved) Announce(a.Members.Count, true); } // not again when a device was ignored or deleted
             else if (wasResolved) { vm.Announced = vm.Away; Announce(vm.Away, false); }
         }
         foreach (var r in Recent) if (!r.IsResolved) r.Tick(now);

@@ -17,7 +17,7 @@ public sealed class FitPanel : Panel
     public static readonly StyledProperty<double> LargeFontProperty = AvaloniaProperty.Register<FitPanel, double>(nameof(LargeFont), 14);
     public static readonly StyledProperty<double> SmallFontProperty = AvaloniaProperty.Register<FitPanel, double>(nameof(SmallFont), 12);
 
-    /// <summary>A tile has room for three lines of text.</summary>
+    /// <summary>A tile has room for four lines of text.</summary>
     public static readonly StyledProperty<bool> IsRoomyProperty = AvaloniaProperty.Register<FitPanel, bool>(nameof(IsRoomy), true);
 
     static FitPanel() => AffectsMeasure<FitPanel>(ColumnsProperty);
@@ -71,7 +71,7 @@ public sealed class FitPanel : Panel
         var rows = Columns > 0 ? Columns : (count + _columns - 1) / _columns;
         // Rounded down, so that no scroll bar appears because of half a pixel.
         _tile = new Size(Math.Floor(width / _columns), Math.Max(MinHeight0, Math.Floor(height / rows)));
-        var font = Math.Clamp(Math.Min(_tile.Height * 0.2, _tile.Width * 0.09), 13, 34);
+        var font = Math.Clamp(Math.Min(_tile.Height * 0.17, _tile.Width * 0.09), 13, 34);
         (LargeFont, SmallFont) = (Math.Round(font), Math.Max(11, Math.Round(font * 0.78)));
         IsRoomy = _tile.Height >= 84;
         foreach (var c in Children) c.Measure(_tile);

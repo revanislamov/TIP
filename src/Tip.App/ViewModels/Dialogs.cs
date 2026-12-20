@@ -63,6 +63,7 @@ public sealed partial class DeviceDialog : DialogViewModel
             Id = _row?.Id ?? 0, Ip = ip, Name = Name.Trim(), Group = (Group ?? "").Trim(), Note = Note.Trim(), Location = Location.Trim(),
             Mac = _row?.Ip == ip ? Mac : "", // another address is another device until its MAC is learned
             Model = Model.Trim(), Kind = _row?.Ip == ip ? _row.Device.Kind : DeviceKind.Unknown,
+            Ignored = _row?.IsIgnored == true,
         };
         try
         {
@@ -70,6 +71,22 @@ public sealed partial class DeviceDialog : DialogViewModel
             return true;
         }
         catch (DuplicateIpException) { Error = L.T("Dialog.DuplicateIp"); return false; }
+    }
+}
+
+/// <summary>Writes where a cable goes and what is there.</summary>
+public sealed partial class NoteDialog(MainViewModel main, DeviceRow row) : DialogViewModel(main)
+{
+    [ObservableProperty] public partial string Location { get; set; } = row.Location;
+    [ObservableProperty] public partial string Note { get; set; } = row.Note;
+    public override string Title => L.F("Note.Title", row.Title);
+    public override string AcceptText => L.T("Dialog.Save");
+
+    protected override bool Accept()
+    {
+        row.Save(row.Device with { Location = (Location ?? "").Trim(), Note = (Note ?? "").Trim() });
+        Main.Devices.Changed();
+        return true;
     }
 }
 

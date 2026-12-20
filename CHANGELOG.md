@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- Ignore a device in cable mode: no alert, no sound and no red tile. The tile shows that it is ignored, and the history goes on. Right click on a tile, or use the button on the alert
+- Write the cable location and a note with a right click; the tile and the alert show them
+- Click to copy: a tile in cable mode, the addresses in the side panel and on alerts
+- Fixed: deleting a device from a finished alert could announce its return again
+- The database is upgraded to version 3; a copy of the old file stays next to it as `tip.db.v2.bak`
+
 ## 1.3.0
 
 - Spoken alerts in Azerbaijani, English and Russian from recordings with a natural voice. They sound the same on every computer and need no voice of Windows

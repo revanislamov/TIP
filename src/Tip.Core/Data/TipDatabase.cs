@@ -8,7 +8,7 @@ public sealed class NewerDataException() : Exception("The data was created by a 
 /// <summary>Local SQLite storage. Safe to call from several threads.</summary>
 public sealed class TipDatabase : IDisposable
 {
-    private const int SchemaVersion = 2;
+    private const int SchemaVersion = 3;
     private const int ConstraintError = 19;
     private readonly Lock _lock = new();
     private readonly SqliteConnection _db;
@@ -59,6 +59,7 @@ public sealed class TipDatabase : IDisposable
                 ALTER TABLE devices ADD COLUMN model TEXT NOT NULL DEFAULT '';
                 ALTER TABLE devices ADD COLUMN kind TEXT NOT NULL DEFAULT '';
                 """, tx);
+        if (from < 3) Execute("ALTER TABLE devices ADD COLUMN ignored INTEGER NOT NULL DEFAULT 0", tx);
         Execute($"PRAGMA user_version={SchemaVersion}", tx);
         tx.Commit();
     }
@@ -88,7 +89,7 @@ public sealed class TipDatabase : IDisposable
     {
         lock (_lock)
         {
-            using var c = Command("SELECT id,ip,name,grp,note,location,mac,model,kind FROM devices ORDER BY id", null, []);
+            using var c = Command("SELECT id,ip,name,grp,note,location,mac,model,kind,ignored FROM devices ORDER BY id", null, []);
             using var r = c.ExecuteReader();
             var list = new List<Device>();
             while (r.Read())
@@ -97,21 +98,22 @@ public sealed class TipDatabase : IDisposable
                     Id = r.GetInt64(0), Ip = r.GetString(1), Name = r.GetString(2), Group = r.GetString(3),
                     Note = r.GetString(4), Location = r.GetString(5), Mac = r.GetString(6),
                     Model = r.GetString(7), Kind = Enum.TryParse<DeviceKind>(r.GetString(8), out var kind) ? kind : DeviceKind.Unknown,
+                    Ignored = r.GetInt64(9) != 0,
                 });
             return list;
         }
     }
 
     private static (string, object?)[] Args(Device d) =>
-        [("$id", d.Id), ("$ip", d.Ip), ("$name", d.Name), ("$grp", d.Group), ("$note", d.Note), ("$loc", d.Location), ("$mac", d.Mac), ("$model", d.Model), ("$kind", d.Kind == DeviceKind.Unknown ? "" : d.Kind.ToString())];
+        [("$id", d.Id), ("$ip", d.Ip), ("$name", d.Name), ("$grp", d.Group), ("$note", d.Note), ("$loc", d.Location), ("$mac", d.Mac), ("$model", d.Model), ("$kind", d.Kind == DeviceKind.Unknown ? "" : d.Kind.ToString()), ("$ignored", d.Ignored ? 1 : 0)];
 
     private Device Insert(Device d, SqliteTransaction? tx) => d with
     {
-        Id = (long)Scalar("INSERT INTO devices(ip,name,grp,note,location,mac,model,kind) VALUES($ip,$name,$grp,$note,$loc,$mac,$model,$kind) RETURNING id", tx, Args(d)[1..])!,
+        Id = (long)Scalar("INSERT INTO devices(ip,name,grp,note,location,mac,model,kind,ignored) VALUES($ip,$name,$grp,$note,$loc,$mac,$model,$kind,$ignored) RETURNING id", tx, Args(d)[1..])!,
     };
 
     private void Update(Device d, SqliteTransaction? tx) =>
-        Execute("UPDATE devices SET ip=$ip,name=$name,grp=$grp,note=$note,location=$loc,mac=$mac,model=$model,kind=$kind WHERE id=$id", tx, Args(d));
+        Execute("UPDATE devices SET ip=$ip,name=$name,grp=$grp,note=$note,location=$loc,mac=$mac,model=$model,kind=$kind,ignored=$ignored WHERE id=$id", tx, Args(d));
 
     public Device AddDevice(Device d)
     {

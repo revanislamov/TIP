@@ -73,6 +73,7 @@ public sealed class DataTests : IDisposable
         Assert.Equal(("Kassa", "Port 4", "", DeviceKind.Unknown), (d.Name, d.Location, d.Model, d.Kind));
         db.UpdateDevice(d with { Model = "Example", Kind = DeviceKind.Router });
         Assert.Equal(("Example", DeviceKind.Router), (db.GetDevices()[0].Model, db.GetDevices()[0].Kind));
+        Assert.False(db.GetDevices()[0].Ignored);
         Assert.True(File.Exists(DbPath + ".v1.bak"));
     }
 
@@ -125,7 +126,7 @@ public sealed class DataTests : IDisposable
     public void Backup_round_trip_merges_by_ip()
     {
         using var a = new TipDatabase(DbPath);
-        a.AddDevice(new Device { Ip = "192.0.2.5", Name = "A" });
+        a.AddDevice(new Device { Ip = "192.0.2.5", Name = "A", Ignored = true });
         a.SetSetting("theme", "dark");
         using var s = new MemoryStream();
         Backup.Export(a, s);
@@ -135,6 +136,7 @@ public sealed class DataTests : IDisposable
         b.AddDevice(new Device { Ip = "192.0.2.6", Name = "stay" });
         Backup.Import(b, s);
         Assert.Equal(["A", "stay"], b.GetDevices().Select(d => d.Name));
+        Assert.Equal([true, false], b.GetDevices().Select(d => d.Ignored));
         Assert.Equal("dark", b.GetSetting("theme"));
     }
 

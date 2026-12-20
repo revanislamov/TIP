@@ -25,13 +25,13 @@ TIP cihazları ping ilə izləyən və şəbəkə kabelinin hansı cihaza getdiy
 
 64 bitlik Windows 10 (1809 və sonrası) və ya Windows 11 lazımdır. .NET quraşdırmaq lazım deyil.
 
-- **Quraşdırıcı:** `TIP-Setup-1.3.0.exe`
-- **Quraşdırmasız:** `TIP-Portable-1.3.0.zip` faylını açın və `TIP.exe`-ni işə salın. İstehsalçı bazasını Ayarlardan yükləyin.
+- **Quraşdırıcı:** `TIP-Setup-1.4.0.exe`
+- **Quraşdırmasız:** `TIP-Portable-1.4.0.zip` faylını açın və `TIP.exe`-ni işə salın. İstehsalçı bazasını Ayarlardan yükləyin.
 
 Fayllar rəqəmsal imzalanmayıb, ona görə Windows SmartScreen xəbərdarlıq göstərə bilər. Faylı `SHA256SUMS.txt` ilə tutuşdurun:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.3.0.exe
+Get-FileHash .\TIP-Setup-1.4.0.exe
 ```
 
 ## Kabeli tapmaq
@@ -40,6 +40,8 @@ Get-FileHash .\TIP-Setup-1.3.0.exe
 2. **Kabel** bölməsini açın və kabel rejimini başladın.
 3. Kabeli çıxarın. Təxminən 3 saniyəyə ayrılan cihaz ekranda görünəcək.
 4. Kabelin yerini yazın, məsələn, "Port 12". TIP onu yadda saxlayır.
+
+Plitəyə klik IP-ni kopyalayır. Sağ kliklə qeyd yaza bilərsiniz, məsələn, "2-ci mərtəbədəki AP", və ya tez-tez ayrılan cihazı ignor edə bilərsiniz: siyahıda qalır, amma xəbərdarlıq vermir.
 
 ![Kabel xəbərdarlığı](docs/images/cable-az.png)
 

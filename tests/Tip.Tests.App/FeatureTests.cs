@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Tip.App.Controls;
@@ -132,6 +134,88 @@ public class FeatureTests
         await h.Until(() => h.Platform.Played.LastOrDefault() is { } last && last.SequenceEqual(expected));
         Assert.InRange(h.Platform.Played.Count, 1, 2); // the first one can come before the last device is missed
         Assert.Equal(L.F("Alert.Uplink", 5), h.Main.Cable.Open[0].Heading);
+    }
+
+    private static DeviceRow Row(TestHost h, string ip) => h.Main.Devices.Rows.Single(r => r.Ip == ip);
+
+    [AvaloniaFact]
+    public async Task Ignored_device_makes_no_alert_but_stays_in_the_history()
+    {
+        await using var h = await CableAsync();
+        var row = Row(h, "192.0.2.11");
+        h.Main.Cable.Selected = row;
+        h.Main.Cable.IgnoreCommand.Execute(null);
+        h.Network.Down["192.0.2.11"] = true;
+        await h.Until(() => row.IsOffline && h.Session.Db.GetEvents(9).Count == 1);
+        h.Network.Down["192.0.2.20"] = true; // another device still makes its alert, and alone
+        await h.Until(() => h.Main.Cable.Open.Count == 1);
+        Assert.Equal("192.0.2.20", Assert.Single(h.Main.Cable.Open[0].Members).Ip);
+        Assert.Equal([Voice.Sentence("az", 1, false)!], h.Platform.Played);
+        Assert.False(row.IsAlarm);
+        Assert.Equal(1, h.Session.OngoingOutages);
+        Assert.True(h.Session.Db.GetDevices().Single(d => d.Ip == "192.0.2.11").Ignored);
+
+        h.Main.Cable.IgnoreCommand.Execute(null);
+        Assert.True(row.IsAlarm);
+        h.Network.Down.TryRemove("192.0.2.11", out _);
+        await h.Until(() => row.IsOnline);
+        h.Network.Down["192.0.2.11"] = true;
+        await h.Until(() => h.Main.Cable.Open.Any(a => a.Members.Contains(row)));
+    }
+
+    [AvaloniaFact]
+    public async Task Ignoring_on_an_open_alert_takes_the_device_out_without_a_sound()
+    {
+        await using var h = await CableAsync();
+        foreach (var ip in new[] { "192.0.2.11", "192.0.2.20" }) h.Network.Down[ip] = true;
+        await h.Until(() => h.Main.Cable.Open.Count == 1 && h.Main.Cable.Open[0].Members.Count == 2);
+        var (alert, sounds) = (h.Main.Cable.Open[0], h.Platform.Played.Count);
+        alert.IgnoreCommand.Execute(Row(h, "192.0.2.11"));
+        await h.Until(() => alert.Members.Count == 1);
+        alert.IgnoreCommand.Execute(Row(h, "192.0.2.20"));
+        await h.Until(() => h.Main.Cable.Open.Count == 0 && h.Main.Cable.Recent.Count == 0);
+        Assert.Equal(sounds, h.Platform.Played.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task Note_is_saved_and_editing_keeps_the_ignored_mark()
+    {
+        await using var h = new TestHost(TestHost.Sample);
+        var row = h.Main.Cable.Selected = Row(h, "192.0.2.11");
+        h.Main.Cable.IgnoreCommand.Execute(null);
+        h.Main.Cable.EditNoteCommand.Execute(null);
+        var note = Assert.IsType<NoteDialog>(h.Main.Dialog);
+        (note.Location, note.Note) = (" Port 12 ", "AP\r\nreception");
+        note.OkCommand.Execute(null);
+        Assert.Null(h.Main.Dialog);
+        Assert.Equal("Port 12 · AP reception", row.Remark);
+        h.Main.Cable.EditCommand.Execute(null);
+        h.Main.Dialog!.OkCommand.Execute(null);
+        Assert.True(h.Session.Db.GetDevices().Single(d => d.Ip == "192.0.2.11") is { Ignored: true, Location: "Port 12" });
+    }
+
+    [AvaloniaFact]
+    public async Task Click_on_a_cable_tile_copies_the_address()
+    {
+        await using var h = new TestHost(TestHost.Sample);
+        var w = h.Show();
+        h.Main.PageIndex = 2;
+        Dispatcher.UIThread.RunJobs();
+        w.CaptureRenderedFrame();
+        var tile = w.GetVisualDescendants().OfType<ListBoxItem>().Single(i => i.DataContext is DeviceRow { Ip: "192.0.2.11" });
+        var at = tile.TranslatePoint(new Point(40, 30), w)!.Value;
+        w.MouseDown(at, MouseButton.Right);
+        w.MouseUp(at, MouseButton.Right);
+        Assert.Equal("", h.Ui.Copied);
+        Assert.Equal("192.0.2.11", h.Main.Cable.Selected?.Ip);
+        tile.ContextMenu?.Close();
+        w.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        w.MouseDown(at, MouseButton.Left);
+        w.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("192.0.2.11", h.Ui.Copied);
+        Assert.Equal(L.F("Msg.CopiedText", "192.0.2.11"), h.Main.Notice);
+        w.Close();
     }
 
     [AvaloniaFact]

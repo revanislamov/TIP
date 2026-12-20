@@ -91,6 +91,12 @@ public class ScreenTests
         h.Main.Scan.Router.Section = 2;
         Shoot(w, name + "-router-ports");
         h.Main.PageIndex = 2;
+        h.Main.Cable.Selected = h.Main.Devices.Rows[3];
+        h.Main.Cable.EditNoteCommand.Execute(null);
+        Shoot(w, name + "-note");
+        h.Main.Dialog!.Cancel();
+        h.Main.Cable.Selected = null;
+        h.Main.Devices.SetIgnored([h.Main.Devices.Rows[3], h.Main.Devices.Rows[6]], true); // one online, one offline
         Shoot(w, name + "-cable");
         h.Main.PageIndex = 3;
         h.Main.Tick();
@@ -117,6 +123,7 @@ public class ScreenTests
         h.Main.Cable.ToggleCommand.Execute(null);
         await h.Until(() => h.Main.Devices.OnlineCount == 57 && h.Main.Devices.OfflineCount == 3);
         h.Main.PageIndex = 2;
+        h.Main.Devices.SetIgnored(h.Main.Devices.Rows.Take(5), true);
         Shoot(w, "many-cable");
         h.Main.PageIndex = 0;
         h.Main.Devices.Layout.Index = 1;

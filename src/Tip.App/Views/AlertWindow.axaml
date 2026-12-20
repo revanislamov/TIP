@@ -7,6 +7,7 @@
     <Style Selector="Border.card.good"><Setter Property="Background" Value="{DynamicResource CardGood}" /></Style>
     <Style Selector="Window.motion Border.card"><Setter Property="Transitions"><Transitions><BrushTransition Property="Background" Duration="0:0:0.2" /></Transitions></Setter></Style>
     <Style Selector="Border.card TextBlock.oncard"><Setter Property="Foreground" Value="{DynamicResource OnCard}" /></Style>
+    <Style Selector="Button.copy"><Setter Property="Foreground" Value="{DynamicResource OnCard}" /></Style>
     <Style Selector="Button.oncard"><Setter Property="CornerRadius" Value="6" /></Style>
     <Style Selector="Button.oncard /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{DynamicResource OnCard}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="Foreground" Value="{DynamicResource OnCard}" />
@@ -17,7 +18,10 @@
     <Style Selector="TextBox.oncard:pointerover /template/ Border#PART_BorderElement, TextBox.oncard:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource OnCard}" /><Setter Property="BorderBrush" Value="{DynamicResource OnCardText}" /></Style>
   </Window.Styles>
   <DockPanel>
-    <Button DockPanel.Dock="Bottom" Classes="plain" Content="{DynamicResource Alert.CloseAll}" Command="{Binding CloseAllCommand}" HorizontalAlignment="Right" Margin="12,0,12,12" />
+    <DockPanel DockPanel.Dock="Bottom" Margin="12,0,12,12">
+      <Button DockPanel.Dock="Right" Classes="plain" Content="{DynamicResource Alert.CloseAll}" Command="{Binding CloseAllCommand}" />
+      <TextBlock Text="{Binding Main.Notice}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+    </DockPanel>
     <ScrollViewer>
       <ItemsControl ItemsSource="{Binding Open}" Margin="12,12,12,4">
         <ItemsControl.ItemTemplate>
@@ -30,18 +34,20 @@
                 </Grid>
                 <StackPanel IsVisible="{Binding !IsSwitch}">
                   <TextBlock Classes="oncard" Text="{Binding Title}" FontSize="38" FontWeight="Bold" TextWrapping="Wrap" />
-                  <TextBlock Classes="oncard num" Text="{Binding Ip}" FontSize="20" />
+                  <Button Classes="copy" Content="{Binding Ip}" FontSize="20" Command="{Binding $parent[Window].((vm:CableViewModel)DataContext).Main.CopyCommand}" CommandParameter="{Binding Ip}" />
                 </StackPanel>
                 <TextBlock Classes="oncard num" Text="{Binding DurationText}" FontSize="16" />
                 <ItemsControl ItemsSource="{Binding Members}" Margin="0,8,0,0">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="vm:DeviceRow">
-                      <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+                      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,6">
                         <StackPanel Width="190" IsVisible="{Binding $parent[ItemsControl].((vm:AlertViewModel)DataContext).IsSwitch}" VerticalAlignment="Center">
                           <TextBlock Classes="oncard" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Classes="oncard num" Text="{Binding Ip}" FontSize="13" />
+                          <Button Classes="copy" Content="{Binding Ip}" FontSize="13" Command="{Binding $parent[Window].((vm:CableViewModel)DataContext).Main.CopyCommand}" CommandParameter="{Binding Ip}" />
                         </StackPanel>
                         <ThemeVariantScope Grid.Column="1" RequestedThemeVariant="Light"><TextBox Classes="oncard" Text="{Binding Location}" MaxLength="200" PlaceholderText="{DynamicResource Alert.Location}" AutomationProperties.Name="{DynamicResource Col.Location}" /></ThemeVariantScope>
+                        <Button Grid.Column="2" Classes="oncard" Margin="8,0,0,0" Height="40" VerticalContentAlignment="Center" Content="{DynamicResource Menu.Ignore}" ToolTip.Tip="{DynamicResource Ignored.Hint}" Command="{Binding $parent[ItemsControl].((vm:AlertViewModel)DataContext).IgnoreCommand}" CommandParameter="{Binding}" />
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="oncard" Text="{Binding Note}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

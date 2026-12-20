@@ -62,8 +62,8 @@ public sealed class TipSession : IAsyncDisposable
     public ConcurrentQueue<(long Id, string Mac)> MacUpdates { get; } = new();
     /// <summary>Changes whenever the event history changes.</summary>
     public int HistoryVersion => Volatile.Read(ref _historyVersion);
-    /// <summary>Monitored devices that dropped and have not returned.</summary>
-    public int OngoingOutages => _openEvents.Count;
+    /// <summary>Monitored devices that dropped and have not returned, without the ignored ones.</summary>
+    public int OngoingOutages => _openEvents.Count(e => !(_devices.TryGetValue(e.Key, out var d) && d.Ignored));
 
     public string VendorPath => Path.Combine(Folder, VendorFile.FileName);
 
@@ -75,7 +75,7 @@ public sealed class TipSession : IAsyncDisposable
     private void OnDropped(long id, DateTimeOffset droppedAt, DateTimeOffset now)
     {
         if (!_devices.TryGetValue(id, out var device)) return;
-        var alert = Monitor.CableMode ? Watcher.Dropped(id, droppedAt, now) : null;
+        var alert = Monitor.CableMode && !device.Ignored ? Watcher.Dropped(id, droppedAt, now) : null;
         _openEvents[id] = 0;
         _writes.Writer.TryWrite(() =>
         {
@@ -114,7 +114,7 @@ public sealed class TipSession : IAsyncDisposable
     {
         Db.UpdateDevice(d);
         var ipChanged = _devices.TryGetValue(d.Id, out var old) && old.Ip != d.Ip;
-        _devices[d.Id] = d;
+        Keep(d);
         if (!ipChanged) return;
         Forget(d.Id);
         Monitor.SetDevices(_devices.Values);
@@ -142,8 +142,14 @@ public sealed class TipSession : IAsyncDisposable
     /// <summary>Reads the devices again after an import.</summary>
     public void Reload()
     {
-        foreach (var d in Db.GetDevices()) _devices[d.Id] = d;
+        foreach (var d in Db.GetDevices()) Keep(d);
         Monitor.SetDevices(_devices.Values);
+    }
+
+    private void Keep(Device d)
+    {
+        _devices[d.Id] = d;
+        if (d.Ignored) Watcher.Forget(d.Id); // takes it out of an alert that is open now
     }
 
     public void Log(Exception e)

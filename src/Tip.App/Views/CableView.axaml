@@ -1,6 +1,14 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Tip.App.ViewModels" xmlns:v="using:Tip.App.Views" x:Class="Tip.App.Views.CableView" x:DataType="vm:CableViewModel">
   <UserControl.Resources>
+    <ContextMenu x:Key="TileMenu" x:DataType="vm:CableViewModel">
+      <MenuItem Header="{DynamicResource Menu.CopyIp}" Command="{Binding CopyIpCommand}" InputGesture="Ctrl+C" />
+      <MenuItem Header="{DynamicResource Menu.CopyMac}" Command="{Binding CopyMacCommand}" />
+      <Separator />
+      <MenuItem Header="{DynamicResource Menu.Note}" Command="{Binding EditNoteCommand}" />
+      <MenuItem Header="{Binding Selected.IgnoreText}" Command="{Binding IgnoreCommand}" />
+      <MenuItem Header="{DynamicResource Menu.Edit}" Command="{Binding EditCommand}" />
+    </ContextMenu>
     <DataTemplate x:Key="RecentRow" DataType="vm:AlertViewModel">
       <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
         <Grid ColumnDefinitions="14,*" ColumnSpacing="8">
@@ -9,7 +17,8 @@
             <Path Data="M1 1L9 9M9 1L1 9" Stroke="{DynamicResource Bad}" StrokeThickness="2" StrokeLineCap="Round" IsVisible="{Binding !IsResolved}" />
           </Panel>
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsSwitch}" />
+            <Button Classes="copy" Content="{Binding Title}" FontWeight="SemiBold" IsVisible="{Binding !IsSwitch}" Command="{Binding $parent[UserControl].((vm:CableViewModel)DataContext).Main.CopyCommand}" CommandParameter="{Binding Ip}" />
             <TextBlock Text="{Binding Heading}" TextWrapping="Wrap" />
             <TextBlock Classes="soft num" Text="{Binding DurationText}" TextWrapping="Wrap" />
             <TextBlock Classes="soft num" Text="{Binding TimeText}" />
@@ -28,7 +37,7 @@
       <Button Grid.Column="2" Classes.primary="{Binding !IsOn}" Classes.plain="{Binding IsOn}" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}" Height="42" VerticalAlignment="Center" />
     </Grid>
     <Grid ColumnDefinitions="*,Auto">
-      <v:DeviceWall ItemsSource="{Binding Devices}" Tag="{Binding Layout.Columns}" IsVisible="{Binding Layout.IsTiles}" Margin="0,0,0,16" AutomationProperties.Name="{DynamicResource Nav.Devices}" />
+      <v:DeviceWall x:Name="Wall" ItemsSource="{Binding Devices}" SelectedItem="{Binding Selected}" ContextMenu="{StaticResource TileMenu}" ToolTip.Tip="{DynamicResource Cable.TileHint}" ToolTip.ShowDelay="900" Tag="{Binding Layout.Columns}" IsVisible="{Binding Layout.IsTiles}" Margin="0,0,0,16" AutomationProperties.Name="{DynamicResource Nav.Devices}" />
       <DockPanel Grid.Column="1" Width="260" Margin="20,0,0,0" IsVisible="{Binding Layout.IsTiles}">
         <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{DynamicResource Cable.Recent}" Margin="0,0,0,8" />
         <Panel>

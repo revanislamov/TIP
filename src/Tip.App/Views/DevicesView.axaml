@@ -15,6 +15,7 @@
       <Separator />
       <MenuItem Header="{DynamicResource Menu.Edit}" Command="{Binding EditCommand}" />
       <MenuItem Header="{DynamicResource Menu.Group}" Command="{Binding SetGroupCommand}" />
+      <MenuItem Header="{Binding Selected.IgnoreText}" Command="{Binding IgnoreCommand}" />
       <MenuItem Header="{DynamicResource Menu.Delete}" Command="{Binding DeleteCommand}" InputGesture="Delete" />
     </ContextMenu>
   </UserControl.Resources>
@@ -104,12 +105,13 @@
             </Button>
           </Grid>
           <TextBlock Classes="num" Text="{Binding StatusText}" />
+          <TextBlock Classes="soft" Text="{DynamicResource Ignored.Hint}" TextWrapping="Wrap" IsVisible="{Binding IsIgnored}" />
           <c:PingBars History="{Binding History}" Good="{DynamicResource Good}" Bad="{DynamicResource Bad}" None="{DynamicResource NoPing}" HorizontalAlignment="Left" />
-          <StackPanel Spacing="2"><TextBlock Classes="soft" Text="{DynamicResource Col.Ip}" /><SelectableTextBlock FontFeatures="tnum" Text="{Binding Ip}" /></StackPanel>
+          <StackPanel Spacing="2"><TextBlock Classes="soft" Text="{DynamicResource Col.Ip}" /><Button Classes="copy" Content="{Binding Ip}" Command="{Binding $parent[UserControl].((vm:DevicesViewModel)DataContext).Main.CopyCommand}" CommandParameter="{Binding Ip}" /></StackPanel>
           <StackPanel Spacing="2" IsVisible="{Binding Product, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Classes="soft" Text="{DynamicResource Col.Product}" /><SelectableTextBlock Text="{Binding Product}" TextWrapping="Wrap" /></StackPanel>
           <StackPanel Spacing="2">
             <TextBlock Classes="soft" Text="{DynamicResource Col.Mac}" />
-            <SelectableTextBlock FontFeatures="tnum" Text="{Binding MacText}" />
+            <Button Classes="copy" Content="{Binding MacText}" Command="{Binding $parent[UserControl].((vm:DevicesViewModel)DataContext).Main.CopyCommand}" CommandParameter="{Binding Mac}" />
             <TextBlock Text="{Binding Vendor}" TextWrapping="Wrap" IsVisible="{Binding Vendor, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
           <StackPanel Spacing="2" IsVisible="{Binding Group, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Classes="soft" Text="{DynamicResource Col.Group}" /><TextBlock Text="{Binding Group}" TextWrapping="Wrap" /></StackPanel>
