@@ -98,16 +98,19 @@ public static partial class Fingerprint
     // What a company mostly makes. Companies that make everything are not here.
     private static readonly (string Pattern, DeviceKind Kind)[] VendorKinds =
     [
-        (@"hikvision|dahua|\baxis comm|\breolink|\buniview|\bezviz", DeviceKind.Camera),
+        (@"hikvision|dahua|\baxis comm|\breolink|\buniview|\bezviz|huacheng network|\btiandy|\bvivotek|\bmobotix|milesight|\bbeward|\bhanwha|samsung techwin", DeviceKind.Camera),
         (@"mikrotik|routerboard", DeviceKind.Router),
         (@"fortinet|sonicwall|palo alto|watchguard|sophos", DeviceKind.Firewall),
         (@"\bcisco systems|juniper|\barista|h3c|ruijie|star-net|extreme networks|allied telesis", DeviceKind.Switch),
         (@"tp-link|mercusys|\btenda|d-link|keenetic|zyxel|netgear|mikrotikls", DeviceKind.Router),
         (@"ubiquiti|\bruckus|\baruba|meraki|cambium", DeviceKind.AccessPoint),
         (@"huawei device|xiaomi comm|oppo mobile|vivo mobile|oneplus|realme|honor device|motorola mobility|tecno|infinix|hmd global", DeviceKind.Phone),
-        (@"seiko epson|\bcanon\b|brother industries|kyocera|\bxerox|\bricoh|\blexmark|\bpantum", DeviceKind.Printer),
+        (@"seiko epson|\bcanon\b|brother industries|kyocera|\bxerox|\bricoh|\blexmark|\bpantum|zebra tech|bixolon|star micronics|taiwan semiconductor", DeviceKind.Printer),
         (@"synology|\bqnap", DeviceKind.Storage),
-        (@"zkteco", DeviceKind.AccessControl),
+        (@"zkteco|\bsuprema", DeviceKind.AccessControl),
+        (@"akuvox|2n telekom|\bcommax", DeviceKind.Intercom),
+        (@"american power conv|apc by|cyber ?power sys", DeviceKind.Ups),
+        (@"\bajax systems|\bbolid", DeviceKind.Alarm),
         (@"yealink|fanvil|grandstream|\bpolycom|\bsnom", DeviceKind.Voip),
         (@"espressif|\btuya|shelly|sonoff", DeviceKind.SmartHome),
         (@"hisense|\bskyworth|\broku\b", DeviceKind.Tv),

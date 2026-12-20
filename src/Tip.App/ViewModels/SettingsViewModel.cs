@@ -72,6 +72,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         if (!_ready || value < 0) return;
         Store("language", L.Languages[value]);
+        if (VoiceLanguage is not null) SoundIndex = Array.IndexOf(Sounds, L.Languages[value]); // the voice follows the texts; it can be changed after that
         L.Use(L.Languages[value]);
         _main.RefreshTexts();
     }

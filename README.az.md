@@ -11,27 +11,29 @@ TIP cihazları ping ilə izləyən və şəbəkə kabelinin hansı cihaza getdiy
 
 - Cihazları hər 5 saniyədən bir yoxlayır, kimin nə vaxtdan offline olduğunu göstərir.
 - Cihazları siyahı və ya plitə kimi göstərir: 2 × 2-dən 10 × 10-a qədər, ya da hamısı bir ekranda.
-- Kabel rejimində hər saniyə yoxlayır, kabel çıxarılanda böyük xəbərdarlıq göstərir və cihaz sayını Azərbaycan, ingilis və ya rus dilində səslə deyir. 2-dən çox cihaz birlikdə ayrılsa, uplink kimi elan edir.
-- Qoşulduğunuz şəbəkəni ping və ARP ilə skan edir. Cihaz özü bildirirsə, onun nə olduğunu göstərir: router, telefon, printer, kamera və s.
+- Kabel rejimində hər saniyə yoxlayır, kabel çıxarılanda böyük xəbərdarlıq göstərir və cihaz sayını Azərbaycan, ingilis, türk və ya rus dilində səslə deyir. 2-dən çox cihaz birlikdə ayrılsa, uplink kimi elan edir.
+- Topologiyanı çəkir: hansı cihaz hansı switch-dədir və nasazlıq çox güman haradadır.
+- Xəritə və bütün cihazlarla şəbəkə hesabatı hazırlayır: çap etmək və ya müştəriyə vermək üçün bir HTML faylı.
+- Qoşulduğunuz şəbəkəni ping və ARP ilə skan edir. Cihaz özü bildirirsə, onun nə olduğunu göstərir: router, kamera, NVR, üz tanıma terminalı, printer və s.
 - MikroTik routerdən cihazları, VLAN-ları və portları oxuyur, WinBox-u açır.
 - Kompüterinizdəki Nmap-ı işlədir, seçimləri sözlə izah olunur. Nmap proqramın içində gəlmir, quraşdırıcı onu nmap.org saytından yükləyə bilər.
 - Bir neçə cihazı birlikdə seçib IP və MAC-larını kopyalamaq, qrupa salmaq, yoxlamaq və silmək olur.
 - MAC ünvanının istehsalçısını göstərir. Siyahılar IEEE-dən və başqa açıq mənbələrdən yüklənir, proqramın içində gəlmir.
 - Ayrılma tarixçəsini saxlayır. Cihaz siyahısını, kabel xəritəsini və tarixçəni CSV-yə ixrac edir.
-- Ehtiyat nüsxə, açıq və tünd tema, Azərbaycan və ingilis dilləri var.
+- Ehtiyat nüsxə, açıq və tünd tema, dörd dil var: Azərbaycan, ingilis, türk və rus.
 - Hesab və server lazım deyil. Heç bir məlumat göndərilmir.
 
 ## Quraşdırma
 
 64 bitlik Windows 10 (1809 və sonrası) və ya Windows 11 lazımdır. .NET quraşdırmaq lazım deyil.
 
-- **Quraşdırıcı:** `TIP-Setup-1.4.0.exe`
-- **Quraşdırmasız:** `TIP-Portable-1.4.0.zip` faylını açın və `TIP.exe`-ni işə salın. İstehsalçı bazasını Ayarlardan yükləyin.
+- **Quraşdırıcı:** `TIP-Setup-1.5.0.exe`
+- **Quraşdırmasız:** `TIP-Portable-1.5.0.zip` faylını açın və `TIP.exe`-ni işə salın. İstehsalçı bazasını Ayarlardan yükləyin.
 
 Fayllar rəqəmsal imzalanmayıb, ona görə Windows SmartScreen xəbərdarlıq göstərə bilər. Faylı `SHA256SUMS.txt` ilə tutuşdurun:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.4.0.exe
+Get-FileHash .\TIP-Setup-1.5.0.exe
 ```
 
 ## Kabeli tapmaq
@@ -41,7 +43,7 @@ Get-FileHash .\TIP-Setup-1.4.0.exe
 3. Kabeli çıxarın. Təxminən 3 saniyəyə ayrılan cihaz ekranda görünəcək.
 4. Kabelin yerini yazın, məsələn, "Port 12". TIP onu yadda saxlayır.
 
-Plitəyə klik IP-ni kopyalayır. Sağ kliklə qeyd yaza bilərsiniz, məsələn, "2-ci mərtəbədəki AP", və ya tez-tez ayrılan cihazı ignor edə bilərsiniz: siyahıda qalır, amma xəbərdarlıq vermir.
+Plitəyə klik IP-ni kopyalayır, iki dəfə klik cihazı açır. Sağ kliklə qeyd yaza bilərsiniz, məsələn, "2-ci mərtəbədəki AP", və ya tez-tez ayrılan cihazı ignor edə bilərsiniz: siyahıda qalır, amma xəbərdarlıq vermir.
 
 ![Kabel xəbərdarlığı](docs/images/cable-az.png)
 
@@ -49,7 +51,17 @@ Uzaqdan baxmaq üçün sağ yuxarıda "Hamısı ekranda" seçin. Ayrılan cihaz�
 
 ![Cihazlar plitə kimi](docs/images/wall-az.png)
 
-Səs üçün internet lazım deyil. Xəbərdarlıq azərbaycanca, ingiliscə və ya rusca səslənir. **Ayarlar** bölməsində dili, siqnalı və ya səssiz rejimi seçə bilərsiniz.
+Səs üçün internet lazım deyil. Xəbərdarlıq azərbaycanca, ingiliscə, türkcə və ya rusca səslənir. **Ayarlar** bölməsində dili, siqnalı və ya səssiz rejimi seçə bilərsiniz.
+
+## Topologiyanı çəkmək
+
+1. **Topologiya** bölməsini açın. Router, switch və access point-lər yuxarıda, bağlanmamış cihazlar aşağıdadır.
+2. Cihazı switch-in üstünə sürükləyin. Çox cihaz üçün onları Ctrl ilə və ya cihaz siyahısında seçib **Switch-ə bağla** düyməsini basın. Portu yazmaq məcburi deyil.
+3. IP-si olmayan switch üçün **Yeni switch** düyməsini basın və ad verin.
+
+Bir switch-in arxasındakı cihazlar birlikdə ayrılanda xəritə hər cihazı yox, switch-i göstərir. **Daha çox** menyusu xəritəni şəkil kimi saxlayır və ya şəbəkə hesabatını hazırlayır.
+
+![Topologiya](docs/images/topology-az.png)
 
 ## Şəbəkəni skan etmək
 

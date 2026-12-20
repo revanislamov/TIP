@@ -112,6 +112,7 @@ public class FeatureTests
     [AvaloniaTheory]
     [InlineData("az")]
     [InlineData("en")]
+    [InlineData("tr")]
     [InlineData("ru")]
     public void Every_language_has_its_recordings(string language)
     {

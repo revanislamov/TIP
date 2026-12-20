@@ -17,7 +17,7 @@ TIP is released under the MIT licence (see `LICENSE`). The installer and the por
 
 The installer is made with Inno Setup.
 
-The spoken alerts in `src/Tip.App/Assets/Voice` were made with neural voices of Microsoft (Babek, Christopher, Dmitry) through `edge-tts`. Their terms for redistribution are not clear: check them, or record your own voice with `tools/import-voice.py`, before you publish TIP.
+The spoken alerts in `src/Tip.App/Assets/Voice` were made with neural voices of Microsoft (Babek, Ahmet, Christopher, Dmitry) through `edge-tts`. Their terms for redistribution are not clear: check them, or record your own voice with `tools/import-voice.py`, before you publish TIP.
 
 ## Not included
 

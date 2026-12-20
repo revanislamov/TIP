@@ -38,6 +38,8 @@ CloseApplications=no
 [Languages]
 Name: "az"; MessagesFile: "compiler:Default.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [LangOptions]
 az.LanguageName=Azərbaycan
@@ -118,22 +120,40 @@ az.StatusUninstalling=%1 silinir...
 [CustomMessages]
 en.DesktopIcon=Create a desktop shortcut
 az.DesktopIcon=Masaüstündə qısayol yarat
+tr.DesktopIcon=Masaüstü kısayolu oluştur
+ru.DesktopIcon=Создать ярлык на рабочем столе
 en.Vendors=Download the vendor database (about 10 MB)
 az.Vendors=İstehsalçı bazasını yüklə (təxminən 10 MB)
+tr.Vendors=Üretici veritabanını indir (yaklaşık 10 MB)
+ru.Vendors=Скачать базу производителей (около 10 МБ)
 en.VendorsStatus=Downloading the vendor database...
 az.VendorsStatus=İstehsalçı bazası yüklənir...
+tr.VendorsStatus=Üretici veritabanı indiriliyor...
+ru.VendorsStatus=Загрузка базы производителей...
 en.Nmap=Download and install Nmap (about 36 MB, its own window opens)
 az.Nmap=Nmap-ı yüklə və quraşdır (təxminən 36 MB, öz pəncərəsi açılır)
+tr.Nmap=Nmap indir ve kur (yaklaşık 36 MB, kendi penceresi açılır)
+ru.Nmap=Скачать и установить Nmap (около 36 МБ, откроется отдельное окно)
 en.NmapStatus=Install Nmap in its own window. TIP continues when it is finished...
 az.NmapStatus=Nmap-ı açılan pəncərədə quraşdırın. O bitəndə TIP davam edəcək...
+tr.NmapStatus=Nmap'i kendi penceresinde kurun. Tamamlandığında TIP devam eder...
+ru.NmapStatus=Установите Nmap в отдельном окне. После завершения TIP продолжит установку...
 en.NmapFailed=Nmap could not be downloaded, so it is not installed. TIP works without it; only the Nmap page needs it.
 az.NmapFailed=Nmap yüklənmədi, ona görə quraşdırılmayacaq. TIP onsuz işləyir, yalnız Nmap bölməsi ona ehtiyac duyur.
+tr.NmapFailed=Nmap indirilemediği için kurulmadı. TIP onsuz da çalışır; yalnızca Nmap sayfası buna ihtiyaç duyar.
+ru.NmapFailed=Не удалось скачать Nmap, поэтому он не установлен. TIP работает и без него; он нужен только для страницы Nmap.
 en.Launch=Launch TIP
 az.Launch=TIP-i aç
+tr.Launch=TIP'i başlat
+ru.Launch=Запустить TIP
 en.StillRunning=TIP is still running. Exit it from the tray icon and try again.
 az.StillRunning=TIP hələ işləyir. Tray ikonu ilə ondan çıxın və yenidən cəhd edin.
+tr.StillRunning=TIP hâlâ çalışıyor. Sistem tepsisindeki simgeden kapatıp tekrar deneyin.
+ru.StillRunning=TIP всё ещё запущен. Закройте его через значок в трее и попробуйте снова.
 en.DeleteData=Delete your device list, history and settings too?%n%nChoose No to keep them for a later installation.
 az.DeleteData=Cihaz siyahısı, tarixçə və ayarlar da silinsin?%n%nOnları sonrakı quraşdırma üçün saxlamaq istəyirsinizsə, "Xeyr" seçin.
+tr.DeleteData=Cihaz listeniz, geçmişiniz ve ayarlarınız da silinsin mi?%n%nSonraki bir kurulum için saklamak isterseniz Hayır'ı seçin.
+ru.DeleteData=Удалить также список устройств, историю и настройки?%n%nВыберите «Нет», чтобы сохранить их для следующей установки.
 
 [Tasks]
 Name: "vendors"; Description: "{cm:Vendors}"

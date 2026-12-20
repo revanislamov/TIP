@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0
+
+- Topology: a map that shows which device is connected to which switch. Drag devices onto a switch, or connect many at once. A switch without an IP address can be added by name
+- The map and the alert name the switch behind which a fault probably is
+- Network report: one HTML file with the map and all devices, to print or to hand over
+- Make, rename and delete groups
+- The app and the installer also in Turkish and Russian, with Turkish spoken alerts. Technical terms stay in English
+- Cable page: a double click on a tile opens the device, and the list of recent disconnections can be made smaller or hidden
+- Recognises face recognition terminals, intercoms, DVRs, UPS units and alarm panels. A Hikvision DS-K1T341 is no longer shown as access control, and a DVR no longer as an NVR
+- The kind of a device can be set by hand
+- New colours, icons and logo
+- The database is upgraded to version 4; a copy of the old file stays next to it as `tip.db.v3.bak`
+
 ## 1.4.0
 
 - Ignore a device in cable mode: no alert, no sound and no red tile. The tile shows that it is ignored, and the history goes on. Right click on a tile, or use the button on the alert

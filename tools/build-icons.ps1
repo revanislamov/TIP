@@ -1,7 +1,7 @@
 # Renders assets/logo/*.svg to .ico files with sizes 16 to 256. Needs Google Chrome or Microsoft Edge.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$browser = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe" | Where-Object { Test-Path $_ } | Select-Object -First 1
+$browser = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "${env:ProgramFiles(x86)}\Microsoft\EdgeCore\*\msedge.exe" | Where-Object { Test-Path $_ } | Resolve-Path | Select-Object -First 1 -ExpandProperty Path
 if (-not $browser) { throw 'Chrome or Edge was not found.' }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('tip-icons-' + [guid]::NewGuid().ToString('N'))
 [void](New-Item -ItemType Directory $work)

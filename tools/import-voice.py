@@ -1,6 +1,6 @@
 """Cuts one recording of all words of a language into src/Tip.App/Assets/Voice/<language>/*.wav.
 
-Usage: python tools/import-voice.py az|en|ru recording.wav
+Usage: python tools/import-voice.py az|en|tr|ru recording.wav
 The recording is a WAV file with 16 bits. The words are in the order of WORDS with at least one second of
 silence between them. Nothing is written unless exactly as many words are found.
 The names are those of Announcer.Recordings in src/Tip.Core/Monitoring/Announcer.cs.
@@ -26,6 +26,14 @@ WORDS = {
         "uplink": "Aplink çıxdı",
         "offline": "cihaz oflayn oldu",
         "online": "cihaz yenidən qoşuldu",
+    },
+    "tr": {
+        **numbers(range(1, 10), "bir, iki, üç, dört, beş, altı, yedi, sekiz, dokuz"),
+        **numbers(TENS, "on, yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan"),
+        **numbers([100, 1000], "yüz, bin"),
+        "uplink": "Aplink kesildi",
+        "offline": "cihaz çevrimdışı oldu",
+        "online": "cihaz yeniden bağlandı",
     },
     "en": {
         **numbers(range(1, 11), "one, two, three, four, five, six, seven, eight, nine, ten"),

@@ -11,27 +11,29 @@ TIP is a Windows tool that monitors devices by ping and shows which device a net
 
 - Pings your devices every 5 seconds and shows who is offline and for how long.
 - Shows devices as a list or as tiles: 2 × 2 up to 10 × 10, or all of them on one screen.
-- Cable mode pings every second, shows a large alert when you unplug a cable and says the number of devices aloud in Azerbaijani, English or Russian. More than 2 devices together are announced as an uplink.
-- Scans a network that the computer is connected to, with ping and ARP. Shows what the devices are (router, phone, printer, camera and others) when they tell it.
+- Cable mode pings every second, shows a large alert when you unplug a cable and says the number of devices aloud in Azerbaijani, English, Turkish or Russian. More than 2 devices together are announced as an uplink.
+- Draws the topology: which device is connected to which switch, and where a fault probably is.
+- Makes a report of the network with the map and all devices, as one HTML file to print or hand over.
+- Scans a network that the computer is connected to, with ping and ARP. Shows what the devices are (router, camera, NVR, face recognition terminal, printer and others) when they tell it.
 - Reads devices, VLANs and ports from a MikroTik router, and opens WinBox.
 - Runs the Nmap you installed, with its options explained in words. Nmap is not included; the installer can download it from nmap.org.
 - Selects many devices at once to copy their IP and MAC addresses, set a group, check or delete them.
 - Shows the vendor of a MAC address. The lists are downloaded from IEEE and other public sources and are not included.
 - Keeps an outage history. Exports the device list, cable map and history to CSV.
-- Has backup and restore, light and dark themes, Azerbaijani and English.
+- Has backup and restore, light and dark themes, and four languages: Azerbaijani, English, Turkish and Russian.
 - Works without an account or a server. There is no telemetry.
 
 ## Install
 
 You need Windows 10 (1809 or later) or Windows 11, 64-bit. You do not need to install .NET.
 
-- **Installer:** `TIP-Setup-1.4.0.exe`
-- **Portable:** extract `TIP-Portable-1.4.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
+- **Installer:** `TIP-Setup-1.5.0.exe`
+- **Portable:** extract `TIP-Portable-1.5.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
 
 The files are not signed, so Windows SmartScreen may show a warning. Compare the file with `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.4.0.exe
+Get-FileHash .\TIP-Setup-1.5.0.exe
 ```
 
 ## Find a cable
@@ -41,7 +43,7 @@ Get-FileHash .\TIP-Setup-1.4.0.exe
 3. Unplug the cable. After about 3 seconds an alert shows the device that dropped.
 4. Type where the cable is, for example "Port 12". TIP remembers it.
 
-A click on a tile copies the IP. With a right click you can write a note, for example "AP on floor 2", or ignore a device that often disconnects: it stays in the list but makes no alert.
+A click on a tile copies the IP, a double click opens the device. With a right click you can write a note, for example "AP on floor 2", or ignore a device that often disconnects: it stays in the list but makes no alert.
 
 ![Cable alert](docs/images/cable.png)
 
@@ -49,7 +51,17 @@ To watch from a distance, choose "All on screen" at the top right. The tiles tur
 
 ![Devices as tiles](docs/images/wall.png)
 
-The voice works without the internet. Alerts are spoken in Azerbaijani, English or Russian. You can choose the language, a tone or silence in **Settings**.
+The voice works without the internet. Alerts are spoken in Azerbaijani, English, Turkish or Russian. You can choose the language, a tone or silence in **Settings**.
+
+## Draw the topology
+
+1. Open **Topology**. Routers, switches and access points are at the top, devices without a connection below.
+2. Drag a device onto its switch. To connect many, select them with Ctrl or in the device list and choose **Connect to a switch**. The port is optional.
+3. For a switch without an IP address, click **New switch** and give it a name.
+
+When several devices behind a switch drop, the map marks the switch and not every device. **More** saves the map as a picture or makes the network report.
+
+![Topology](docs/images/topology.png)
 
 ## Scan a network
 

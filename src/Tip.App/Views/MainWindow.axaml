@@ -7,6 +7,7 @@
         <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Devices}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.devices}" /><TextBlock Text="{DynamicResource Nav.Devices}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
         <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Scan}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.scan}" /><TextBlock Text="{DynamicResource Nav.Scan}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
         <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Cable}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.cable}" /><TextBlock Text="{DynamicResource Nav.Cable}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
+        <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Map}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.topology}" /><TextBlock Text="{DynamicResource Nav.Map}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
         <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.History}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.history}" /><TextBlock Text="{DynamicResource Nav.History}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
         <ListBoxItem AutomationProperties.Name="{DynamicResource Nav.Settings}"><StackPanel Spacing="3"><c:Icon HorizontalAlignment="Center" Data="{StaticResource Icon.settings}" /><TextBlock Text="{DynamicResource Nav.Settings}" FontSize="12" HorizontalAlignment="Center" /></StackPanel></ListBoxItem>
       </ListBox>
@@ -25,7 +26,7 @@
     </Border>
 
     <Panel x:Name="DialogLayer" Grid.ColumnSpan="2" Background="{DynamicResource Shade}" IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <Border Width="480" MaxHeight="680" VerticalAlignment="Center" Margin="20" Padding="24" CornerRadius="10" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+      <Border Width="540" MaxHeight="680" VerticalAlignment="Center" Margin="20" Padding="24" CornerRadius="10" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
         <DockPanel DataContext="{Binding Dialog}" x:DataType="vm:DialogViewModel">
           <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{Binding Title}" Margin="0,0,0,16" />
           <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,20,0,0">
@@ -38,13 +39,60 @@
                 <DataTemplate DataType="vm:ConfirmDialog"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></DataTemplate>
                 <DataTemplate DataType="vm:DeviceDialog">
                   <StackPanel Spacing="10">
-                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Ip}" /><TextBox Text="{Binding Ip}" MaxLength="15" AutomationProperties.Name="{DynamicResource Col.Ip}" /></StackPanel>
-                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Name}" /><TextBox Text="{Binding Name}" MaxLength="100" AutomationProperties.Name="{DynamicResource Col.Name}" /></StackPanel>
-                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Product}" /><TextBox Text="{Binding Model}" MaxLength="100" AutomationProperties.Name="{DynamicResource Col.Product}" /></StackPanel>
-                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Group}" /><AutoCompleteBox Text="{Binding Group}" ItemsSource="{Binding Groups}" MinimumPrefixLength="0" FilterMode="Contains" AutomationProperties.Name="{DynamicResource Col.Group}" /></StackPanel>
-                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Location}" /><TextBox Text="{Binding Location}" MaxLength="200" AutomationProperties.Name="{DynamicResource Col.Location}" /></StackPanel>
-                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Note}" /><TextBox Text="{Binding Note}" MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="90" AutomationProperties.Name="{DynamicResource Col.Note}" /></StackPanel>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                      <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Ip}" /><TextBox Text="{Binding Ip}" MaxLength="15" AutomationProperties.Name="{DynamicResource Col.Ip}" /></StackPanel>
+                      <StackPanel Spacing="4" Grid.Column="1"><TextBlock Classes="soft" Text="{DynamicResource Col.Name}" /><TextBox Text="{Binding Name}" MaxLength="100" AutomationProperties.Name="{DynamicResource Col.Name}" /></StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                      <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Kind}" /><ComboBox ItemsSource="{Binding Kinds}" SelectedIndex="{Binding KindIndex}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Col.Kind}" /></StackPanel>
+                      <StackPanel Spacing="4" Grid.Column="1"><TextBlock Classes="soft" Text="{DynamicResource Col.Product}" /><TextBox Text="{Binding Model}" MaxLength="100" AutomationProperties.Name="{DynamicResource Col.Product}" /></StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                      <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Map.Uplink}" /><ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Map.Uplink}" /></StackPanel>
+                      <StackPanel Spacing="4" Grid.Column="1"><TextBlock Classes="soft" Text="{DynamicResource Map.PortLabel}" /><TextBox Text="{Binding Port}" MaxLength="40" AutomationProperties.Name="{DynamicResource Map.PortLabel}" /></StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                      <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Group}" /><AutoCompleteBox Text="{Binding Group}" ItemsSource="{Binding Groups}" MinimumPrefixLength="0" FilterMode="Contains" AutomationProperties.Name="{DynamicResource Col.Group}" /></StackPanel>
+                      <StackPanel Spacing="4" Grid.Column="1"><TextBlock Classes="soft" Text="{DynamicResource Col.Location}" /><TextBox Text="{Binding Location}" MaxLength="200" AutomationProperties.Name="{DynamicResource Col.Location}" /></StackPanel>
+                    </Grid>
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Note}" /><TextBox Text="{Binding Note}" MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="90" VerticalContentAlignment="Top" AutomationProperties.Name="{DynamicResource Col.Note}" /></StackPanel>
                     <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                  </StackPanel>
+                </DataTemplate>
+                <DataTemplate DataType="vm:LinkDialog">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Map.Uplink}" /><ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" HorizontalAlignment="Stretch" AutomationProperties.Name="{DynamicResource Map.Uplink}" /></StackPanel>
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Link.New}" /><TextBox Text="{Binding NewSwitch}" MaxLength="100" PlaceholderText="{DynamicResource Link.NewExample}" AutomationProperties.Name="{DynamicResource Link.New}" /></StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding IsSingle}"><TextBlock Classes="soft" Text="{DynamicResource Map.PortLabel}" /><TextBox Text="{Binding Port}" MaxLength="40" AutomationProperties.Name="{DynamicResource Map.PortLabel}" /></StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+                <DataTemplate DataType="vm:HubDialog">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="soft" Text="{DynamicResource Hub.Hint}" TextWrapping="Wrap" />
+                    <StackPanel Spacing="4"><TextBlock Classes="soft" Text="{DynamicResource Col.Name}" /><TextBox Text="{Binding Name}" MaxLength="100" PlaceholderText="{DynamicResource Link.NewExample}" AutomationProperties.Name="{DynamicResource Col.Name}" /></StackPanel>
+                    <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+                  </StackPanel>
+                </DataTemplate>
+                <DataTemplate DataType="vm:GroupsDialog">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="soft" Text="{DynamicResource Groups.Hint}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Text="{Binding NewName}" MaxLength="100" PlaceholderText="{DynamicResource Groups.New}" AutomationProperties.Name="{DynamicResource Groups.New}" />
+                      <Button Grid.Column="1" Classes="plain" Content="{DynamicResource Dialog.Add}" Command="{Binding AddCommand}" />
+                    </Grid>
+                    <TextBlock Classes="soft" Text="{DynamicResource Groups.Empty}" IsVisible="{Binding IsEmpty}" />
+                    <ItemsControl ItemsSource="{Binding Lines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:GroupLine">
+                          <Grid ColumnDefinitions="*,44,Auto" ColumnSpacing="8" Margin="0,0,0,6">
+                            <TextBox Text="{Binding Name}" MaxLength="100" AutomationProperties.Name="{DynamicResource Col.Name}" />
+                            <TextBlock Grid.Column="1" Classes="num soft" Text="{Binding Count}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <Button Grid.Column="2" Classes="quiet" Command="{Binding RemoveCommand}" AutomationProperties.Name="{DynamicResource Menu.Delete}" ToolTip.Tip="{DynamicResource Menu.Delete}"><c:Icon Data="{StaticResource Icon.close}" Width="14" Height="14" /></Button>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                   </StackPanel>
                 </DataTemplate>
                 <DataTemplate DataType="vm:NoteDialog">

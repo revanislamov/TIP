@@ -25,6 +25,7 @@ public sealed partial class MainViewModel : ObservableObject
         Settings = new SettingsViewModel(this);
         Devices = new DevicesViewModel(this);
         Scan = new ScanViewModel(this);
+        Map = new MapViewModel(this);
         Cable = new CableViewModel(this);
         History = new HistoryViewModel(this);
     }
@@ -33,13 +34,14 @@ public sealed partial class MainViewModel : ObservableObject
     public IUi Ui { get; }
     public DevicesViewModel Devices { get; } = null!;
     public ScanViewModel Scan { get; } = null!;
+    public MapViewModel Map { get; } = null!;
     public CableViewModel Cable { get; } = null!;
     public HistoryViewModel History { get; } = null!;
     public SettingsViewModel Settings { get; } = null!;
 
-    /// <summary>0 devices, 1 scan, 2 cable, 3 history, 4 settings.</summary>
+    /// <summary>0 devices, 1 scan, 2 cable, 3 map, 4 history, 5 settings.</summary>
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(Page))] public partial int PageIndex { get; set; }
-    public object Page => PageIndex switch { 1 => Scan, 2 => Cable, 3 => History, 4 => Settings, _ => Devices };
+    public object Page => PageIndex switch { 1 => Scan, 2 => Cable, 3 => Map, 4 => History, 5 => Settings, _ => Devices };
 
     [ObservableProperty] public partial DialogViewModel? Dialog { get; set; }
     [ObservableProperty] public partial string Notice { get; set; } = "";
@@ -50,7 +52,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (value == 1) Scan.Refresh();
         if (value == 2) Cable.Refresh();
-        if (value == 4) Settings.Refresh();
+        if (value == 3) Map.Refresh();
+        if (value == 5) Settings.Refresh();
     }
 
     /// <summary>Called four times per second by the window.</summary>
@@ -60,7 +63,8 @@ public sealed partial class MainViewModel : ObservableObject
         Devices.Apply(Session.Monitor.TakeUpdates(), now);
         Cable.Tick(now);
         Scan.Tick();
-        if (PageIndex == 3) History.Tick();
+        if (PageIndex == 3) Map.Tick();
+        if (PageIndex == 4) History.Tick();
         ConnectionLost = Session.Monitor.ConnectionLost;
         HasOutage = Session.OngoingOutages > 0;
         if (Notice.Length > 0 && now > _noticeUntil) Notice = "";
@@ -73,6 +77,7 @@ public sealed partial class MainViewModel : ObservableObject
         Devices.Refresh();
         Scan.Refresh();
         Cable.Refresh();
+        Map.Refresh();
         History.Refresh();
         Settings.Refresh();
     }
@@ -107,6 +112,9 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Session.Log(e); Say(L.T("Msg.SaveFailed")); }
     }
+
+    [RelayCommand]
+    private Task Report() => SaveAsync($"TIP-report-{DateTime.Now:yyyy-MM-dd}", "html", s => SiteReport.Write(this, s));
 
     [RelayCommand]
     private void AddDevice() { PageIndex = 0; Devices.NewCommand.Execute(null); }

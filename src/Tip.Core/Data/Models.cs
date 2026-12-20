@@ -14,10 +14,18 @@ public sealed record Device
     public DeviceKind Kind { get; init; }
     /// <summary>No alert in cable mode when it disconnects. It is still checked and its outages are in the history.</summary>
     public bool Ignored { get; init; }
+    /// <summary>The switch or router that the cable goes to: the id of a device, the negative id of a <see cref="Hub"/>, or 0.</summary>
+    public long Parent { get; init; }
+    /// <summary>The port on the parent.</summary>
+    public string Port { get; init; } = "";
 }
 
+/// <summary>A switch without an IP address. It is only on the map and cannot be checked by ping.</summary>
+/// <param name="Id">Negative, so that it is never the id of a device.</param>
+public sealed record Hub(long Id, string Name, long Parent = 0, string Port = "");
+
 /// <summary>The names are stored in the database and in backups.</summary>
-public enum DeviceKind { Unknown, Router, Switch, AccessPoint, Computer, Phone, Printer, Camera, Tv, Storage, Voip, SmartHome, Recorder, Firewall, AccessControl }
+public enum DeviceKind { Unknown, Router, Switch, AccessPoint, Computer, Phone, Printer, Camera, Tv, Storage, Voip, SmartHome, Recorder, Firewall, AccessControl, FaceTerminal, Intercom, Ups, Alarm, Dvr }
 
 public sealed record OutageEvent
 {

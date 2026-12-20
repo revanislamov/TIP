@@ -77,7 +77,14 @@ public sealed partial class LayoutChoice : ObservableObject
 public static class Describe
 {
     public static string Vendor(Vendor v) => v.Kind switch { VendorKind.Known => v.Brand, VendorKind.Random => L.T("Vendor.Random"), _ => "" };
-    private static string Kind(DeviceKind k) => k == DeviceKind.Unknown ? "" : L.T($"Kind.{k}");
+    /// <summary>"SW-1, port 3", or empty when the device is not on the map.</summary>
+    public static string Uplink(TipSession session, long parent, string port)
+    {
+        var name = parent == 0 ? "" : parent < 0 ? session.FindHub(parent)?.Name ?? "" : session.Find(parent) is { } d ? d.Name.Length > 0 ? d.Name : d.Ip : "";
+        return name.Length == 0 || port.Length == 0 ? name : L.F("Map.PortOf", name, port);
+    }
+
+    public static string Kind(DeviceKind k) => k == DeviceKind.Unknown ? "" : L.T($"Kind.{k}");
 
     /// <summary>"Hikvision DS-7608NI-K2 (NVR)", or "Hikvision NVR" when the model is not known.</summary>
     public static string Product(DeviceKind k, string model, Vendor vendor)

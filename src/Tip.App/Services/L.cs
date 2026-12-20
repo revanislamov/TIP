@@ -7,7 +7,7 @@ namespace Tip.App.Services;
 /// <summary>Texts of the current language. Views use them as {DynamicResource Key}, so a change applies at once.</summary>
 public static class L
 {
-    public static readonly string[] Languages = ["az", "en"];
+    public static readonly string[] Languages = ["az", "en", "tr", "ru"];
     private static Dictionary<string, string> _texts = Read("az");
 
     public static string Current { get; private set; } = "az";

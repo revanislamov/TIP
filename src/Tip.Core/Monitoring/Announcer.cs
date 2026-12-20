@@ -11,7 +11,7 @@ public static class Announcer
     /// <summary>Every recording that the sentences of a language need.</summary>
     public static IReadOnlyList<string> Recordings(string language) => language switch
     {
-        "az" => [.. Numbers([.. To(9), .. Steps(10), 100, 1000]), Uplink, Offline, Online],
+        "az" or "tr" => [.. Numbers([.. To(9), .. Steps(10), 100, 1000]), Uplink, Offline, Online],
         "en" => [.. Numbers([.. To(19), .. Steps(10)[1..], 100, 1000]), Uplink, .. Endings("one", "many")],
         "ru" => [.. Numbers([.. To(19), .. Steps(10)[1..], .. Steps(100), .. Steps(1000)]), Uplink, .. Endings("one", "few", "many")],
         _ => throw new ArgumentOutOfRangeException(nameof(language)),
@@ -27,6 +27,7 @@ public static class Announcer
     {
         var n = Math.Clamp(devices, 1, MaxNumber);
         var number = new List<int>();
+        var turkic = language is "az" or "tr"; // the same grammar
         foreach (var unit in new[] { 1000, 100 })
         {
             var count = n / unit;
@@ -36,11 +37,11 @@ public static class Announcer
             if (count > 1 || language == "en") number.Add(count); // "one hundred", but "yüz"
             number.Add(unit);
         }
-        if (n >= (language == "az" ? 10 : 20)) { number.Add(n / 10 * 10); n %= 10; } // 11 to 19 are single words in English and Russian
+        if (n >= (turkic ? 10 : 20)) { number.Add(n / 10 * 10); n %= 10; } // 11 to 19 are single words in English and Russian
         if (n > 0) number.Add(n);
 
         var end = returned ? Online : Offline;
-        if (language != "az") end += "-" + Form(language, Math.Min(devices, MaxNumber));
+        if (!turkic) end += "-" + Form(language, Math.Min(devices, MaxNumber));
         return [.. !returned && devices > UplinkAbove ? [Uplink] : Array.Empty<string>(), .. Numbers([.. number]), end];
     }
 

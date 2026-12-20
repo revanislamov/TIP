@@ -14,7 +14,7 @@
     </Style>
     <Style Selector="TextBox.oncard"><Setter Property="Foreground" Value="{DynamicResource OnCardText}" /><Setter Property="CaretBrush" Value="{DynamicResource OnCardText}" /><Setter Property="FontSize" Value="16" /><Setter Property="MinHeight" Value="40" /></Style>
     <Style Selector="TextBox.oncard /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource OnCard}" /><Setter Property="BorderBrush" Value="{DynamicResource OnCard}" /></Style>
-    <Style Selector="TextBox.oncard:empty /template/ TextBlock#PART_Placeholder"><Setter Property="Foreground" Value="#52627A" /></Style>
+    <Style Selector="TextBox.oncard:empty /template/ TextBlock#PART_Placeholder"><Setter Property="Foreground" Value="#5B5F7D" /></Style>
     <Style Selector="TextBox.oncard:pointerover /template/ Border#PART_BorderElement, TextBox.oncard:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource OnCard}" /><Setter Property="BorderBrush" Value="{DynamicResource OnCardText}" /></Style>
   </Window.Styles>
   <DockPanel>
@@ -36,6 +36,7 @@
                   <TextBlock Classes="oncard" Text="{Binding Title}" FontSize="38" FontWeight="Bold" TextWrapping="Wrap" />
                   <Button Classes="copy" Content="{Binding Ip}" FontSize="20" Command="{Binding $parent[Window].((vm:CableViewModel)DataContext).Main.CopyCommand}" CommandParameter="{Binding Ip}" />
                 </StackPanel>
+                <TextBlock Classes="oncard" Text="{Binding CauseText}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding CauseText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <TextBlock Classes="oncard num" Text="{Binding DurationText}" FontSize="16" />
                 <ItemsControl ItemsSource="{Binding Members}" Margin="0,8,0,0">
                   <ItemsControl.ItemTemplate>

@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tip.App.ViewModels" xmlns:c="using:Tip.App.Controls" x:Class="Tip.App.Views.MapView" x:DataType="vm:MapViewModel">
+  <UserControl.Resources>
+    <ContextMenu x:Key="NodeMenu" x:DataType="vm:MapViewModel">
+      <MenuItem Header="{DynamicResource Link.Title}" Command="{Binding LinkCommand}" IsEnabled="{Binding HasSelection}" />
+      <MenuItem Header="{DynamicResource Map.Detach}" Command="{Binding DetachCommand}" IsEnabled="{Binding HasSelection}" />
+      <MenuItem Header="{Binding CollapseText}" Command="{Binding ToggleCommand}" IsVisible="{Binding CanCollapse}" />
+      <MenuItem Header="{DynamicResource Menu.Edit}" Command="{Binding EditCommand}" IsVisible="{Binding IsSingle}" />
+      <MenuItem Header="{DynamicResource Menu.Delete}" Command="{Binding DeleteHubCommand}" IsVisible="{Binding IsHub}" />
+      <Separator />
+      <MenuItem Header="{DynamicResource Hub.New}" Command="{Binding NewHubCommand}" />
+    </ContextMenu>
+  </UserControl.Resources>
+  <Grid ColumnDefinitions="*,Auto">
+    <DockPanel Margin="20,16,20,16">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="h1" Text="{DynamicResource Nav.Map}" />
+          <TextBlock Classes="soft" Text="{DynamicResource Map.Hint}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="Smaller" Classes="plain" Content="−" Width="34" Padding="0" CornerRadius="6,0,0,6" AutomationProperties.Name="{DynamicResource Map.ZoomOut}" ToolTip.Tip="{DynamicResource Map.ZoomOut}" />
+          <Button x:Name="Fit" Classes="plain" Content="{DynamicResource Map.Fit}" CornerRadius="0" Margin="-1,0" />
+          <Button x:Name="Larger" Classes="plain" Content="+" Width="34" Padding="0" CornerRadius="0,6,6,0" AutomationProperties.Name="{DynamicResource Map.ZoomIn}" ToolTip.Tip="{DynamicResource Map.ZoomIn}" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="plain" Content="{DynamicResource Map.More}" VerticalAlignment="Center">
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem Header="{DynamicResource Map.CollapseAll}" Command="{Binding CollapseAllCommand}" />
+              <MenuItem Header="{DynamicResource Map.ExpandAll}" Command="{Binding ExpandAllCommand}" />
+              <Separator />
+              <MenuItem x:Name="Picture" Header="{DynamicResource Map.Picture}" />
+              <MenuItem Header="{DynamicResource Report.Menu}" Command="{Binding Main.ReportCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button Grid.Column="3" Classes="primary" Content="{DynamicResource Hub.New}" Command="{Binding NewHubCommand}" VerticalAlignment="Center" />
+      </Grid>
+      <Border BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Background="{DynamicResource MapBg}" ClipToBounds="True">
+        <Panel>
+          <c:MapCanvas x:Name="Canvas" ContextMenu="{StaticResource NodeMenu}" AutomationProperties.Name="{DynamicResource Nav.Map}" />
+          <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+            <TextBlock Classes="h1" Text="{DynamicResource Devices.Empty}" HorizontalAlignment="Center" />
+            <TextBlock Classes="soft" Text="{DynamicResource Devices.EmptyHint}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Panel>
+      </Border>
+    </DockPanel>
+    <Border Grid.Column="1" Width="260" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+      <ScrollViewer>
+        <StackPanel Margin="20,16" Spacing="20">
+          <StackPanel Spacing="12" IsVisible="{Binding HasSelection}">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="h2" Text="{Binding SelectionTitle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="quiet" Command="{Binding ClearSelectionCommand}" VerticalAlignment="Top" AutomationProperties.Name="{DynamicResource Dialog.Close}" ToolTip.Tip="{DynamicResource Dialog.Close}"><c:Icon Data="{StaticResource Icon.close}" Width="14" Height="14" /></Button>
+            </Grid>
+            <StackPanel Spacing="12" DataContext="{Binding Device}" IsVisible="{Binding $parent[UserControl].((vm:MapViewModel)DataContext).IsDevice}" x:DataType="vm:DeviceRow">
+              <StackPanel Spacing="2"><TextBlock Classes="soft" Text="{DynamicResource Col.Ip}" /><Button Classes="copy" Content="{Binding Ip}" Command="{Binding $parent[UserControl].((vm:MapViewModel)DataContext).Main.CopyCommand}" CommandParameter="{Binding Ip}" /></StackPanel>
+              <StackPanel Spacing="2"><TextBlock Classes="soft" Text="{DynamicResource Col.Status}" /><TextBlock Classes="num" Text="{Binding StatusText}" /></StackPanel>
+              <StackPanel Spacing="2" IsVisible="{Binding Product, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Classes="soft" Text="{DynamicResource Col.Product}" /><TextBlock Text="{Binding Product}" TextWrapping="Wrap" /></StackPanel>
+              <StackPanel Spacing="2" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"><TextBlock Classes="soft" Text="{DynamicResource Col.Note}" /><TextBlock Text="{Binding Note}" TextWrapping="Wrap" /></StackPanel>
+            </StackPanel>
+            <StackPanel Spacing="2" IsVisible="{Binding IsSingle}"><TextBlock Classes="soft" Text="{DynamicResource Map.Uplink}" /><TextBlock Text="{Binding SelectionUplink}" TextWrapping="Wrap" /></StackPanel>
+            <TextBlock Text="{Binding SelectionBehind}" TextWrapping="Wrap" IsVisible="{Binding SelectionBehind, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Button Classes="primary" Content="{DynamicResource Link.Title}" Command="{Binding LinkCommand}" HorizontalAlignment="Stretch" />
+            <Button Classes="plain" Content="{DynamicResource Map.Detach}" Command="{Binding DetachCommand}" HorizontalAlignment="Stretch" />
+            <Button Classes="plain" Content="{DynamicResource Menu.Edit}" Command="{Binding EditCommand}" HorizontalAlignment="Stretch" IsVisible="{Binding IsSingle}" />
+            <Button Classes="plain" Content="{DynamicResource Menu.Delete}" Command="{Binding DeleteHubCommand}" HorizontalAlignment="Stretch" IsVisible="{Binding IsHub}" />
+          </StackPanel>
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="{DynamicResource Map.Faults}" />
+            <TextBlock Classes="soft" Text="{DynamicResource Map.NoFaults}" TextWrapping="Wrap" IsVisible="{Binding !HasFaults}" />
+            <ItemsControl ItemsSource="{Binding Faults}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:MapFault">
+                  <Button Classes="quiet row" Click="OnFault" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                      <Path Data="M1 1L9 9M9 1L1 9" Width="10" Height="10" Stroke="{DynamicResource Bad}" StrokeThickness="2" StrokeLineCap="Round" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

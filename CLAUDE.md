@@ -12,7 +12,7 @@ tools\build-release.ps1                       # release\: setup, portable ZIP, s
 tools\make-source-zip.ps1 -Verify             # source ZIP from Git, then build and test it in an empty folder
 ```
 
-Run the scripts with `powershell -ExecutionPolicy Bypass -File <script>`. Set `TIP_SHOTS=<folder>` when running `tests/Tip.Tests.App` to save a picture of every screen. Look at the pictures after each UI change; the layout must hold at 100, 125 and 150 % in both themes and languages.
+Run the scripts with `powershell -ExecutionPolicy Bypass -File <script>`. Set `TIP_SHOTS=<folder>` when running `tests/Tip.Tests.App` to save a picture of every screen. Look at the pictures after each UI change; the layout must hold at 100, 125 and 150 % in both themes and in all languages.
 
 `TIP.exe` options: `--data <folder>`, `--tray` (start hidden), `--quit` (close every running copy of the same exe, used by the installer), `--update-vendors <file>` (download the vendor list and exit).
 
@@ -38,14 +38,19 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 - `CableWatcher` joins drops within 2 seconds into one alert (a switch). A device that comes back and drops again within 15 seconds reuses its card.
 - `Device.Ignored` keeps a device out of `CableWatcher`, so it makes no alert or sound; `DeviceRow.IsAlarm` decides about red. Its outages still go to the history.
 - When the computer's own cable or Wi-Fi is cut, devices are not marked offline, including devices behind a router (`ILocalNetwork.HasGateway`). Pings that were in flight during sleep are ignored.
-- Spoken alerts are recordings in `src/Tip.App/Assets/Voice/<az|en|ru>` (names: `Announcer.Recordings`; WAV, PCM 16 bit, one channel, 24000 Hz). `Announcer.Sentence` chooses them by the grammar of the language and `Wave.Join` puts them together, so a platform only plays a WAV. When one is missing, a tone is played. `tools/import-voice.py` holds the words and cuts one long recording into the files.
+- Spoken alerts are recordings in `src/Tip.App/Assets/Voice/<az|en|tr|ru>` (names: `Announcer.Recordings`; WAV, PCM 16 bit, one channel, 24000 Hz). `Announcer.Sentence` chooses them by the grammar of the language and `Wave.Join` puts them together, so a platform only plays a WAV. When one is missing, a tone is played. `tools/import-voice.py` holds the words and cuts one long recording into the files.
 - `DeviceIdentifier` collects evidence from a device; `Discovery` holds the search protocols of the makers (SADP, Dahua, Ubiquiti, MNDP, ONVIF) and SNMP; `Models` recognises product codes; `Fingerprint` decides. Only `DeviceIdentifier` has network code.
 - `Brand.Short` turns legal names into brands. The vendor file keeps the legal names: UTF-8 text, `PREFIX<tab>company`, prefix of 6, 7 or 9 hex digits, `#` for comments.
+- `Device.Parent` is the node that a cable goes to: the id of a device, or the negative id of a `Hub` (a switch without an IP address). `NetworkMap` is the tree (loops count as no cable), `MapLayout` places it, `MapCanvas` draws it. A backup names the parents by IP address or `hub:<name>`.
+- Page order (`MainViewModel.PageIndex`): devices, scan, cable, topology, history, settings.
+- A group is the text in `Device.Group`; the setting `groups` keeps the empty ones.
+- `SiteReport` writes the HTML report. It encodes every text and loads nothing.
+- In `Models`, a rule with `false` at the end matches only when the maker is known, because its code is short.
 - `WindowPlacement` keeps the window inside the free part of the screen and remembers it in the setting `window`.
 - The release is trimmed (`PublishTrimmed`, mode partial). JSON goes through source-generated contexts. Test the published program, not only the Debug build.
 - The installer downloads Nmap with a fixed hash; for a new version change `NmapFile` and `NmapHash` in `installer/tip.iss`.
 - `RouterOsClient` only sends `/login` and `.../print`, so TIP cannot change a MikroTik router. `RouterReader.Join` joins its tables by MAC address. The password is never stored.
-- `NmapCatalog` lists every nmap option by id. The texts are `Nmap.<id>` and `Nmap.<id>.Hint` in both languages. Scripts of the categories brute, dos and exploit are excluded.
+- `NmapCatalog` lists every nmap option by id. The texts are `Nmap.<id>` and `Nmap.<id>.Hint` in all languages. Scripts of the categories brute, dos and exploit are excluded.
 - `FitPanel` sets the size and the font of the device tiles.
 - `NetworkScanner` sends ARP **before** ping. The other order loses MAC addresses: on a real network it returned 3 of 6, while ARP first returned 6 of 6 in each run.
 - The database is one SQLite file with a schema version. It is copied before a migration. Data from a newer version is refused, not changed.
@@ -54,8 +59,8 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 
 - `Tip.Core` and `Tip.App` contain no Windows API, registry access, `.exe` names or `C:\` paths. A command that a platform does not support is hidden.
 - Do not wrap collection changes in `View.DeferRefresh()`. It crashed bulk add, import and delete.
-- Green and red mean status only, and status is also shown by shape or text. Colours come from tokens. Light is white and blue; dark is black and white.
-- Every text is in both `az.json` and `en.json`. Azerbaijani is the default.
+- Green and red mean status only, and status is also shown by shape or text. Colours come from tokens. The palette is `#0118D8`, `#1B56FD`, `#E9DFC3` and `#FFF8F8`; text needs a contrast of 4.5.
+- Every text is in `az.json`, `en.json`, `tr.json` and `ru.json`. Azerbaijani is the default. Technical terms (switch, port, uplink, online) stay in English.
 - Nmap: arguments only through `ProcessStartInfo.ArgumentList`, from a parsed `IpRange`; output only as XML from `-oX -`.
 - Never add Nmap, Npcap or vendor lists to Git or a release. The vendor list is downloaded on the user's computer, because the IEEE pages state no redistribution terms and the Wireshark list is GPL. `data/` is ignored.
 - Examples, tests and screenshots use `192.0.2.x`. No real addresses, names or tokens anywhere in Git.

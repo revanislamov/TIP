@@ -19,6 +19,7 @@ public sealed record PlatformServices(
 public sealed class TipSession : IAsyncDisposable
 {
     private readonly ConcurrentDictionary<long, Device> _devices = new();
+    private readonly Dictionary<long, Hub> _hubs = []; // used on the UI thread only
     private readonly ConcurrentDictionary<long, long> _openEvents = new();
     private readonly Channel<Action> _writes = Channel.CreateUnbounded<Action>(new() { SingleReader = true });
     private readonly Task _writer;
@@ -32,6 +33,8 @@ public sealed class TipSession : IAsyncDisposable
         pinger ??= new SystemPinger();
         Db = new TipDatabase(Path.Combine(dataFolder, "tip.db"));
         foreach (var d in Db.GetDevices()) _devices[d.Id] = d;
+        RefineKinds();
+        foreach (var h in Db.GetHubs()) _hubs[h.Id] = h;
         Monitor = new MonitorService(pinger, platform.Neighbors, Network, options ?? new MonitorOptions());
         Scanner = new NetworkScanner(pinger, platform.Neighbors, Network);
         Identifier = identifier ?? new DeviceIdentifier(Network);
@@ -96,6 +99,8 @@ public sealed class TipSession : IAsyncDisposable
 
     public IReadOnlyList<Device> Devices => [.. _devices.Values.OrderBy(d => d.Id)];
 
+    public Device? Find(long id) => _devices.GetValueOrDefault(id);
+
     public Device Add(Device d)
     {
         d = Db.AddDevice(d);
@@ -123,7 +128,7 @@ public sealed class TipSession : IAsyncDisposable
     public void Delete(IReadOnlyCollection<long> ids)
     {
         Db.DeleteDevices(ids);
-        foreach (var id in ids) _devices.TryRemove(id, out _);
+        foreach (var id in ids) { _devices.TryRemove(id, out _); Detach(id); }
         Monitor.SetDevices(_devices.Values);
         foreach (var id in ids) Forget(id);
     }
@@ -143,7 +148,46 @@ public sealed class TipSession : IAsyncDisposable
     public void Reload()
     {
         foreach (var d in Db.GetDevices()) Keep(d);
+        _hubs.Clear();
+        foreach (var h in Db.GetHubs()) _hubs[h.Id] = h;
         Monitor.SetDevices(_devices.Values);
+    }
+
+    /// <summary>Switches without an IP address.</summary>
+    public IReadOnlyCollection<Hub> Hubs => _hubs.Values;
+    public Hub? FindHub(long id) => _hubs.GetValueOrDefault(id);
+    public Hub AddHub(string name) { var h = Db.AddHub(name); return _hubs[h.Id] = h; }
+
+    /// <returns>False when another switch has this name.</returns>
+    public bool UpdateHub(Hub h)
+    {
+        if (!Db.UpdateHub(h)) return false;
+        _hubs[h.Id] = h;
+        return true;
+    }
+
+    public void DeleteHub(long id)
+    {
+        Db.DeleteHub(id);
+        _hubs.Remove(id);
+        Detach(id);
+    }
+
+    /// <summary>The same as the database does when a node is deleted.</summary>
+    private void Detach(long id)
+    {
+        foreach (var d in _devices.Values) if (d.Parent == id) _devices[d.Id] = d with { Parent = 0, Port = "" };
+        foreach (var h in _hubs.Values.ToList()) if (h.Parent == id) _hubs[h.Id] = h with { Parent = 0, Port = "" };
+    }
+
+    /// <summary>Version 1.5 tells face terminals from card readers and DVR from NVR. Devices that are already in the list are corrected once.</summary>
+    private void RefineKinds()
+    {
+        if (Db.GetSetting("kinds") is not null) return;
+        foreach (var d in _devices.Values)
+            if (d.Kind is DeviceKind.AccessControl or DeviceKind.Recorder or DeviceKind.Camera && Models.Find(d.Model, d.Model.Split(' ')[0]) is { } found && found.Kind != d.Kind)
+                Db.UpdateDevice(_devices[d.Id] = d with { Kind = found.Kind });
+        Db.SetSetting("kinds", "2");
     }
 
     private void Keep(Device d)

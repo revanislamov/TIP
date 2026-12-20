@@ -1,11 +1,33 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- 24x24 outline icons made with agy; sources in assets/icons-*.json. -->
-  <StreamGeometry x:Key="Icon.devices">M5 3.5h14a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM5 13.5h14a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2ZM6.5 7h0.01M14.5 7h3M6.5 17h0.01M14.5 17h3</StreamGeometry>
-  <StreamGeometry x:Key="Icon.scan">M3 10.5a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M15.8 15.8L21 21</StreamGeometry>
-  <StreamGeometry x:Key="Icon.cable">M5.5 3h7a1.5 1.5 0 0 1 1.5 1.5V8a1.5 1.5 0 0 1 -1.5 1.5h-7A1.5 1.5 0 0 1 4 8V4.5A1.5 1.5 0 0 1 5.5 3ZM7.5 3v2.5M10.5 3v2.5M6.5 9.5V12a1 1 0 0 0 1 1h3a1 1 0 0 0 1 -1V9.5M9 13v4a3.5 3.5 0 0 0 7 0v-3a2.5 2.5 0 0 1 2.5 -2.5H20.5</StreamGeometry>
-  <StreamGeometry x:Key="Icon.history">M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v5l3.5 2</StreamGeometry>
-  <StreamGeometry x:Key="Icon.settings">M3 7.5h10M18 7.5h3M13 7.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M3 16.5h3M11 16.5h10M6 16.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0</StreamGeometry>
-  <StreamGeometry x:Key="Icon.close">M6 6l12 12M18 6L6 18</StreamGeometry>
-  <!-- A bell with a line through it. -->
-  <StreamGeometry x:Key="Icon.muted">M6 17V11a6 6 0 0 1 12 0v6M4 17h16M10 20.5h4M4 4L20 20</StreamGeometry>
+  <!-- 24x24 outline icons made with agy, drawn with a line of 1.75. -->
+  <StreamGeometry x:Key="Icon.devices">M4.75 3.5H19.25a1.75 1.75 0 0 1 1.75 1.75V8.75a1.75 1.75 0 0 1 -1.75 1.75H4.75a1.75 1.75 0 0 1 -1.75 -1.75V5.25a1.75 1.75 0 0 1 1.75 -1.75ZM4.75 13.5H19.25a1.75 1.75 0 0 1 1.75 1.75V18.75a1.75 1.75 0 0 1 -1.75 1.75H4.75a1.75 1.75 0 0 1 -1.75 -1.75V15.25a1.75 1.75 0 0 1 1.75 -1.75ZM6.5 7h0.01M14 7h3.5M6.5 17h0.01M14 17h3.5</StreamGeometry>
+  <StreamGeometry x:Key="Icon.scan">M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0 -18ZM7 12A5 5 0 1 1 12 17M12 12l6.36 -6.36M8.46 15.54h0.01</StreamGeometry>
+  <StreamGeometry x:Key="Icon.cable">M7.5 3H16.5a1.5 1.5 0 0 1 1.5 1.5V10.5a1.5 1.5 0 0 1 -1.5 1.5H7.5a1.5 1.5 0 0 1 -1.5 -1.5V4.5a1.5 1.5 0 0 1 1.5 -1.5ZM9 3v3.5M12 3v3.5M15 3v3.5M9.25 12v3.5a1.25 1.25 0 0 0 1.25 1.25h3a1.25 1.25 0 0 0 1.25 -1.25V12M12 16.75V21</StreamGeometry>
+  <StreamGeometry x:Key="Icon.topology">M12 3.5a2 2 0 1 1 0 4a2 2 0 1 1 0 -4ZM5 16.5a2 2 0 1 1 0 4a2 2 0 1 1 0 -4ZM12 16.5a2 2 0 1 1 0 4a2 2 0 1 1 0 -4ZM19 16.5a2 2 0 1 1 0 4a2 2 0 1 1 0 -4ZM12 7.5V16.5M5 16.5V13.5a1.5 1.5 0 0 1 1.5 -1.5H17.5a1.5 1.5 0 0 1 1.5 1.5V16.5</StreamGeometry>
+  <StreamGeometry x:Key="Icon.history">M3.5 12A8.5 8.5 0 1 0 6 6M6 3V6H9M12 7.5V12l3 2</StreamGeometry>
+  <StreamGeometry x:Key="Icon.settings">M3 7H13M18 7H21M15.5 4.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0 -5ZM3 17H6M11 17H21M8.5 14.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0 -5Z</StreamGeometry>
+  <StreamGeometry x:Key="Icon.close">M6 6L18 18M18 6L6 18</StreamGeometry>
+  <StreamGeometry x:Key="Icon.muted">M8.46 4.79A5.5 5.5 0 0 1 17.5 9C17.5 11.6 18 13.2 18.6 14.5M6.5 10.2C6.5 13.2 5.5 15.2 4.5 16.5H12.75M10 19.5a2.25 2.25 0 0 0 4 0M3.5 3.5L20.5 20.5</StreamGeometry>
+  <StreamGeometry x:Key="Icon.chevron">M9 5.5L15.5 12L9 18.5</StreamGeometry>
+
+  <!-- One for each DeviceKind. Dvr uses that of Recorder. -->
+  <StreamGeometry x:Key="Kind.Unknown.Icon">M6 3.5H18a2.5 2.5 0 0 1 2.5 2.5V18a2.5 2.5 0 0 1 -2.5 2.5H6a2.5 2.5 0 0 1 -2.5 -2.5V6a2.5 2.5 0 0 1 2.5 -2.5ZM9.5 9.5a2.5 2.5 0 0 1 5 0C14.5 11.75 12 11.75 12 13.5M12 16.75h0.01</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Router.Icon">M5.5 12H18.5A2 2 0 0 1 20.5 14V17A2 2 0 0 1 18.5 19H5.5A2 2 0 0 1 3.5 17V14A2 2 0 0 1 5.5 12ZM7.5 12L6.25 4.5M16.5 12L17.75 4.5M7 15.5h0.01M10.25 15.5h0.01M13.75 15.5H17</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Switch.Icon">M5.5 8H18.5A2 2 0 0 1 20.5 10V14A2 2 0 0 1 18.5 16H5.5A2 2 0 0 1 3.5 14V10A2 2 0 0 1 5.5 8ZM6.75 11.25V12.75M10.25 11.25V12.75M13.75 11.25V12.75M17.25 11.25V12.75</StreamGeometry>
+  <StreamGeometry x:Key="Kind.AccessPoint.Icon">M4 18.5h16a8 6.5 0 0 0 -16 0ZM12 15.5h0.01M7.5 10.14a7 7 0 0 1 9 0M5 7.67a10.5 10.5 0 0 1 14 0</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Computer.Icon">M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2V6a2 2 0 0 1 2 -2ZM12 16v4M8 20h8</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Phone.Icon">M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2H8a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2ZM10.5 6h3M12 18h0.01</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Printer.Icon">M7.5 8.5V5a1 1 0 0 1 1 -1h7a1 1 0 0 1 1 1v3.5M7.5 16.5h-2a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2h13a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-2M8.5 14h7a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-7a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1ZM17.5 11.25h0.01</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Camera.Icon">M20 9.5L9.2 5a1.3 1.3 0 0 0 -1.7 0.7L6 9.3a1.3 1.3 0 0 0 0.7 1.7l7.8 3.25L17 8.25M10.5 9h0.01M4 13v6M4 16h6a1.5 1.5 0 0 0 1.5 -1.5V13</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Tv.Icon">M4.5 4.5H19.5a2 2 0 0 1 2 2V14.5a2 2 0 0 1 -2 2H4.5a2 2 0 0 1 -2 -2V6.5a2 2 0 0 1 2 -2ZM12 16.5V20M8 20H16</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Storage.Icon">M5.5 3.5H18.5a2 2 0 0 1 2 2V17.5a2 2 0 0 1 -2 2H5.5a2 2 0 0 1 -2 -2V5.5a2 2 0 0 1 2 -2ZM3.5 11.5H20.5M7 7.5H13M16.75 7.5h0.01M7 15.5H13M16.75 15.5h0.01M6.5 19.5V21M17.5 19.5V21</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Voip.Icon">M3 5.75a2.25 2.25 0 0 1 4.5 0V18.25a2.25 2.25 0 0 1 -4.5 0ZM7.5 4.5H19a2 2 0 0 1 2 2V17.5a2 2 0 0 1 -2 2H7.5M7.5 10H21M11 13.25h0.01M14.25 13.25h0.01M17.5 13.25h0.01M11 16.25h0.01M14.25 16.25h0.01M17.5 16.25h0.01</StreamGeometry>
+  <StreamGeometry x:Key="Kind.SmartHome.Icon">M3 10L12 3.25L21 10M5 8.5V18.25a2 2 0 0 0 2 2H17a2 2 0 0 0 2 -2V8.5M9.5 20.25V15a1 1 0 0 1 1 -1H13.5a1 1 0 0 1 1 1V20.25</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Recorder.Icon">M12.03 14.5H5a2 2 0 0 1 -2 -2V6.5a2 2 0 0 1 2 -2h12.5a2 2 0 0 1 2 2V11.65M6 8h6.5M6.5 11.5h0.01M9.5 11.5h0.01M12 15a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM15 15a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Firewall.Icon">M12 3C14.6 4.4 17.2 5.2 19.75 5.75V11C19.75 16 16.25 19.25 12 21.25C7.75 19.25 4.25 16 4.25 11V5.75C6.8 5.2 9.4 4.4 12 3ZM4.25 9.5H19.75M4.71 14H19.29M9 4.37V9.5M15 4.37V9.5M12 9.5V14</StreamGeometry>
+  <StreamGeometry x:Key="Kind.AccessControl.Icon">M13.5 18V19a2 2 0 0 1 -2 2H5.5a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2H11.5a2 2 0 0 1 2 2V10M7 6.5H10M11 10H19a1.5 1.5 0 0 1 1.5 1.5V16.5a1.5 1.5 0 0 1 -1.5 1.5H11a1.5 1.5 0 0 1 -1.5 -1.5V11.5a1.5 1.5 0 0 1 1.5 -1.5ZM9.5 13.25H20.5</StreamGeometry>
+  <StreamGeometry x:Key="Kind.FaceTerminal.Icon">M2.5 7V5a2.5 2.5 0 0 1 2.5 -2.5H7M17 2.5H19a2.5 2.5 0 0 1 2.5 2.5V7M21.5 17V19a2.5 2.5 0 0 1 -2.5 2.5H17M7 21.5H5a2.5 2.5 0 0 1 -2.5 -2.5V17M12 6.25a5.75 5.75 0 1 1 0 11.5a5.75 5.75 0 1 1 0 -11.5ZM10 10.25h0.01M14 10.25h0.01M9.75 13.5Q12 15.75 14.25 13.5</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Intercom.Icon">M7.5 2.5H16.5a2 2 0 0 1 2 2V19.5a2 2 0 0 1 -2 2H7.5a2 2 0 0 1 -2 -2V4.5a2 2 0 0 1 2 -2ZM9 5.75H15M9 8.5H15M9 11.25H15M12 14.75a1.75 1.75 0 1 1 0 3.5a1.75 1.75 0 1 1 0 -3.5Z</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Ups.Icon">M7.5 5.5H16.5a2 2 0 0 1 2 2V19a2 2 0 0 1 -2 2H7.5a2 2 0 0 1 -2 -2V7.5a2 2 0 0 1 2 -2ZM9.5 5.5V3.75a1 1 0 0 1 1 -1H13.5a1 1 0 0 1 1 1V5.5M12.75 9.25L9.75 13.25H14.25L11.25 17.25</StreamGeometry>
+  <StreamGeometry x:Key="Kind.Alarm.Icon">M6.5 17H17.5a1.5 1.5 0 0 1 1.5 1.5V19a1.5 1.5 0 0 1 -1.5 1.5H6.5a1.5 1.5 0 0 1 -1.5 -1.5V18.5a1.5 1.5 0 0 1 1.5 -1.5ZM7.25 17V13a4.75 4.75 0 0 1 9.5 0V17M10 13a2 2 0 0 1 2 -2M12 3V5M5.25 6.25L6.5 7.5M18.75 6.25L17.5 7.5M2.5 13H4.25M19.75 13H21.5</StreamGeometry>
 </ResourceDictionary>

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Tip.App.Services;
 using Tip.Core.Data;
+using Tip.Core.Identify;
 using Tip.Core.Mac;
 using Tip.Core.Monitoring;
 using Tip.Core.Net;
@@ -28,8 +29,11 @@ public sealed class DeviceRow : CheckRow
     public string Title => Device.Name.Length > 0 ? Device.Name : Device.Ip;
     public string Group => Device.Group;
     public string Note => Device.Note;
-    /// <summary>Where the cable goes and the note, in one line.</summary>
-    public string Remark => string.Join(" · ", new[] { Device.Location, Device.Note }.Where(t => t.Length > 0)).ReplaceLineEndings(" ");
+    /// <summary>The switch and the port, for example "SW-1, port 3".</summary>
+    public string Uplink { get; private set; } = "";
+    public bool HasUplink => Uplink.Length > 0;
+    /// <summary>The switch, where the cable goes and the note, in one line.</summary>
+    public string Remark => string.Join(" · ", new[] { Uplink, Device.Location, Device.Note }.Where(t => t.Length > 0)).ReplaceLineEndings(" ");
     public bool HasRemark => Remark.Length > 0;
     public bool IsIgnored => Device.Ignored;
     /// <summary>Offline and not ignored, so it is shown in red.</summary>
@@ -41,6 +45,8 @@ public sealed class DeviceRow : CheckRow
     public bool HasName => Device.Name.Length > 0;
     /// <summary>Brand and model when known, otherwise the maker of the network card.</summary>
     public string Product { get; private set; } = "";
+    /// <summary>The kind that is known, or what the maker of the network card mostly makes.</summary>
+    public DeviceKind ShownKind { get; private set; }
     public string TileText => IsOffline ? StatusText : PingText.Length > 0 ? PingText : StatusText;
     public bool IsWaiting => Status == DeviceStatus.Unknown;
 
@@ -78,8 +84,10 @@ public sealed class DeviceRow : CheckRow
     {
         if (Ipv4.TryParse(Device.Ip, out var ip)) IpValue = ip;
         var v = _session.Vendors.Lookup(Device.Mac);
+        ShownKind = Device.Kind != DeviceKind.Unknown ? Device.Kind : Fingerprint.KindOf(v);
         (Vendor, _company) = (Describe.Vendor(v), v.Name ?? "");
         Product = Describe.Product(Device.Kind, Device.Model, v) is { Length: > 0 } p ? p : Vendor;
+        Uplink = Describe.Uplink(_session, Device.Parent, Device.Port);
         UpdateTexts(DateTimeOffset.UtcNow);
         OnPropertyChanged(string.Empty);
     }
@@ -116,7 +124,7 @@ public sealed class DeviceRow : CheckRow
     }
 
     public bool Matches(string search) =>
-        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor, _company, Product }
+        search.Length == 0 || new[] { Ip, Name, Group, Note, Location, Mac, Vendor, _company, Product, Uplink }
             // Azerbaijani rules do not match I with i, so both comparisons are needed.
             .Any(t => t.Contains(search, StringComparison.CurrentCultureIgnoreCase) || t.Contains(search, StringComparison.OrdinalIgnoreCase))
         || (search.Length >= 4 && Mac.Length > 0 && Mac.Replace(":", "").Contains(search.Replace("-", "").Replace(":", "").Replace(".", ""), StringComparison.OrdinalIgnoreCase));

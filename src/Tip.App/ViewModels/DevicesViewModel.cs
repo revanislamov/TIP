@@ -37,7 +37,13 @@ public sealed partial class DevicesViewModel : ObservableObject
     public CheckGroup Checks { get; }
     public LayoutChoice Layout { get; }
     public ObservableCollection<string> Groups { get; } = [];
-    public IReadOnlyList<string> GroupNames => [.. Rows.Select(r => r.Group).Where(g => g.Length > 0).Distinct().Order()];
+    public IReadOnlyList<string> GroupNames => [.. Rows.Select(r => r.Group).Concat(StoredGroups).Where(g => g.Length > 0).Distinct().Order()];
+    /// <summary>Groups that the user made. They stay when no device is in them.</summary>
+    public IReadOnlyList<string> StoredGroups
+    {
+        get => (_session.Db.GetSetting("groups") ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        set => _session.Db.SetSetting("groups", string.Join('\n', value.Distinct()));
+    }
 
     [ObservableProperty] public partial string Search { get; set; } = "";
     /// <summary>0 all, 1 online, 2 offline.</summary>
@@ -108,6 +114,9 @@ public sealed partial class DevicesViewModel : ObservableObject
         Filter();
     }
 
+    /// <summary>The name of a switch is shown on every device behind it.</summary>
+    public void RefreshUplinks() { Load(); foreach (var r in Rows) if (r.Device.Parent != 0 || r.HasUplink) r.Refresh(); }
+
     private void Count()
     {
         OnlineCount = Rows.Count(r => r.IsOnline);
@@ -164,6 +173,7 @@ public sealed partial class DevicesViewModel : ObservableObject
             _session.Delete([.. rows.Select(r => r.Id)]);
             Selected = null;
             foreach (var r in rows) { _byId.Remove(r.Id); Rows.Remove(r); }
+            Load(); // devices behind a deleted switch
             Changed();
         }, true);
     }
@@ -171,6 +181,15 @@ public sealed partial class DevicesViewModel : ObservableObject
     [RelayCommand] private Task Copy() => _main.CopyAsync(string.Join(Environment.NewLine, Targets.Select(r => r.Ip)));
     [RelayCommand] private Task CopyMac() => _main.CopyAsync(string.Join(Environment.NewLine, Targets.Select(r => r.Mac).Where(m => m.Length > 0)));
     [RelayCommand] private Task CopyRows() => _main.CopyAsync(Describe.Table(Targets.Select(r => new[] { r.Ip, r.Name, r.Mac, r.Product, r.Group, r.Location })));
+
+    [RelayCommand] private void ManageGroups() => _main.Dialog = new GroupsDialog(_main);
+
+    [RelayCommand]
+    private void Attach()
+    {
+        var rows = Targets;
+        if (rows.Count > 0) _main.Dialog = new LinkDialog(_main, [.. rows.Select(r => r.Id)]);
+    }
 
     [RelayCommand]
     private void Ignore()

@@ -7,10 +7,14 @@ public partial class TextTests
 {
     [GeneratedRegex(@"\{\d\}")] private static partial Regex Placeholder();
 
-    [Fact]
-    public void Both_languages_have_the_same_texts_and_placeholders()
+    [Theory]
+    [InlineData("az")]
+    [InlineData("tr")]
+    [InlineData("ru")]
+    public void Every_language_has_the_same_texts_and_placeholders(string language)
     {
-        var (az, en) = (L.Read("az"), L.Read("en"));
+        Assert.Contains(language, L.Languages);
+        var (az, en) = (L.Read(language), L.Read("en"));
         Assert.Equal(az.Keys.Order(), en.Keys.Order());
         foreach (var key in az.Keys)
         {

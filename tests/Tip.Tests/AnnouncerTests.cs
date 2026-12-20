@@ -10,6 +10,7 @@ public class AnnouncerTests
     [InlineData("az", 2, true, "2 online")]
     [InlineData("az", 12, false, "uplink 10 2 offline")]
     [InlineData("az", 100, false, "uplink 100 offline")]
+    [InlineData("tr", 21, false, "uplink 20 1 offline")]
     [InlineData("az", 1245, false, "uplink 1000 2 100 40 5 offline")]
     [InlineData("az", 99999, true, "9 1000 9 100 90 9 online")]
     [InlineData("en", 1, false, "1 offline-one")]
@@ -30,6 +31,7 @@ public class AnnouncerTests
 
     [Theory]
     [InlineData("az", 23)]
+    [InlineData("tr", 23)]
     [InlineData("en", 34)]
     [InlineData("ru", 52)]
     public void Every_recording_is_known_and_used(string language, int count)

@@ -13,17 +13,17 @@
       </Grid>
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Text="{DynamicResource Set.Language}" VerticalAlignment="Center" />
-        <ListBox Grid.Column="1" Classes="segmented" SelectedIndex="{Binding LanguageIndex}" SelectionMode="AlwaysSelected" AutomationProperties.Name="{DynamicResource Set.Language}">
-          <ListBoxItem Content="Azərbaycan" /><ListBoxItem Content="English" />
-        </ListBox>
+        <ComboBox Grid.Column="1" MinWidth="200" SelectedIndex="{Binding LanguageIndex}" AutomationProperties.Name="{DynamicResource Set.Language}">
+          <ComboBoxItem Content="Azərbaycan" /><ComboBoxItem Content="English" /><ComboBoxItem Content="Türkçe" /><ComboBoxItem Content="Русский" />
+        </ComboBox>
       </Grid>
 
       <TextBlock Classes="h2" Text="{DynamicResource Set.Behaviour}" Margin="0,20,0,0" />
       <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SoundSupported}">
         <TextBlock Text="{DynamicResource Set.Sound}" VerticalAlignment="Center" />
-        <ListBox Grid.Column="1" Classes="segmented" SelectedIndex="{Binding SoundIndex}" SelectionMode="AlwaysSelected" AutomationProperties.Name="{DynamicResource Set.Sound}">
-          <ListBoxItem Content="{DynamicResource Set.SoundOff}" /><ListBoxItem Content="{DynamicResource Set.SoundTone}" /><ListBoxItem Content="{DynamicResource Set.SoundAz}" /><ListBoxItem Content="{DynamicResource Set.SoundEn}" /><ListBoxItem Content="{DynamicResource Set.SoundRu}" />
-        </ListBox>
+        <ComboBox Grid.Column="1" MinWidth="200" SelectedIndex="{Binding SoundIndex}" AutomationProperties.Name="{DynamicResource Set.Sound}">
+          <ComboBoxItem Content="{DynamicResource Set.SoundOff}" /><ComboBoxItem Content="{DynamicResource Set.SoundTone}" /><ComboBoxItem Content="{DynamicResource Set.SoundAz}" /><ComboBoxItem Content="{DynamicResource Set.SoundEn}" /><ComboBoxItem Content="{DynamicResource Set.SoundTr}" /><ComboBoxItem Content="{DynamicResource Set.SoundRu}" />
+        </ComboBox>
       </Grid>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
         <TextBlock Classes="soft" Text="{Binding SoundHint}" TextWrapping="Wrap" VerticalAlignment="Center" />

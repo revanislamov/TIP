@@ -14,6 +14,7 @@ public static partial class Brand
     private static readonly (string Word, string Name)[] Known =
     [
         // Network equipment
+        ("samsung techwin", "Hanwha"), ("huacheng network", "Imou"), ("tiandy", "Tiandy"), ("vivotek", "Vivotek"), ("mobotix", "Mobotix"), ("milesight", "Milesight"), ("beward", "Beward"), ("suprema", "Suprema"), ("akuvox", "Akuvox"), ("2n telekomunikace", "2N"), ("commax", "Commax"), ("ajax systems", "Ajax"), ("bolid", "Bolid"),
         ("hikvision", "Hikvision"), ("ezviz", "EZVIZ"), ("dahua", "Dahua"), ("uniview", "Uniview"), ("axis communications", "Axis"), ("reolink", "Reolink"), ("hanwha", "Hanwha"),
         ("routerboard", "MikroTik"), ("mikrotik", "MikroTik"), ("ubiquiti", "Ubiquiti"), ("aruba", "Aruba"), ("meraki", "Cisco Meraki"), ("cisco-linksys", "Linksys"), ("linksys", "Linksys"), ("cisco", "Cisco"),
         ("fortinet", "Fortinet"), ("ruijie", "Ruijie"), ("fujian star-net", "Ruijie"), ("tp-link", "TP-Link"), ("tplink", "TP-Link"), ("mercusys", "Mercusys"), ("tenda", "Tenda"), ("d-link", "D-Link"), ("zyxel", "Zyxel"),
@@ -30,7 +31,7 @@ public static partial class Brand
         ("sharp", "Sharp"), ("toshiba", "Toshiba"), ("oki electric", "OKI"), ("zebra", "Zebra"), ("synology", "Synology"), ("qnap", "QNAP"), ("western digital", "Western Digital"),
         ("yealink", "Yealink"), ("grandstream", "Grandstream"), ("polycom", "Polycom"), ("snom", "snom"), ("avaya", "Avaya"), ("fanvil", "Fanvil"), ("espressif", "Espressif"), ("tuya", "Tuya"), ("shelly", "Shelly"), ("sonoff", "Sonoff"),
         ("hisense", "Hisense"), ("skyworth", "Skyworth"), ("tct mobile", "TCL"), ("nintendo", "Nintendo"), ("azurewave", "AzureWave"), ("liteon", "Liteon"), ("hon hai", "Foxconn"), ("schneider", "Schneider"), ("siemens", "Siemens"),
-        ("zkteco", "ZKTeco"), ("american power conversion", "APC"), ("eaton", "Eaton"),
+        ("zkteco", "ZKTeco"), ("american power conversion", "APC"), ("eaton", "Eaton"), ("apc by", "APC"), ("cyber power", "CyberPower"), ("cyberpower", "CyberPower"), ("bixolon", "Bixolon"), ("star micronics", "Star Micronics"), ("taiwan semiconductor co", "TSC"), ("sunmi", "Sunmi"), ("pax computer", "PAX"), ("ingenico", "Ingenico"), ("verifone", "Verifone"), ("posiflex", "Posiflex"), ("robert bosch", "Bosch"), ("bosch security", "Bosch"), ("honeywell", "Honeywell"),
     ];
 
     private static readonly HashSet<string> Names = new(Known.Select(k => k.Name), StringComparer.OrdinalIgnoreCase);

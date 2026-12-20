@@ -12,14 +12,15 @@
     <DataTemplate DataType="vm:DevicesViewModel"><v:DevicesView /></DataTemplate>
     <DataTemplate DataType="vm:ScanViewModel"><v:ScanView /></DataTemplate>
     <DataTemplate DataType="vm:CableViewModel"><v:CableView /></DataTemplate>
+    <DataTemplate DataType="vm:MapViewModel"><v:MapView /></DataTemplate>
     <DataTemplate DataType="vm:HistoryViewModel"><v:HistoryView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
   </Application.DataTemplates>
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#0B5FE0" RegionColor="#FFFFFF" />
-        <ColorPaletteResources x:Key="Dark" Accent="#FFFFFF" RegionColor="#000000" />
+        <ColorPaletteResources x:Key="Light" Accent="#1B56FD" RegionColor="#FFF8F8" />
+        <ColorPaletteResources x:Key="Dark" Accent="#1B56FD" RegionColor="#080B1F" />
       </FluentTheme.Palettes>
     </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />

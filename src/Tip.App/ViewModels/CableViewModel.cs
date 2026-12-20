@@ -25,6 +25,8 @@ public sealed partial class AlertViewModel(CableAlert alert, CableViewModel owne
     public string Title => IsSwitch ? string.Join(", ", Members.Select(m => m.Title)) : Members.FirstOrDefault()?.Title ?? "";
     public string Ip => IsSwitch ? "" : Members.FirstOrDefault()?.Ip ?? "";
     public string TimeText => L.Time(_alert.DroppedAt);
+    /// <summary>The switch that all devices of this alert are connected to, when it is on the map.</summary>
+    public string CauseText => IsSwitch && owner.Main.Map is { } map && map.Network.CommonParent([.. Members.Select(m => m.Id)]) is var id and not 0 ? L.F("Alert.Cause", map.TitleOf(id)) : "";
 
     public void Apply(CableAlert a, DateTimeOffset now)
     {
@@ -69,6 +71,9 @@ public sealed partial class CableViewModel : ObservableObject
         _main = main;
         _session = main.Session;
         Layout = new LayoutChoice(_session.Db, "cable", 1);
+        RecentWidth = double.TryParse(_session.Db.GetSetting("cable.recent"), System.Globalization.CultureInfo.InvariantCulture, out var w) ? Math.Clamp(w, MinRecent, MaxRecentWidth) : 280;
+        IsRecentHidden = _session.Db.GetSetting("cable.recent.hidden") == "1";
+        Layout.PropertyChanged += (_, _) => { OnPropertyChanged(nameof(ShowsRecent)); OnPropertyChanged(nameof(IsRecentHidden)); };
         Recent.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasRecent));
     }
 
@@ -78,6 +83,26 @@ public sealed partial class CableViewModel : ObservableObject
     public MainViewModel Main => _main;
     public bool HasRecent => Recent.Count > 0;
     public LayoutChoice Layout { get; }
+    public const double MinRecent = 150, MaxRecentWidth = 520;
+    private bool _recentHidden;
+    /// <summary>The list beside the tiles can be made smaller or hidden.</summary>
+    public bool ShowsRecent => Layout.IsTiles && !_recentHidden;
+    public bool IsRecentHidden { get => Layout.IsTiles && _recentHidden; private set => _recentHidden = value; }
+    public double RecentWidth
+    {
+        get;
+        set { field = value; _session.Db.SetSetting("cable.recent", value.ToString("0", System.Globalization.CultureInfo.InvariantCulture)); }
+    }
+
+    [RelayCommand]
+    private void ToggleRecent()
+    {
+        _recentHidden = !_recentHidden;
+        _session.Db.SetSetting("cable.recent.hidden", _recentHidden ? "1" : "0");
+        OnPropertyChanged(nameof(IsRecentHidden));
+        OnPropertyChanged(nameof(ShowsRecent));
+    }
+
     public ObservableCollection<DeviceRow> Devices => _main.Devices.Rows;
 
     /// <summary>The tile that was clicked last; the menu works on it.</summary>
@@ -104,6 +129,7 @@ public sealed partial class CableViewModel : ObservableObject
     [RelayCommand] private Task CopyMac() => Selected is { } r ? _main.CopyAsync(r.Mac) : Task.CompletedTask;
     [RelayCommand] private void EditNote() { if (Selected is { } r) _main.Dialog = new NoteDialog(_main, r); }
     [RelayCommand] private void Edit() { if (Selected is { } r) _main.Dialog = new DeviceDialog(_main, r); }
+    [RelayCommand] private void Attach() { if (Selected is { } r) _main.Dialog = new LinkDialog(_main, [r.Id]); }
     [RelayCommand] private void Ignore() { if (Selected is { } r) SetIgnored(r, !r.IsIgnored); }
 
     public void SetIgnored(DeviceRow row, bool ignored)

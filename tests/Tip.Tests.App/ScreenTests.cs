@@ -4,7 +4,9 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Tip.App.Services;
 using Tip.App.Views;
+using Tip.Core.Data;
 using Tip.Core.MikroTik;
 
 namespace Tip.Tests.App;
@@ -98,10 +100,10 @@ public class ScreenTests
         h.Main.Cable.Selected = null;
         h.Main.Devices.SetIgnored([h.Main.Devices.Rows[3], h.Main.Devices.Rows[6]], true); // one online, one offline
         Shoot(w, name + "-cable");
-        h.Main.PageIndex = 3;
+        h.Main.PageIndex = 4;
         h.Main.Tick();
         Shoot(w, name + "-history");
-        h.Main.PageIndex = 4;
+        h.Main.PageIndex = 5;
         Shoot(w, name + "-settings");
         w.Close();
         alerts.Hide();
@@ -111,6 +113,63 @@ public class ScreenTests
         [new("192.0.2.10", "00:11:22:00:00:0A", "Printer", "ether3", "10", ""), new("192.0.2.20", "00:11:22:00:00:14", "cam-entrance", "ether5", "20", ""), new("192.0.2.40", "00:11:22:00:00:28", "AP-hall", "ether2", "", "MikroTik cAP ax")],
         [new("10", "office", "bridge", "bridge (T), ether3, ether4", "192.0.2.1/24", "192.0.2.0/24"), new("20", "cameras", "bridge", "bridge (T), ether5", "", "")],
         [new("ether1", "ether", true, false, "00:11:22:00:01:01", "WAN", 0), new("ether2", "ether", true, false, "00:11:22:00:01:02", "", 1), new("ether4", "ether", false, false, "00:11:22:00:01:04", "", 0)]);
+
+    /// <summary>The topology, its forms and the languages that the other pictures do not show.</summary>
+    [AvaloniaTheory]
+    [InlineData("map-light-az", false, "az", 1, 1180, 720)]
+    [InlineData("map-light-en", false, "en", 1, 1180, 720)]
+    [InlineData("map-light-tr", false, "tr", 1, 1180, 720)]
+    [InlineData("map-dark-ru", true, "ru", 1, 1180, 720)]
+    [InlineData("map-light-ru-125", false, "ru", 1.25, 1000, 600)]
+    [InlineData("map-dark-tr-150", true, "tr", 1.5, 880, 540)]
+    public async Task Topology(string name, bool dark, string language, double scale, double width, double height)
+    {
+        await using var h = new TestHost([
+            new() { Ip = "192.0.2.1", Name = "Router", Kind = DeviceKind.Router }, new() { Ip = "192.0.2.2", Name = "Core switch", Kind = DeviceKind.Switch },
+            new() { Ip = "192.0.2.3", Name = "AP reception", Kind = DeviceKind.AccessPoint }, new() { Ip = "192.0.2.40", Name = "NVR", Kind = DeviceKind.Recorder, Model = "DS-7608NI-K2" },
+            new() { Ip = "192.0.2.41", Name = "Entrance", Kind = DeviceKind.FaceTerminal, Model = "Hikvision DS-K1T341CMF" },
+            .. Enumerable.Range(50, 14).Select(i => new Device { Ip = $"192.0.2.{i}", Name = $"Camera {i - 49}", Kind = DeviceKind.Camera }), .. TestHost.Sample[2..4]]);
+        h.Main.Settings.LanguageIndex = Array.IndexOf(L.Languages, language);
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        var w = h.Show(width, height);
+        w.SetRenderScaling(scale);
+        long Id(int last) => h.Main.Devices.Rows.Single(r => r.Ip == $"192.0.2.{last}").Id;
+        var hub = h.Session.AddHub("PoE switch");
+        var map = h.Main.Map;
+        map.Refresh();
+        map.Attach([Id(2)], Id(1), "1");
+        map.Attach([hub.Id], Id(2), "24");
+        map.Attach([Id(3), Id(40), Id(41)], Id(2), null);
+        map.Attach([.. Enumerable.Range(50, 14).Select(Id)], hub.Id, null);
+        map.Attach([Id(50)], hub.Id, "3");
+        foreach (var i in new[] { 52, 41 }) h.Network.Down[$"192.0.2.{i}"] = true;
+        h.Session.Monitor.Start();
+        await h.Until(() => h.Main.Devices.OfflineCount == 2 && h.Main.Devices.OnlineCount == h.Main.Devices.Rows.Count - 2);
+        h.Main.PageIndex = 3;
+        h.Main.Tick();
+        map.SelectMany([Id(41)]);
+        Shoot(w, name);
+        map.EditCommand.Execute(null);
+        Shoot(w, name + "-dialog");
+        h.Main.Dialog!.Cancel();
+        map.SelectMany([Id(50), Id(51)]);
+        map.LinkCommand.Execute(null);
+        Shoot(w, name + "-link");
+        h.Main.Dialog!.Cancel();
+        h.Main.PageIndex = 0;
+        h.Main.Devices.Selected = h.Main.Devices.Rows[4];
+        Shoot(w, name + "-devices");
+        h.Main.Devices.Selected = null;
+        foreach (var group in new[] { "A", "B" }) h.Main.Devices.Rows[group == "A" ? 0 : 1].Save(h.Main.Devices.Rows[group == "A" ? 0 : 1].Device with { Group = group });
+        h.Main.Devices.ManageGroupsCommand.Execute(null);
+        Shoot(w, name + "-groups");
+        h.Main.Dialog!.Cancel();
+        h.Main.PageIndex = 2;
+        Shoot(w, name + "-cable");
+        h.Main.PageIndex = 5;
+        Shoot(w, name + "-settings");
+        w.Close();
+    }
 
     /// <summary>The wall with many devices, as it is used during cable work.</summary>
     [AvaloniaFact]
@@ -140,6 +199,8 @@ public class ScreenTests
         h.Main.PageIndex = 2;
         Shoot(w, "empty-cable");
         h.Main.PageIndex = 3;
+        Shoot(w, "empty-map");
+        h.Main.PageIndex = 4;
         Shoot(w, "empty-history");
         w.Close();
     }

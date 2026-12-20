@@ -8,7 +8,7 @@ public sealed class NewerDataException() : Exception("The data was created by a 
 /// <summary>Local SQLite storage. Safe to call from several threads.</summary>
 public sealed class TipDatabase : IDisposable
 {
-    private const int SchemaVersion = 3;
+    private const int SchemaVersion = 4;
     private const int ConstraintError = 19;
     private readonly Lock _lock = new();
     private readonly SqliteConnection _db;
@@ -60,6 +60,12 @@ public sealed class TipDatabase : IDisposable
                 ALTER TABLE devices ADD COLUMN kind TEXT NOT NULL DEFAULT '';
                 """, tx);
         if (from < 3) Execute("ALTER TABLE devices ADD COLUMN ignored INTEGER NOT NULL DEFAULT 0", tx);
+        if (from < 4)
+            Execute("""
+                ALTER TABLE devices ADD COLUMN parent INTEGER NOT NULL DEFAULT 0;
+                ALTER TABLE devices ADD COLUMN port TEXT NOT NULL DEFAULT '';
+                CREATE TABLE hubs(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, parent INTEGER NOT NULL DEFAULT 0, port TEXT NOT NULL DEFAULT '');
+                """, tx);
         Execute($"PRAGMA user_version={SchemaVersion}", tx);
         tx.Commit();
     }
@@ -89,7 +95,7 @@ public sealed class TipDatabase : IDisposable
     {
         lock (_lock)
         {
-            using var c = Command("SELECT id,ip,name,grp,note,location,mac,model,kind,ignored FROM devices ORDER BY id", null, []);
+            using var c = Command("SELECT id,ip,name,grp,note,location,mac,model,kind,ignored,parent,port FROM devices ORDER BY id", null, []);
             using var r = c.ExecuteReader();
             var list = new List<Device>();
             while (r.Read())
@@ -98,22 +104,22 @@ public sealed class TipDatabase : IDisposable
                     Id = r.GetInt64(0), Ip = r.GetString(1), Name = r.GetString(2), Group = r.GetString(3),
                     Note = r.GetString(4), Location = r.GetString(5), Mac = r.GetString(6),
                     Model = r.GetString(7), Kind = Enum.TryParse<DeviceKind>(r.GetString(8), out var kind) ? kind : DeviceKind.Unknown,
-                    Ignored = r.GetInt64(9) != 0,
+                    Ignored = r.GetInt64(9) != 0, Parent = r.GetInt64(10), Port = r.GetString(11),
                 });
             return list;
         }
     }
 
     private static (string, object?)[] Args(Device d) =>
-        [("$id", d.Id), ("$ip", d.Ip), ("$name", d.Name), ("$grp", d.Group), ("$note", d.Note), ("$loc", d.Location), ("$mac", d.Mac), ("$model", d.Model), ("$kind", d.Kind == DeviceKind.Unknown ? "" : d.Kind.ToString()), ("$ignored", d.Ignored ? 1 : 0)];
+        [("$id", d.Id), ("$ip", d.Ip), ("$name", d.Name), ("$grp", d.Group), ("$note", d.Note), ("$loc", d.Location), ("$mac", d.Mac), ("$model", d.Model), ("$kind", d.Kind == DeviceKind.Unknown ? "" : d.Kind.ToString()), ("$ignored", d.Ignored ? 1 : 0), ("$parent", d.Parent), ("$port", d.Port)];
 
     private Device Insert(Device d, SqliteTransaction? tx) => d with
     {
-        Id = (long)Scalar("INSERT INTO devices(ip,name,grp,note,location,mac,model,kind,ignored) VALUES($ip,$name,$grp,$note,$loc,$mac,$model,$kind,$ignored) RETURNING id", tx, Args(d)[1..])!,
+        Id = (long)Scalar("INSERT INTO devices(ip,name,grp,note,location,mac,model,kind,ignored,parent,port) VALUES($ip,$name,$grp,$note,$loc,$mac,$model,$kind,$ignored,$parent,$port) RETURNING id", tx, Args(d)[1..])!,
     };
 
     private void Update(Device d, SqliteTransaction? tx) =>
-        Execute("UPDATE devices SET ip=$ip,name=$name,grp=$grp,note=$note,location=$loc,mac=$mac,model=$model,kind=$kind,ignored=$ignored WHERE id=$id", tx, Args(d));
+        Execute("UPDATE devices SET ip=$ip,name=$name,grp=$grp,note=$note,location=$loc,mac=$mac,model=$model,kind=$kind,ignored=$ignored,parent=$parent,port=$port WHERE id=$id", tx, Args(d));
 
     public Device AddDevice(Device d)
     {
@@ -134,20 +140,82 @@ public sealed class TipDatabase : IDisposable
         lock (_lock)
         {
             using var tx = _db.BeginTransaction();
-            foreach (var id in ids) Execute("DELETE FROM devices WHERE id=$id", tx, ("$id", id));
+            foreach (var id in ids) { Execute("DELETE FROM devices WHERE id=$id", tx, ("$id", id)); Detach(id, tx); }
             tx.Commit();
         }
     }
 
-    /// <summary>Adds new addresses and updates existing ones. All or nothing; nothing is deleted.</summary>
-    public void Merge(IEnumerable<Device> devices, IEnumerable<KeyValuePair<string, string>> settings)
+    /// <summary>What was connected to a deleted node is connected to nothing.</summary>
+    private void Detach(long id, SqliteTransaction? tx)
+    {
+        Execute("UPDATE devices SET parent=0,port='' WHERE parent=$id", tx, ("$id", id));
+        Execute("UPDATE hubs SET parent=0,port='' WHERE parent=$id", tx, ("$id", id));
+    }
+
+    public IReadOnlyList<Hub> GetHubs()
+    {
+        lock (_lock)
+        {
+            using var c = Command("SELECT id,name,parent,port FROM hubs ORDER BY id", null, []);
+            using var r = c.ExecuteReader();
+            var list = new List<Hub>();
+            while (r.Read()) list.Add(new Hub(-r.GetInt64(0), r.GetString(1), r.GetInt64(2), r.GetString(3)));
+            return list;
+        }
+    }
+
+    /// <summary>Adds a switch without an address. An existing one with this name is returned.</summary>
+    public Hub AddHub(string name) { lock (_lock) return AddHub(name, null); }
+
+    private Hub AddHub(string name, SqliteTransaction? tx)
+    {
+        Execute("INSERT OR IGNORE INTO hubs(name) VALUES($n)", tx, ("$n", name));
+        var id = (long)Scalar("SELECT id FROM hubs WHERE name=$n", tx, ("$n", name))!;
+        return new Hub(-id, name, (long)Scalar("SELECT parent FROM hubs WHERE id=$id", tx, ("$id", id))!, (string)Scalar("SELECT port FROM hubs WHERE id=$id", tx, ("$id", id))!);
+    }
+
+    /// <returns>False when another one has this name.</returns>
+    public bool UpdateHub(Hub h)
+    {
+        lock (_lock)
+            try { Execute("UPDATE hubs SET name=$n,parent=$p,port=$port WHERE id=$id", null, ("$n", h.Name), ("$p", h.Parent), ("$port", h.Port), ("$id", -h.Id)); return true; }
+            catch (SqliteException e) when (e.SqliteErrorCode == ConstraintError) { return false; }
+    }
+
+    public void DeleteHub(long id)
+    {
+        lock (_lock)
+        {
+            using var tx = _db.BeginTransaction();
+            Execute("DELETE FROM hubs WHERE id=$id", tx, ("$id", -id));
+            Detach(id, tx);
+            tx.Commit();
+        }
+    }
+
+    /// <summary>A cable in a backup. Nodes are named by IP address, or by name after "hub:".</summary>
+    public sealed record Link(string Node, string Parent, string Port);
+    public const string HubPrefix = "hub:";
+
+    private long Resolve(string node, SqliteTransaction tx) =>
+        node.StartsWith(HubPrefix, StringComparison.Ordinal) ? AddHub(node[HubPrefix.Length..], tx).Id
+        : node.Length > 0 && Scalar("SELECT id FROM devices WHERE ip=$ip", tx, ("$ip", node)) is long id ? id : 0;
+
+    /// <summary>Adds new addresses and updates existing ones, which keep their cable unless a link names another. All or nothing; nothing is deleted.</summary>
+    public void Merge(IEnumerable<Device> devices, IEnumerable<KeyValuePair<string, string>> settings, IEnumerable<Link>? links = null)
     {
         lock (_lock)
         {
             using var tx = _db.BeginTransaction();
             foreach (var d in devices)
-                if (Scalar("SELECT id FROM devices WHERE ip=$ip", tx, ("$ip", d.Ip)) is long id) Update(d with { Id = id }, tx);
+                if (Scalar("SELECT id FROM devices WHERE ip=$ip", tx, ("$ip", d.Ip)) is long id)
+                    Update(d with { Id = id, Parent = (long)Scalar("SELECT parent FROM devices WHERE id=$id", tx, ("$id", id))!, Port = (string)Scalar("SELECT port FROM devices WHERE id=$id", tx, ("$id", id))! }, tx);
                 else Insert(d, tx);
+            foreach (var l in links ?? [])
+            {
+                var (node, parent) = (Resolve(l.Node, tx), Resolve(l.Parent, tx));
+                if (node != 0) Execute($"UPDATE {(node < 0 ? "hubs" : "devices")} SET parent=$p,port=$port WHERE id=$id", tx, ("$p", parent), ("$port", l.Port), ("$id", Math.Abs(node)));
+            }
             foreach (var (key, value) in settings) SetSetting(key, value, tx);
             tx.Commit();
         }

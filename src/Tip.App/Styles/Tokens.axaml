@@ -1,5 +1,5 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- The only place with colours and fonts. Green and red are for status only. -->
+  <!-- The only place with colours and fonts. Palette: #0118D8, #1B56FD, #E9DFC3, #FFF8F8. Green and red are for status only. -->
   <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI, fonts:Inter#Inter</FontFamily>
   <!-- The Fluent theme reserves 32 for the sort arrow, which cuts short headings. -->
   <x:Double x:Key="DataGridSortIconMinWidth">14</x:Double>
@@ -9,58 +9,68 @@
       <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#8A9BB5" />
-      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#8A9BB5" />
-      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#52627A" />
-      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#52627A" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#52627A" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#52627A" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#52627A" />
-      <SolidColorBrush x:Key="Bg" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="NavBg" Color="#F3F7FD" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#8F8A7C" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#8F8A7C" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#5B5F7D" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#5B5F7D" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5B5F7D" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5B5F7D" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5B5F7D" />
+      <!-- Own names -->
+      <SolidColorBrush x:Key="Bg" Color="#FFF8F8" />
+      <SolidColorBrush x:Key="NavBg" Color="#0118D8" />
+      <SolidColorBrush x:Key="NavText" Color="#FFF8F8" />
+      <SolidColorBrush x:Key="NavSelected" Color="#1B56FD" />
+      <SolidColorBrush x:Key="NavHover" Color="#0C2BE4" />
+      <SolidColorBrush x:Key="MapBg" Color="#FFFFFF" />
       <SolidColorBrush x:Key="Field" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="Hover" Color="#EEF4FD" />
-      <SolidColorBrush x:Key="Selected" Color="#DFEBFC" />
-      <SolidColorBrush x:Key="Line" Color="#DCE5F2" />
-      <SolidColorBrush x:Key="FieldLine" Color="#8A9BB5" />
-      <SolidColorBrush x:Key="Text" Color="#0D1B30" />
-      <SolidColorBrush x:Key="Text2" Color="#52627A" />
-      <SolidColorBrush x:Key="Accent" Color="#0B5FE0" />
-      <SolidColorBrush x:Key="AccentHover" Color="#094DB8" />
+      <SolidColorBrush x:Key="Hover" Color="#F7F0E6" />
+      <SolidColorBrush x:Key="Selected" Color="#EEE6D1" />
+      <SolidColorBrush x:Key="Line" Color="#EADFCB" />
+      <SolidColorBrush x:Key="FieldLine" Color="#8F8A7C" />
+      <SolidColorBrush x:Key="Text" Color="#0B1033" />
+      <SolidColorBrush x:Key="Text2" Color="#5B5F7D" />
+      <SolidColorBrush x:Key="Accent" Color="#1B56FD" />
+      <SolidColorBrush x:Key="AccentHover" Color="#0118D8" />
       <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
       <SolidColorBrush x:Key="Good" Color="#12805C" />
       <SolidColorBrush x:Key="Bad" Color="#C62828" />
-      <SolidColorBrush x:Key="NoPing" Color="#DCE5F2" />
-      <SolidColorBrush x:Key="Shade" Color="#660D1B30" />
+      <SolidColorBrush x:Key="NoPing" Color="#E9DFC3" />
+      <SolidColorBrush x:Key="Shade" Color="#800B1033" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
       <!-- Names used by the Fluent theme -->
-      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#000000" />
-      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#000000" />
-      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#000000" />
-      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#767676" />
-      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#767676" />
-      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#ABABAB" />
-      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#ABABAB" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#ABABAB" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#ABABAB" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#ABABAB" />
-      <SolidColorBrush x:Key="Bg" Color="#000000" />
-      <SolidColorBrush x:Key="NavBg" Color="#000000" />
-      <SolidColorBrush x:Key="Field" Color="#000000" />
-      <SolidColorBrush x:Key="Hover" Color="#1A1A1A" />
-      <SolidColorBrush x:Key="Selected" Color="#2B2B2B" />
-      <SolidColorBrush x:Key="Line" Color="#2E2E2E" />
-      <SolidColorBrush x:Key="FieldLine" Color="#767676" />
-      <SolidColorBrush x:Key="Text" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="Text2" Color="#ABABAB" />
-      <SolidColorBrush x:Key="Accent" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="AccentHover" Color="#D6D6D6" />
-      <SolidColorBrush x:Key="OnAccent" Color="#000000" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#6873B5" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#6873B5" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#C9BFA6" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#C9BFA6" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#C9BFA6" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#C9BFA6" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#C9BFA6" />
+      <!-- Own names -->
+      <SolidColorBrush x:Key="Bg" Color="#080B1F" />
+      <SolidColorBrush x:Key="NavBg" Color="#0B1038" />
+      <SolidColorBrush x:Key="NavText" Color="#FFF8F8" />
+      <SolidColorBrush x:Key="NavSelected" Color="#1B56FD" />
+      <SolidColorBrush x:Key="NavHover" Color="#182056" />
+      <SolidColorBrush x:Key="MapBg" Color="#0B0F2A" />
+      <SolidColorBrush x:Key="Field" Color="#10153A" />
+      <SolidColorBrush x:Key="Hover" Color="#1A2150" />
+      <SolidColorBrush x:Key="Selected" Color="#222C69" />
+      <SolidColorBrush x:Key="Line" Color="#232B5C" />
+      <SolidColorBrush x:Key="FieldLine" Color="#6873B5" />
+      <SolidColorBrush x:Key="Text" Color="#FFF8F8" />
+      <SolidColorBrush x:Key="Text2" Color="#C9BFA6" />
+      <SolidColorBrush x:Key="Accent" Color="#1B56FD" />
+      <SolidColorBrush x:Key="AccentHover" Color="#0F45E0" />
+      <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
       <SolidColorBrush x:Key="Good" Color="#3CCB8A" />
       <SolidColorBrush x:Key="Bad" Color="#FF6B5E" />
-      <SolidColorBrush x:Key="NoPing" Color="#2E2E2E" />
-      <SolidColorBrush x:Key="Shade" Color="#B3000000" />
+      <SolidColorBrush x:Key="NoPing" Color="#2A3368" />
+      <SolidColorBrush x:Key="Shade" Color="#B3040615" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
   <!-- Alert cards look the same in both themes. White text passes 4.5:1 on both. -->
@@ -68,5 +78,5 @@
   <SolidColorBrush x:Key="CardBadHover" Color="#A31F1F" />
   <SolidColorBrush x:Key="CardGood" Color="#12754F" />
   <SolidColorBrush x:Key="OnCard" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="OnCardText" Color="#0D1B30" />
+  <SolidColorBrush x:Key="OnCardText" Color="#0B1033" />
 </ResourceDictionary>
