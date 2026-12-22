@@ -1,0 +1,37 @@
+# Native packages of TIP: .deb (Debian, Ubuntu, Mint) and .pkg.tar.zst (Arch, CachyOS, Manjaro).
+# Built by tools/build-linux.sh, which replaces VERSION, STAGE (the published program) and the ./ paths.
+name: tip
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: net
+priority: optional
+maintainer: TIP contributors <tip@example.invalid>
+description: |
+  Ping monitor, cable finder and network scanner.
+  Monitors devices by ping, shows which device a cable belongs to when it is unplugged,
+  and scans networks with ARP, ping and the Nmap of the system.
+vendor: TIP contributors
+license: MIT
+
+contents:
+  - src: ${STAGE}/
+    dst: /opt/tip
+    type: tree
+  - src: /opt/tip/TIP
+    dst: /usr/bin/tip
+    type: symlink
+  - src: ./tip-installed.desktop
+    dst: /usr/share/applications/tip.desktop
+  - src: ./tip.png
+    dst: /usr/share/icons/hicolor/256x256/apps/tip.png
+
+overrides:
+  deb:
+    depends: [libc6 (>= 2.28), libstdc++6, libfontconfig1, libx11-6, libice6, libsm6, libxcursor1, libxi6, libxrandr2]
+    recommends: [nmap, traceroute, libssl3 | libssl1.1]
+  archlinux:
+    depends: [glibc, gcc-libs, fontconfig, libx11, libice, libsm, libxcursor, libxi, libxrandr]
+
+archlinux:
+  packager: TIP contributors <tip@example.invalid>

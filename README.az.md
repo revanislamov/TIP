@@ -1,6 +1,6 @@
 # TIP (Toplu IP Ping)
 
-TIP cihazları ping ilə izləyən və şəbəkə kabelinin hansı cihaza getdiyini göstərən Windows proqramıdır.
+TIP cihazları ping ilə izləyən və şəbəkə kabelinin hansı cihaza getdiyini göstərən Windows və Linux proqramıdır.
 
 [English](README.md)
 
@@ -35,6 +35,17 @@ Fayllar rəqəmsal imzalanmayıb, ona görə Windows SmartScreen xəbərdarlıq 
 ```powershell
 Get-FileHash .\TIP-Setup-1.5.0.exe
 ```
+
+### Linux
+
+glibc 2.28 və daha yeni olan bütün 64 bitlik (x86-64) distrolar üçün bir fayl: Ubuntu 20.04+, Debian 10+, Linux Mint, Arch, Manjaro, CachyOS, Fedora, RHEL/Rocky/Alma 8+ və başqaları. .NET quraşdırmaq lazım deyil.
+
+- **Debian, Ubuntu, Mint:** `sudo apt install ./TIP-Linux-1.5.0-amd64.deb`
+- **Arch, CachyOS, Manjaro:** `sudo pacman -U TIP-Linux-1.5.0-x86_64.pkg.tar.zst`
+- **AppImage, istənilən distro, quraşdırmadan:** `TIP-Linux-1.5.0-x86_64.AppImage`. İcra icazəsi verin və işə salın: `chmod +x TIP-Linux-*.AppImage && ./TIP-Linux-*.AppImage`
+- **Arxiv:** `TIP-Linux-1.5.0-x64.tar.gz` faylını açın və `TIP/TIP`-ni işə salın.
+
+Faylı yoxlayın: `sha256sum -c SHA256SUMS-Linux.txt`. Skan üçün Nmap-ı distronuzdan quraşdırın (`sudo apt install nmap`, `sudo pacman -S nmap`, `sudo dnf install nmap`). Tray ikonu üçün masaüstü tray ikonlarını göstərməlidir; təmiz GNOME-a AppIndicator əlavəsi lazımdır. Tray olmayanda pəncərəni bağlamaq TIP-i bağlayır. Ətraflı: [docs/LINUX.md](docs/LINUX.md).
 
 ## Kabeli tapmaq
 
@@ -77,7 +88,7 @@ Sonra TIP hər cihazın veb səhifəsini açır və onun nə olduğunu UPnP, mDN
 
 ## Məlumat harada saxlanır
 
-Cihazlar, tarixçə və ayarlar `%LocalAppData%\TIP\tip.db` faylındadır, quraşdırmasız versiyada da. Başqa qovluq üçün: `TIP.exe --data <qovluq>`. Proqramı siləndə bu məlumatın silinib-silinməyəcəyi soruşulur.
+Cihazlar, tarixçə və ayarlar Windows-da `%LocalAppData%\TIP\tip.db` faylındadır (quraşdırmasız versiyada da), Linux-da isə `~/.local/share/TIP/tip.db`. Başqa qovluq üçün: `TIP.exe --data <qovluq>`. Proqramı siləndə bu məlumatın silinib-silinməyəcəyi soruşulur.
 
 ## Mənbə koddan yığmaq
 
@@ -86,10 +97,10 @@ Cihazlar, tarixçə və ayarlar `%LocalAppData%\TIP\tip.db` faylındadır, qura�
 ```powershell
 dotnet build Tip.slnx
 dotnet test Tip.slnx
-dotnet run --project src/Tip.Desktop.Windows
+dotnet run --project src/Tip.Desktop.Windows   # Linux-da: src/Tip.Desktop.Linux
 ```
 
-`tools\build-release.ps1` quraşdırıcını və ZIP fayllarını `release\` qovluğunda yaradır. Ona Git və Inno Setup 6 da lazımdır. Ümumi kod Linux üçün hazırdır, amma Linux versiyası hələ yoxdur: [docs/LINUX.md](docs/LINUX.md).
+`tools\build-release.ps1` quraşdırıcını və ZIP fayllarını `release\` qovluğunda yaradır. Ona Git və Inno Setup 6 da lazımdır. Linux-da `tools/build-linux.sh` AppImage və arxivi yaradır: [docs/LINUX.md](docs/LINUX.md).
 
 ## Lisenziya
 

@@ -48,6 +48,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial string VendorText { get; set; } = "";
     [ObservableProperty] public partial bool IsDownloading { get; set; }
 
+    public bool TraySupported => App.TrayAvailable;
     public bool SoundSupported => _main.Session.Platform.Sound.IsSupported;
     public bool AutostartSupported => _main.Session.Platform.Autostart.IsSupported;
     public bool Autostart

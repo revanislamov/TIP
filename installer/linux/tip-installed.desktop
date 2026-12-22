@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=TIP
+Comment=Ping monitor, cable finder and network scanner
+Comment[az]=Ping monitoru, kabel axtarışı və şəbəkə skanı
+Comment[tr]=Ping izleme, kablo bulma ve ağ tarama
+Comment[ru]=Мониторинг ping, поиск кабеля и сканирование сети
+Exec=/opt/tip/TIP
+Icon=tip
+Terminal=false
+Categories=Network;Monitor;
+Keywords=ping;network;scan;nmap;cable;
+StartupWMClass=TIP

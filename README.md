@@ -1,6 +1,6 @@
 # TIP (Toplu IP Ping)
 
-TIP is a Windows tool that monitors devices by ping and shows which device a network cable belongs to.
+TIP is a tool for Windows and Linux that monitors devices by ping and shows which device a network cable belongs to.
 
 [Azərbaycanca](README.az.md)
 
@@ -35,6 +35,17 @@ The files are not signed, so Windows SmartScreen may show a warning. Compare the
 ```powershell
 Get-FileHash .\TIP-Setup-1.5.0.exe
 ```
+
+### Linux
+
+One file for every 64-bit (x86-64) distribution with glibc 2.28 or newer: Ubuntu 20.04+, Debian 10+, Linux Mint, Arch, Manjaro, CachyOS, Fedora, RHEL/Rocky/Alma 8+ and others. You do not need to install .NET.
+
+- **Debian, Ubuntu, Mint:** `sudo apt install ./TIP-Linux-1.5.0-amd64.deb`
+- **Arch, CachyOS, Manjaro:** `sudo pacman -U TIP-Linux-1.5.0-x86_64.pkg.tar.zst`
+- **AppImage, any distribution, no installation:** `TIP-Linux-1.5.0-x86_64.AppImage`. Make it executable and start it: `chmod +x TIP-Linux-*.AppImage && ./TIP-Linux-*.AppImage`
+- **Archive:** extract `TIP-Linux-1.5.0-x64.tar.gz` and run `TIP/TIP`.
+
+Check the file with `sha256sum -c SHA256SUMS-Linux.txt`. For scans install Nmap from your distribution (`sudo apt install nmap`, `sudo pacman -S nmap`, `sudo dnf install nmap`). The tray icon needs a desktop that shows tray icons; plain GNOME needs the AppIndicator extension. Without one, closing the window ends TIP. More in [docs/LINUX.md](docs/LINUX.md).
 
 ## Find a cable
 
@@ -77,7 +88,7 @@ Open **Scan > MikroTik** and enter the address, user and password of the router.
 
 ## Where the data is
 
-Devices, history and settings are in `%LocalAppData%\TIP\tip.db`, also for the portable version. Use `TIP.exe --data <folder>` for another folder. The uninstaller asks before it deletes this data.
+Devices, history and settings are in `%LocalAppData%\TIP\tip.db` on Windows, also for the portable version, and in `~/.local/share/TIP/tip.db` on Linux. Use `TIP.exe --data <folder>` for another folder. The uninstaller asks before it deletes this data.
 
 ## Build from source
 
@@ -86,10 +97,10 @@ Install the .NET 10 SDK, then:
 ```powershell
 dotnet build Tip.slnx
 dotnet test Tip.slnx
-dotnet run --project src/Tip.Desktop.Windows
+dotnet run --project src/Tip.Desktop.Windows   # on Linux: src/Tip.Desktop.Linux
 ```
 
-`tools\build-release.ps1` creates the installer and ZIP files in `release\`. It also needs Git and Inno Setup 6. The shared code is ready for Linux, but there is no Linux version yet; see [docs/LINUX.md](docs/LINUX.md).
+`tools\build-release.ps1` creates the installer and ZIP files in `release\`. It also needs Git and Inno Setup 6. On Linux, `tools/build-linux.sh` creates the AppImage and the archive; see [docs/LINUX.md](docs/LINUX.md).
 
 ## Licence
 

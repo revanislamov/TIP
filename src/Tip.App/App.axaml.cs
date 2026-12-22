@@ -23,6 +23,8 @@ public sealed partial class App : Application
     /// <summary>Set by the entry project before the app starts.</summary>
     public static Func<TipSession>? CreateSession { get; set; }
     public static bool StartHidden { get; set; }
+    /// <summary>False when the desktop shows no tray icons. Then a hidden window could not be brought back, so it is never hidden.</summary>
+    public static bool TrayAvailable { get; set; } = true;
     /// <summary>Runs on the UI thread when the window and the tray icon exist.</summary>
     public static Action<App>? Started { get; set; }
 
@@ -54,7 +56,7 @@ public sealed partial class App : Application
             if (_exiting || e.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown) return;
             e.Cancel = true;
             _placement.Save();
-            if (_main.Settings.Tray) _window.Hide(); else Exit();
+            if (_main.Settings.Tray && TrayAvailable) _window.Hide(); else Exit();
         };
         desktop.Exit += (_, _) =>
         {
@@ -73,7 +75,7 @@ public sealed partial class App : Application
         });
         timer.Start();
         _session.Monitor.Start();
-        if (!StartHidden) ShowMain();
+        if (!StartHidden || !TrayAvailable) ShowMain();
         Started?.Invoke(this);
     }
 

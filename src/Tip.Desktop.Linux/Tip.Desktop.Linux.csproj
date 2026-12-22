@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>TIP</AssemblyName>
+    <RootNamespace>Tip.Desktop.Linux</RootNamespace>
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <!-- The texts are TIP's own, so .NET needs no ICU. Without it the program does not depend on the libicu version of the distribution. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Not one file: native libraries would be unpacked on every start. The AppImage is one file already. -->
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup><PackageReference Include="Avalonia.Desktop" /><PackageReference Include="Tmds.DBus.Protocol" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Tip.App/Tip.App.csproj" /><ProjectReference Include="../Tip.Platform.Linux/Tip.Platform.Linux.csproj" /></ItemGroup>
+  <ItemGroup><AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute"><_Parameter1>linux</_Parameter1></AssemblyAttribute></ItemGroup>
+</Project>

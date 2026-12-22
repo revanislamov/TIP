@@ -29,7 +29,7 @@
         <TextBlock Classes="soft" Text="{Binding SoundHint}" TextWrapping="Wrap" VerticalAlignment="Center" />
         <Button Grid.Column="1" Classes="plain" Content="{DynamicResource Set.SoundTest}" Command="{Binding TestSoundCommand}" IsVisible="{Binding HasSound}" VerticalAlignment="Top" />
       </Grid>
-      <Grid ColumnDefinitions="*,Auto">
+      <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding TraySupported}">
         <TextBlock Text="{DynamicResource Set.Tray}" VerticalAlignment="Center" />
         <ToggleSwitch Grid.Column="1" IsChecked="{Binding Tray}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="{DynamicResource Set.Tray}" />
       </Grid>

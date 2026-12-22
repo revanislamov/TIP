@@ -1,15 +1,18 @@
 # TIP
 
-Windows tool that monitors devices by ping, finds cables by unplugging them and scans networks. .NET 10, Avalonia 12, SQLite. The shared code must also build and pass its tests on Linux.
+Tool for Windows and Linux that monitors devices by ping, finds cables by unplugging them and scans networks. .NET 10, Avalonia 12, SQLite. Linux: x86-64 only, one AppImage for every distribution with glibc 2.28+, see `docs/LINUX.md`.
 
 ## Commands
 
 ```
 dotnet build Tip.slnx                         # warnings are errors
-dotnet test Tip.slnx                          # on Linux: tests/Tip.Tests and tests/Tip.Tests.App only
+dotnet test Tip.slnx                          # on Linux: tests/Tip.Tests, tests/Tip.Tests.App and tests/Tip.Tests.Linux only
 dotnet run --project src/Tip.Desktop.Windows -- --data <temp folder>   # does not touch the user's data
 tools\build-release.ps1                       # release\: setup, portable ZIP, source ZIP, SHA256SUMS
 tools\make-source-zip.ps1 -Verify             # source ZIP from Git, then build and test it in an empty folder
+dotnet run --project src/Tip.Desktop.Linux -- --data <temp folder>     # Linux
+tools/build-linux.sh                          # Linux release/: AppImage, tar.gz, .deb, Arch package, SHA256SUMS-Linux.txt
+tools/test-linux-distros.sh                   # starts the AppImage in Docker containers of 6 distributions
 ```
 
 Run the scripts with `powershell -ExecutionPolicy Bypass -File <script>`. Set `TIP_SHOTS=<folder>` when running `tests/Tip.Tests.App` to save a picture of every screen. Look at the pictures after each UI change; the layout must hold at 100, 125 and 150 % in both themes and in all languages.
@@ -18,7 +21,7 @@ Run the scripts with `powershell -ExecutionPolicy Bypass -File <script>`. Set `T
 
 ## Structure
 
-Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Windows` → `Tip.Core`.
+Dependencies point inward: `Tip.Desktop.Windows|Linux` → `Tip.App`, `Tip.Platform.Windows|Linux` → `Tip.Core`.
 
 | Path | Content |
 |---|---|
@@ -26,9 +29,12 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 | `src/Tip.App` | Views, view models, `Styles/Tokens.axaml` (all colours and fonts), `Strings/*.json` (all texts) |
 | `src/Tip.Platform.Windows` | Implementations of the interfaces |
 | `src/Tip.Desktop.Windows` | `Program.cs`: options, single instance, wiring by hand (no DI container) |
+| `src/Tip.Platform.Linux`, `src/Tip.Desktop.Linux` | The same for Linux. Single instance by a locked file and a Unix socket; tray only when D-Bus has a StatusNotifierWatcher |
 | `tests/Tip.Tests` | Core tests, any platform |
 | `tests/Tip.Tests.App` | Headless UI tests, any platform |
 | `tests/Tip.Tests.Windows` | Real ping, ARP and nmap, only to this computer |
+| `tests/Tip.Tests.Linux` | Linux platform code that needs no system |
+| `installer/linux` | AppImage files and `nfpm.yaml` for the `.deb` and the Arch package |
 | `installer/tip.iss` | Inno Setup script. Azerbaijani texts are in this file because Inno Setup has no Azerbaijani translation |
 
 ## How it works
@@ -47,6 +53,7 @@ Dependencies point inward: `Tip.Desktop.Windows` → `Tip.App`, `Tip.Platform.Wi
 - `SiteReport` writes the HTML report. It encodes every text and loads nothing.
 - In `Models`, a rule with `false` at the end matches only when the maker is known, because its code is short.
 - `WindowPlacement` keeps the window inside the free part of the screen and remembers it in the setting `window`.
+- On Linux, programs that TIP starts get no `LD_LIBRARY_PATH`, the AppImage's `AppRun` sets none, and the autostart path is `$APPIMAGE`. `InvariantGlobalization` removes the need for ICU.
 - The release is trimmed (`PublishTrimmed`, mode partial). JSON goes through source-generated contexts. Test the published program, not only the Debug build.
 - The installer downloads Nmap with a fixed hash; for a new version change `NmapFile` and `NmapHash` in `installer/tip.iss`.
 - `RouterOsClient` only sends `/login` and `.../print`, so TIP cannot change a MikroTik router. `RouterReader.Join` joins its tables by MAC address. The password is never stored.

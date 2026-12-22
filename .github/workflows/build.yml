@@ -16,8 +16,8 @@ jobs:
       - run: dotnet build Tip.slnx -c Release
       - run: dotnet test Tip.slnx -c Release --no-build
 
-  # Proof that the shared code does not depend on Windows. This is not a Linux version.
-  ubuntu:
+  # The Linux version: tests, then the AppImage and the tar.gz, which the release job publishes.
+  linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,10 +25,14 @@ jobs:
         with: { dotnet-version: 10.0.x }
       - run: dotnet test tests/Tip.Tests -c Release
       - run: dotnet test tests/Tip.Tests.App -c Release
+      - run: dotnet test tests/Tip.Tests.Linux -c Release
+      - run: ./tools/build-linux.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: release/, if-no-files-found: error }
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, ubuntu]
+    needs: [windows, linux]
     runs-on: windows-latest
     permissions:
       contents: write
@@ -40,6 +44,8 @@ jobs:
       - run: choco install innosetup --no-progress -y
       - run: ./tools/build-release.ps1
         shell: pwsh
+      - uses: actions/download-artifact@v4
+        with: { name: linux, path: release/ }
       - run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem release -File).FullName --verify-tag --generate-notes
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }

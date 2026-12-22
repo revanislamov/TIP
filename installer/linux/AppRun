@@ -1,0 +1,5 @@
+#!/bin/sh
+# Starts TIP inside the AppImage. LD_LIBRARY_PATH is not set: .NET finds its libraries next to the program,
+# and the programs that TIP starts (nmap, ping, the terminal) must use the libraries of the system.
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/lib/tip/TIP" "$@"

@@ -10,4 +10,4 @@ body:
     attributes: { label: TIP version }
     validations: { required: true }
   - type: input
-    attributes: { label: Windows version }
+    attributes: { label: "System (for example Windows 11 24H2, Ubuntu 24.04, Arch)" }
