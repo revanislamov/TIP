@@ -25,25 +25,27 @@ TIP cihazları ping ilə izləyən və şəbəkə kabelinin hansı cihaza getdiy
 
 ## Quraşdırma
 
+Faylları [Releases](https://github.com/revanislamov/TIP/releases/latest) səhifəsindən yükləyin.
+
 64 bitlik Windows 10 (1809 və sonrası) və ya Windows 11 lazımdır. .NET quraşdırmaq lazım deyil.
 
-- **Quraşdırıcı:** `TIP-Setup-1.5.0.exe`
-- **Quraşdırmasız:** `TIP-Portable-1.5.0.zip` faylını açın və `TIP.exe`-ni işə salın. İstehsalçı bazasını Ayarlardan yükləyin.
+- **Quraşdırıcı:** `TIP-Setup-1.6.0.exe`
+- **Quraşdırmasız:** `TIP-Portable-1.6.0.zip` faylını açın və `TIP.exe`-ni işə salın. İstehsalçı bazasını Ayarlardan yükləyin.
 
 Fayllar rəqəmsal imzalanmayıb, ona görə Windows SmartScreen xəbərdarlıq göstərə bilər. Faylı `SHA256SUMS.txt` ilə tutuşdurun:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.5.0.exe
+Get-FileHash .\TIP-Setup-1.6.0.exe
 ```
 
 ### Linux
 
 glibc 2.28 və daha yeni olan bütün 64 bitlik (x86-64) distrolar üçün bir fayl: Ubuntu 20.04+, Debian 10+, Linux Mint, Arch, Manjaro, CachyOS, Fedora, RHEL/Rocky/Alma 8+ və başqaları. .NET quraşdırmaq lazım deyil.
 
-- **Debian, Ubuntu, Mint:** `sudo apt install ./TIP-Linux-1.5.0-amd64.deb`
-- **Arch, CachyOS, Manjaro:** `sudo pacman -U TIP-Linux-1.5.0-x86_64.pkg.tar.zst`
-- **AppImage, istənilən distro, quraşdırmadan:** `TIP-Linux-1.5.0-x86_64.AppImage`. İcra icazəsi verin və işə salın: `chmod +x TIP-Linux-*.AppImage && ./TIP-Linux-*.AppImage`
-- **Arxiv:** `TIP-Linux-1.5.0-x64.tar.gz` faylını açın və `TIP/TIP`-ni işə salın.
+- **Debian, Ubuntu, Mint:** `sudo apt install ./TIP-Linux-1.6.0-amd64.deb`
+- **Arch, CachyOS, Manjaro:** `sudo pacman -U TIP-Linux-1.6.0-x86_64.pkg.tar.zst`
+- **AppImage, istənilən distro, quraşdırmadan:** `TIP-Linux-1.6.0-x86_64.AppImage`. İcra icazəsi verin və işə salın: `chmod +x TIP-Linux-*.AppImage && ./TIP-Linux-*.AppImage`
+- **Arxiv:** `TIP-Linux-1.6.0-x64.tar.gz` faylını açın və `TIP/TIP`-ni işə salın.
 
 Faylı yoxlayın: `sha256sum -c SHA256SUMS-Linux.txt`. Skan üçün Nmap-ı distronuzdan quraşdırın (`sudo apt install nmap`, `sudo pacman -S nmap`, `sudo dnf install nmap`). Tray ikonu üçün masaüstü tray ikonlarını göstərməlidir; təmiz GNOME-a AppIndicator əlavəsi lazımdır. Tray olmayanda pəncərəni bağlamaq TIP-i bağlayır. Ətraflı: [docs/LINUX.md](docs/LINUX.md).
 

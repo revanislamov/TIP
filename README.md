@@ -25,25 +25,27 @@ TIP is a tool for Windows and Linux that monitors devices by ping and shows whic
 
 ## Install
 
+Download the files from [Releases](https://github.com/revanislamov/TIP/releases/latest).
+
 You need Windows 10 (1809 or later) or Windows 11, 64-bit. You do not need to install .NET.
 
-- **Installer:** `TIP-Setup-1.5.0.exe`
-- **Portable:** extract `TIP-Portable-1.5.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
+- **Installer:** `TIP-Setup-1.6.0.exe`
+- **Portable:** extract `TIP-Portable-1.6.0.zip` and run `TIP.exe`. Download the vendor list in Settings.
 
 The files are not signed, so Windows SmartScreen may show a warning. Compare the file with `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\TIP-Setup-1.5.0.exe
+Get-FileHash .\TIP-Setup-1.6.0.exe
 ```
 
 ### Linux
 
 One file for every 64-bit (x86-64) distribution with glibc 2.28 or newer: Ubuntu 20.04+, Debian 10+, Linux Mint, Arch, Manjaro, CachyOS, Fedora, RHEL/Rocky/Alma 8+ and others. You do not need to install .NET.
 
-- **Debian, Ubuntu, Mint:** `sudo apt install ./TIP-Linux-1.5.0-amd64.deb`
-- **Arch, CachyOS, Manjaro:** `sudo pacman -U TIP-Linux-1.5.0-x86_64.pkg.tar.zst`
-- **AppImage, any distribution, no installation:** `TIP-Linux-1.5.0-x86_64.AppImage`. Make it executable and start it: `chmod +x TIP-Linux-*.AppImage && ./TIP-Linux-*.AppImage`
-- **Archive:** extract `TIP-Linux-1.5.0-x64.tar.gz` and run `TIP/TIP`.
+- **Debian, Ubuntu, Mint:** `sudo apt install ./TIP-Linux-1.6.0-amd64.deb`
+- **Arch, CachyOS, Manjaro:** `sudo pacman -U TIP-Linux-1.6.0-x86_64.pkg.tar.zst`
+- **AppImage, any distribution, no installation:** `TIP-Linux-1.6.0-x86_64.AppImage`. Make it executable and start it: `chmod +x TIP-Linux-*.AppImage && ./TIP-Linux-*.AppImage`
+- **Archive:** extract `TIP-Linux-1.6.0-x64.tar.gz` and run `TIP/TIP`.
 
 Check the file with `sha256sum -c SHA256SUMS-Linux.txt`. For scans install Nmap from your distribution (`sudo apt install nmap`, `sudo pacman -S nmap`, `sudo dnf install nmap`). The tray icon needs a desktop that shows tray icons; plain GNOME needs the AppIndicator extension. Without one, closing the window ends TIP. More in [docs/LINUX.md](docs/LINUX.md).
 

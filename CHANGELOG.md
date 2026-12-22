@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 - Linux version: a `.deb` for Debian, Ubuntu and Mint, a package for Arch, CachyOS and Manjaro, and an AppImage and a tar.gz for every x86-64 distribution with glibc 2.28 or newer, tested on Ubuntu 20.04 and 24.04, Debian 12, Fedora, Rocky Linux 8 and Arch
 - On a desktop without tray icons, closing the window ends TIP, and the tray setting is hidden
