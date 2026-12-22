@@ -193,6 +193,20 @@ public class ScreenTests
         w.Close();
     }
 
+    /// <summary>Settings before the vendor database is downloaded, as a new user sees them.</summary>
+    [AvaloniaFact]
+    public async Task Settings_without_vendors()
+    {
+        await using var h = new TestHost(TestHost.SampleEn);
+        h.Main.Settings.LanguageIndex = 1;
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+        var w = h.Show(1180, 720);
+        h.Main.PageIndex = 5;
+        h.Main.Settings.VendorText = L.T("Set.VendorsNone");
+        Shoot(w, "settings-no-vendors");
+        w.Close();
+    }
+
     [AvaloniaFact]
     public async Task Empty_app()
     {

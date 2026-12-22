@@ -2,8 +2,6 @@
 
 Monitors devices by ping, shows which device a network cable belongs to, and scans networks. For Windows and Linux.
 
-[Azərbaycanca](README.az.md)
-
 ![Devices](docs/images/devices.png)
 
 ## Download
@@ -19,6 +17,12 @@ Linux: `sudo apt install ./TIP-Linux-1.6.0-amd64.deb`, `sudo pacman -U TIP-Linux
 
 The files are not signed, so Windows SmartScreen may warn. Checksums: [SHA256SUMS.txt](https://github.com/revanislamov/TIP/releases/download/v1.6.0/SHA256SUMS.txt), [SHA256SUMS-Linux.txt](https://github.com/revanislamov/TIP/releases/download/v1.6.0/SHA256SUMS-Linux.txt).
 
+## First start
+
+Open **Settings** and click **Download list** under **Vendor database**. Without it TIP shows no vendor names.
+
+![Settings: download the vendor database](docs/images/settings.png)
+
 ## Features
 
 - Pings devices and shows who is offline and for how long
@@ -26,8 +30,6 @@ The files are not signed, so Windows SmartScreen may warn. Checksums: [SHA256SUM
 - Topology map of switches and devices
 - Network scan with ping, ARP and Nmap; reads MikroTik routers
 - Four languages, light and dark theme, no account, no telemetry
-
-![Cable alert](docs/images/cable.png)
 
 ![Topology](docs/images/topology.png)
 
