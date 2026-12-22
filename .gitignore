@@ -21,3 +21,10 @@ obj/
 /HANDOFF.md
 /ses/
 __pycache__/
+
+# Local working notes and tools, not part of the public repository
+/CLAUDE.md
+/.claude/
+/docs/PLAN.md
+/docs/ROADMAP.md
+/docs/agy-log.md

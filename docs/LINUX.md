@@ -71,4 +71,4 @@ Each container installs only a virtual X server and the X libraries, starts the 
 - An `.rpm` and an AUR entry. The AppImage works on Fedora and openSUSE.
 - An "add to menu" command for the AppImage. Tools like AppImageLauncher and Gear Lever do it now.
 - `pkexec` for the operating system profile of nmap.
-- The 500 device measurement of `docs/PLAN.md` on Linux.
+- A measurement with 500 devices on Linux.

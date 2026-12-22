@@ -29,13 +29,16 @@ public class ScreenTests
     [AvaloniaFact] public Task Light() => Draw("light", false, 1, 1180, 720);
     [AvaloniaFact] public Task Dark() => Draw("dark", true, 1, 1180, 720);
     [AvaloniaFact] public Task Light_en_125() => Draw("light-en-125", false, 1.25, 1000, 600);
+    [AvaloniaFact] public Task Light_en() => Draw("light-en", false, 1, 1180, 720);
+    [AvaloniaFact] public Task Dark_en() => Draw("dark-en", true, 1, 1180, 720);
     [AvaloniaFact] public Task Dark_en_150() => Draw("dark-en-150", true, 1.5, 880, 540);
 
     private static async Task Draw(string name, bool dark, double scale, double width, double height)
     {
-        await using var h = new TestHost(TestHost.Sample);
+        var english = name.Contains("-en");
+        await using var h = new TestHost(english ? TestHost.SampleEn : TestHost.Sample);
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
-        if (name.Contains("en")) h.Main.Settings.LanguageIndex = 1;
+        if (english) h.Main.Settings.LanguageIndex = 1;
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
         var w = h.Show(width, height);
         w.SetRenderScaling(scale);
@@ -128,7 +131,7 @@ public class ScreenTests
             new() { Ip = "192.0.2.1", Name = "Router", Kind = DeviceKind.Router }, new() { Ip = "192.0.2.2", Name = "Core switch", Kind = DeviceKind.Switch },
             new() { Ip = "192.0.2.3", Name = "AP reception", Kind = DeviceKind.AccessPoint }, new() { Ip = "192.0.2.40", Name = "NVR", Kind = DeviceKind.Recorder, Model = "DS-7608NI-K2" },
             new() { Ip = "192.0.2.41", Name = "Entrance", Kind = DeviceKind.FaceTerminal, Model = "Hikvision DS-K1T341CMF" },
-            .. Enumerable.Range(50, 14).Select(i => new Device { Ip = $"192.0.2.{i}", Name = $"Camera {i - 49}", Kind = DeviceKind.Camera }), .. TestHost.Sample[2..4]]);
+            .. Enumerable.Range(50, 14).Select(i => new Device { Ip = $"192.0.2.{i}", Name = $"Camera {i - 49}", Kind = DeviceKind.Camera }), .. (language == "en" ? TestHost.SampleEn : TestHost.Sample)[2..4]]);
         h.Main.Settings.LanguageIndex = Array.IndexOf(L.Languages, language);
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
         var w = h.Show(width, height);

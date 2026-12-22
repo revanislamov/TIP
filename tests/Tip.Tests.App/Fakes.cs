@@ -141,4 +141,16 @@ internal sealed class TestHost : IAsyncDisposable
         new() { Ip = "192.0.2.21", Name = "Kamera, anbar", Group = "Kameralar" },
         new() { Ip = "192.0.2.30" },
     ];
+
+    /// <summary>The same devices with English names, for the pictures of the English interface.</summary>
+    public static readonly Device[] SampleEn =
+    [
+        new() { Ip = "192.0.2.1", Name = "Router", Group = "Server room", Location = "Rack A, port 1" },
+        new() { Ip = "192.0.2.2", Name = "Core switch", Group = "Server room", Location = "Rack A, port 2" },
+        new() { Ip = "192.0.2.10", Name = "Printer, 1st floor", Group = "Office", Location = "Port 12", Note = "Toner every month" },
+        new() { Ip = "192.0.2.11", Name = "Front desk", Group = "Office", Note = "Reception AP" },
+        new() { Ip = "192.0.2.20", Name = "Camera, entrance", Group = "Cameras", Location = "PoE switch, port 3" },
+        new() { Ip = "192.0.2.21", Name = "Camera, storage", Group = "Cameras" },
+        new() { Ip = "192.0.2.30" },
+    ];
 }
