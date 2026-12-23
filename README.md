@@ -1,5 +1,8 @@
-# TIP
+<p align="center">
+  <img src="assets/logo/tip.svg" alt="TIP logo" width="120">
+</p>
 
+<h1 align="center">TIP</h1>
 Monitors devices by ping, shows which device a network cable belongs to, and scans networks. For Windows and Linux.
 
 ![Devices](docs/images/devices.png)
